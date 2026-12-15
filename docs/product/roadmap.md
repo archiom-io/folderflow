@@ -1,0 +1,53 @@
+---
+status: draft
+owner: "@raju-h"
+last-reviewed: 2026-12-15
+---
+
+# Roadmap
+
+folderflow is built in batches. Each batch ends at a check that must pass before the next one starts; milestones mark the points that matter to users and contributors. What each release contains is defined in the [PRD § 5](prd.md#5-scope-per-release).
+
+The dates are **planned, not promised**. They're arithmetic on two assumptions: about 15 focused hours a week from 2026-12-21, and effort estimates for each batch. They move when actual hours are recorded at each milestone.
+
+## Milestones
+
+| Milestone | What it means | Planned |
+|---|---|---|
+| **M1 Product defined** | Vision, PRD, personas, use cases, glossary, metrics, requirements and citations approved | 2027-01-04 |
+| **M2 Contribution-ready** | Contribution guide, code of conduct, security policy, issue forms, PR template and all engineering standards published | 2027-01-22 |
+| **M3 Specs approved** | Architecture, file formats, CLI conventions, test plan, FSD-001 to FSD-007 and the first decision records approved | 2027-02-16 |
+| **M4 Alpha** | The skill works end to end by hand; link checker in CI | 2027-03-24 |
+| **M5 Beta** | Rule validator, status and run folders working; listing generator and quote check done | 2027-04-26 |
+| **M6 v0.1.0** | First public release: every v0.1.0 requirement met | **2027-04-30** |
+| **M7 Evidence** | Evaluation against a single long prompt published, losses included | 2027-06-02 |
+| **M8 v0.2.0** | Offline viewer; measured listing split | **2027-06-04** |
+
+## Batches
+
+| Batch | Work | Ends at |
+|---|---|---|
+| B1 | Product docs | M1 |
+| B2 | Contribution and engineering standards | M2 |
+| B3 | Specs and architecture | M3 |
+| B4 | Repository skeleton, toolchain, CI | |
+| B5 | Shared tool layer and link checker | |
+| B6 | The skill, version 1 | M4 |
+| B7 | Listing generator and quote check | |
+| B8 | Rule validator, status, run folders | M5 |
+| B9 | Release v0.1.0 | M6 |
+| B10 | Offline viewer | |
+| B11 | Evaluation | M7 |
+| B12 | Release v0.2.0 | M8 |
+
+## Later
+
+Candidates after v0.2.0. None is committed; each goes through the feature process first.
+
+- **Hook adapter** (R6.04): run the rule validator from an agent tool's hooks, as an optional adapter.
+- **Branching walker:** deterministic routing between stages based on exit codes, with a person or model deciding only at judgment points. Branching is a known limit of this approach [[1]](../research/citations.md#1). We'd want evaluation data first.
+- **Learnings step:** after a run, propose edits to a learnings file for a person to approve. Contexts that evolve from execution feedback have beaten strong baselines in research (+10.6% on agent benchmarks) [[4]](../research/citations.md#4). It would be tested as an evaluation arm first.
+
+## How the dates are kept honest
+
+At each milestone the actual hours are recorded and the remaining estimates updated. If v0.1.0 moves by more than two weeks, should-have work is cut before tests are.
