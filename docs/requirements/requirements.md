@@ -8,10 +8,10 @@ last-reviewed: 2026-12-23
 
 Every requirement folderflow must meet, each with how it's checked. IDs never change meaning; a replaced requirement is marked, not reused.
 
-- **Priority:** **M** must (in v0.1.0) · **S** should · **L** later.
+- **Priority:** **M** must (in v0.1.0) · **S** should · **L** later (after v0.2.0).
 - **Release:** the version that first meets it. See [PRD § 5](../product/prd.md#5-scope-per-release).
 - How each requirement maps to specs, tests and releases: [traceability](traceability.md). Terms: [glossary](../product/glossary.md).
-- New or changed requirements come through the [feature lifecycle](../contributing/feature-lifecycle.md). Added on 2026-12-23: R1.11, R2.08 and R10 through [issue #1](https://github.com/archiom-io/folderflow/issues/1), and R9.14 and R9.15 through [issue #2](https://github.com/archiom-io/folderflow/issues/2).
+- New or changed requirements come through the [feature lifecycle](../contributing/feature-lifecycle.md). Added on 2026-12-23: R1.11, R2.08 and R10.01–R10.12 through [issue #1](https://github.com/archiom-io/folderflow/issues/1), R9.14 and R9.15 through [issue #2](https://github.com/archiom-io/folderflow/issues/2), and R4.04, R5.04 and R10.13–R10.16 through [issue #3](https://github.com/archiom-io/folderflow/issues/3), which also extended R10.04.
 
 ## R1. The method (what the skill teaches an agent)
 
@@ -57,14 +57,16 @@ Every requirement folderflow must meet, each with how it's checked. IDs never ch
 | R4.01 | Generates a collection's listing from note titles and frontmatter. Generated files are marked and never hand-edited. | M | v0.1.0 | test + `--check` mode exits 1 on drift |
 | R4.02 | Warns when a listing exceeds its budget. Splitting is off by default and measured before it becomes a default (R1.02). | S | v0.2.0 | test; eval arm E4 |
 | R4.03 | Removes only stale files it generated itself; reports, never deletes, anything hand-written. | M | v0.1.0 | test |
+| R4.04 | A listing can show chosen fields from each note's frontmatter, such as a stage or a next date, and sort by one of them. It never contains today's date, so it changes only when a note does. | M | v0.1.0 | test: sorts by date, and the file stays the same when only the day changes |
 
-## R5. Tooling: quote verifier (knowledge from sources)
+## R5. Tooling: quote check and number check
 
 | ID | Requirement | Priority | Release | Check |
 |---|---|---|---|---|
 | R5.01 | Every quote in a note is found in its cited source, in order. | M | v0.1.0 | tests |
 | R5.02 | Rejects malformed citations, such as a range whose end comes before its start. | M | v0.1.0 | test |
 | R5.03 | Unicode-correct matching (R2.06), with no false pass on invented non-Latin quotes. | M | v0.1.0 | tests |
+| R5.04 | A number taken from a table points to its file, row and column, and a tool confirms it's there. A calculated number shows its calculation. | L | v0.4.0 | tests on a table; a changed number fails |
 
 ## R6. Tooling: validator, status, runs
 
@@ -120,7 +122,7 @@ Every requirement folderflow must meet, each with how it's checked. IDs never ch
 | R10.01 | The skill ships **presets**: ready-made workspaces, each for one kind of work, built only from the three layouts. v0.1.0 ships three, one per layout: `video` (flow), `client-outreach` (registry) and `research` (sourcebook). | M | v0.1.0 | the three folders exist; a workspace made from each passes the validator and the cold-start test |
 | R10.02 | A preset is read only when chosen. `SKILL.md` names each one in a single line and links straight to it. Each preset fits a size budget set in ADR-0005. | M | v0.1.0 | repo rules test |
 | R10.03 | Every preset names the published sources its steps come from and the person who reviewed it. A preset no person has reviewed doesn't ship. One that nobody from the field has tried says so. | M | v0.1.0 | header test; release checklist |
-| R10.04 | Adopt mode never moves, renames or converts a protected file: media, or any file another app's project depends on (video editors, photo catalogues, audio projects). It lists them and leaves them in place. | M | v0.1.0 | `check.py` rejects a move list that touches a protected file; walkthrough with a stand-in video project |
+| R10.04 | Adopt mode never moves, renames or converts a protected file: media, any file another app's project depends on (video editors, photo catalogues, audio projects), or any kind a preset adds, such as receipts, contracts or raw data. It lists them and leaves them in place. | M | v0.1.0 | `check.py` rejects a move list that touches a protected file, including a kind that only a preset names; walkthrough with a stand-in video project |
 | R10.05 | The skill works without Python. Where a tool can't run, the agent does that check by hand if it can, and reports which checks were not run. It never reports them as passed. | M | v0.1.0 | cold-start test on a machine without Python |
 | R10.06 | Every release includes one ZIP a person can upload in an agent app, with the skill folder at its root. | M | v0.1.0 | release workflow test; one manual upload |
 | R10.07 | No preset scores, ranks or filters people, grades students, handles patient records, or gives legal, medical, tax or investment advice. None sends anything or collects leads by scraping. | M | v0.1.0 | preset review checklist |
@@ -128,4 +130,8 @@ Every requirement folderflow must meet, each with how it's checked. IDs never ch
 | R10.09 | Setting up, running and recovering a workspace needs no terminal, git or code. A plain copy of the folder counts as the backup. Set-up ends with the exact sentence to say next time. | M | v0.1.0 | walkthrough by someone who doesn't use a terminal |
 | R10.10 | Above a size set in FSD-007, a run record stores a file's size and modified date instead of its content hash, and says so. | S | v0.1.0 | test |
 | R10.11 | Anyone can propose a preset through its own issue form and a written checklist. | S | v0.1.0 | form is valid; checklist exists |
-| R10.12 | A second set of six presets: `podcast`, `writing`, `teaching`, `translation`, `family-history` and `job-search`. | S | v0.2.0 | same checks as R10.01–R10.03, R10.07 and R10.08 |
+| R10.12 | A second set of six presets: `podcast`, `writing`, `teaching`, `translation`, `family-history` and `job-search`. | S | v0.2.0 | same checks as R10.01–R10.03, R10.07, R10.08 and R10.13 |
+| R10.13 | Every preset lists the outside rules to check before work starts, with a link to each, or says there are none. Examples: email law, a funder's rule on AI, a client's consent. | M | v0.1.0 | header test |
+| R10.14 | A third set of six presets, for creative work and planning: `photography`, `music`, `design`, `marketing`, `events` and `grants`. | L | v0.3.0 | same checks as R10.12 |
+| R10.15 | A fourth set of six presets, for numbers and private papers: `data-analysis`, `records`, `support-answers`, `real-estate`, `document-review` and `household`. | L | v0.4.0 | same checks as R10.12; a lawyer has reviewed `document-review`, and a bookkeeper or accountant `records` |
+| R10.16 | A preset for private papers, such as `household`, records what a document is, where it is and when to look at it again. It never stores account numbers, ID numbers or passwords. | L | v0.4.0 | header test; a note with a card number fails |

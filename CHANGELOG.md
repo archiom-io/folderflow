@@ -10,7 +10,7 @@ Nothing has been released yet. So far this repository holds documents only.
 
 ### Added
 
-- Product documents, from the vision to the requirements, with plans for nine presets ([#1](https://github.com/archiom-io/folderflow/issues/1)).
+- Product documents, from the vision to the requirements, with plans for 21 presets ([#1](https://github.com/archiom-io/folderflow/issues/1), [#3](https://github.com/archiom-io/folderflow/issues/3)).
 - Contribution guide, code of conduct, security policy, issue forms and engineering standards, plus an `AGENTS.md` that AI agents read by themselves ([#2](https://github.com/archiom-io/folderflow/issues/2)).
 
 [Unreleased]: https://github.com/archiom-io/folderflow/commits/main

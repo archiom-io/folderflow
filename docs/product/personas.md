@@ -77,7 +77,7 @@ Five people we design for. Each [use case](use-cases.md) names the persona it se
 
 ## Who the other presets are for
 
-The six [presets planned for v0.2.0](prd.md#presets) serve people close to the personas above. This is our judgement. If a group turns out to need something different, it gets its own persona.
+The other eighteen [planned presets](prd.md#presets) serve people close to the personas above. This is our judgement, and nobody from these fields has confirmed it yet. If a group turns out to need something different, it gets its own persona.
 
 | Preset | Closest to | What's different |
 |---|---|---|
@@ -87,3 +87,15 @@ The six [presets planned for v0.2.0](prd.md#presets) serve people close to the p
 | `translation` | Maya | Client work in steps. A person does the revision |
 | `family-history` | Ana | Proof for every claim about a person. Living relatives' details stay private |
 | `job-search` | Maya | One note per application instead of one per client |
+| `photography` | Kai | Photos instead of footage, one run per shoot. Photos and the editing app's own files never move |
+| `music` | Kai | Songs instead of videos. Audio and session files never move |
+| `design` | Maya | A project with an end, instead of a weekly job |
+| `marketing` | Maya | One campaign for many people, instead of one message per client |
+| `events` | Maya | Everything leads up to one date. The guest list stays private |
+| `grants` | Ana | Deadlines and funders' rules on top of the writing. A person submits |
+| `data-analysis` | Ana | Tables instead of texts. Every number points to where it came from |
+| `records` | Maya | Receipts and invoices. A person checks the totals |
+| `support-answers` | Maya | One note per question. Customers' names are left out |
+| `real-estate` | Maya | One note per sale, with the papers it still needs. It never screens buyers or tenants |
+| `document-review` | Ana | Contracts and case files instead of papers. A lawyer checks everything |
+| `household` | Maya | Papers at home instead of clients. It never stores account numbers, ID numbers or passwords |

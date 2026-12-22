@@ -38,9 +38,11 @@ One row per requirement: which spec defines it, which tests prove it, and which 
 | [R4.01](requirements.md) | M | FSD-004 | — | v0.1.0 |
 | [R4.02](requirements.md) | S | FSD-004 | — | v0.2.0 |
 | [R4.03](requirements.md) | M | FSD-004 | — | v0.1.0 |
+| [R4.04](requirements.md) | M | FSD-004 | — | v0.1.0 |
 | [R5.01](requirements.md) | M | FSD-005 | — | v0.1.0 |
 | [R5.02](requirements.md) | M | FSD-005 | — | v0.1.0 |
 | [R5.03](requirements.md) | M | FSD-005 | — | v0.1.0 |
+| [R5.04](requirements.md) | L | FSD-010 | — | v0.4.0 |
 | [R6.01](requirements.md) | M | FSD-006 | — | v0.1.0 |
 | [R6.02](requirements.md) | M | FSD-007 | — | v0.1.0 |
 | [R6.03](requirements.md) | S | FSD-007 | — | v0.1.0 |
@@ -80,5 +82,9 @@ One row per requirement: which spec defines it, which tests prove it, and which 
 | [R10.10](requirements.md) | S | FSD-007 | — | v0.1.0 |
 | [R10.11](requirements.md) | S | project process (no FSD) | — | v0.1.0 |
 | [R10.12](requirements.md) | S | FSD-001 | — | v0.2.0 |
+| [R10.13](requirements.md) | M | FSD-001 | — | v0.1.0 |
+| [R10.14](requirements.md) | L | FSD-001 | — | v0.3.0 |
+| [R10.15](requirements.md) | L | FSD-001 | — | v0.4.0 |
+| [R10.16](requirements.md) | L | FSD-001 | — | v0.4.0 |
 
-67 requirements: 61 for v0.1.0, 5 for v0.2.0, 1 for later. Specs FSD-001 to FSD-007 come in the specs batch; FSD-008 and FSD-009 are written at the start of their own batches.
+73 requirements: 63 for v0.1.0, 5 for v0.2.0, 1 for v0.3.0, 3 for v0.4.0, 1 for later. Specs FSD-001 to FSD-007 come in the specs batch; FSD-008 to FSD-010 are written at the start of their own batches.

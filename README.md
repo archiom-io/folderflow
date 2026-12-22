@@ -18,7 +18,13 @@ A **preset** is a ready-made workspace for one kind of work. Your agent copies i
 | **Find clients** | "Who should I contact this week? Draft it" | One note per lead and a personal draft for each. You approve, you send |
 | **Do research** | "Turn these papers into a review I can defend" | Every claim traced to its source, and every quote checked word for word |
 
-Those three come first, in v0.1.0. **Next, in v0.2.0:** podcasts, writing and journalism, teaching, translation, family history and job hunting.
+Those three come first, in v0.1.0. Eighteen more are planned:
+
+- **v0.2.0:** podcasts, writing and journalism, teaching, translation, family history, job hunting
+- **v0.3.0:** photography, music, design, marketing, events, grants
+- **v0.4.0:** data analysis, small-business records, customer support, real estate, legal document review, household papers
+
+**Do you do one of these jobs?** [Tell us how you work](https://github.com/archiom-io/folderflow/issues/3), and you could be the first to try it.
 
 **Not on the list?** Describe how you work and your agent will build the folder with you. Or [tell us what's missing](https://github.com/archiom-io/folderflow/issues/1).
 
@@ -78,7 +84,7 @@ Why this approach, and where it stops: [vision](docs/product/vision.md).
 
 - Cut footage, edit photos or mix audio. It plans, organises and writes around them.
 - Send messages, or scrape websites for leads.
-- Score job applicants, rank leads or grade students. You make those calls.
+- Score job applicants, screen tenants, rank leads or grade students. You make those calls.
 - Give legal, medical, tax or investment advice, or handle patient records.
 
 ## Install

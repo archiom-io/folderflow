@@ -38,7 +38,7 @@ How we'll know folderflow works. Each metric says how it's measured, the target,
 | SM-10 | Contribution path works | PRs from first-time contributors that merge without being redone | Tracked from v0.1.0; target set after 10 such PRs |
 | SM-11 | Issues answered | Time from a new issue to its first maintainer response | Tracked; target set at v0.2.0 |
 | SM-12 | No duplicate fixes | Open PRs that fix the same reported problem in different ways | At most one per problem; the issue names the requirement first |
-| SM-17 | Which presets people want | Requests per kind of work, from the preset form | Tracked from v0.1.0; decides which presets follow the first nine |
+| SM-17 | Which presets people want | Requests per kind of work, from the preset form | Tracked from v0.1.0. Together with offers to test, it decides the order of the presets planned for v0.3.0 and v0.4.0 |
 
 ## What we don't count
 
