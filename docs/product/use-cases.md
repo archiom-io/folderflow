@@ -100,10 +100,11 @@ Each use case names its persona ([personas](personas.md)), what starts it, the s
 - **Steps:**
   1. Open an issue with the feature form.
   2. Once triaged and accepted, it becomes a requirement and an FSD section.
-  3. Sam opens a PR using the template, with tests and docs.
-  4. Review and CI pass.
+  3. Sam builds it on a branch, alone or with an AI agent that has read `AGENTS.md`, then reads every line and signs it off.
+  4. Sam opens a PR using the template, with tests and docs, and says which AI tools helped.
+  5. Review and CI pass.
 - **Result:** a merged change traceable from issue to requirement to test to release.
-- **Requirements:** R9.02–R9.07
+- **Requirements:** R9.02–R9.07, R9.14, R9.15
 
 ## UC-09: Find clients and run outreach
 

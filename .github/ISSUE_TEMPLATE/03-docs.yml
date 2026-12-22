@@ -1,0 +1,41 @@
+name: Docs problem
+description: Something in the docs is wrong, missing or hard to follow.
+labels: [documentation, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Is it a typo or a broken link? You can skip this form and [send the fix directly](https://github.com/archiom-io/folderflow/blob/main/docs/contributing/first-contribution.md).
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+      description: A link, or the name of the file.
+      placeholder: docs/product/glossary.md
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong or missing?
+      description: Quote the sentence if there is one.
+    validations:
+      required: true
+  - type: dropdown
+    id: goal
+    attributes:
+      label: What were you trying to do?
+      description: This tells us which kind of page needs the fix.
+      options:
+        - Learn the basics by following along
+        - Get one thing done
+        - Look something up
+        - Understand why it works this way
+        - Contribute to the project
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What should it say instead?
+      description: If a source backs it up, add the link.

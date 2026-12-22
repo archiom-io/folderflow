@@ -52,7 +52,7 @@ Every outside source a folderflow document relies on. Documents link to an entry
 
 <a id="agent-skills-clients"></a>
 **[Agent Skills clients]** Agent Skills, Client Showcase: products that support the format. <https://agentskills.io/clients>\
-*Used for:* Claude, Claude Code, ChatGPT & Codex, Cursor, OpenCode, Hermes Agent and OpenClaw support Agent Skills (checked 2026-12-23).
+*Used for:* Claude, Claude Code, ChatGPT & Codex, Cursor, OpenCode, Hermes Agent and OpenClaw support Agent Skills (checked 2026-12-23). The page still uses the old name: Cursor is now [Grok Build](#cursor-renamed).
 
 <a id="antigravity-skills"></a>
 **[Antigravity]** Google Antigravity documentation, Agent skills. <https://antigravity.google/docs/skills>\
@@ -73,6 +73,58 @@ Every outside source a folderflow document relies on. Documents link to an entry
 <a id="citation-file-format"></a>
 **[CFF]** Citation File Format 1.2.0. <https://citation-file-format.github.io/>\
 *Used for:* the `CITATION.cff` file behind GitHub's "Cite this repository".
+
+<a id="conventional-commits"></a>
+**[Conventional Commits]** Conventional Commits 1.0.0. <https://www.conventionalcommits.org/en/v1.0.0/>\
+*Used for:* the format of commit titles. It defines `feat` and `fix` and allows other types; our list of types is fixed.
+
+<a id="conventional-branch"></a>
+**[Conventional Branch]** Conventional Branch 1.1.0. <https://conventionalbranch.org/>\
+*Used for:* branch names, including the prefixes for branches that AI tools create. It puts documentation under `chore/`; our `docs/` is an addition.
+
+<a id="dco"></a>
+**[DCO]** Developer Certificate of Origin 1.1. <https://developercertificate.org/>\
+*Used for:* what a sign-off certifies, and that the record is public and kept indefinitely, personal details included.
+
+<a id="keep-a-changelog"></a>
+**[Keep a Changelog]** Keep a Changelog 1.1.0. <https://keepachangelog.com/en/1.1.0/>\
+*Used for:* the changelog's `[Unreleased]` section, its six kinds of change and the `[YANKED]` mark.
+
+<a id="contributor-covenant"></a>
+**[Contributor Covenant]** Contributor Covenant 3.0. <https://www.contributor-covenant.org/version/3/0/>\
+*Used for:* the text of our code of conduct, which is under CC BY-SA 4.0.
+
+<a id="madr"></a>
+**[MADR]** Markdown Architectural Decision Records 4.0.0. <https://adr.github.io/madr/>\
+*Used for:* the headings of our decision records.
+
+<a id="diataxis"></a>
+**[Diátaxis]** Diátaxis, a framework for documentation. <https://diataxis.fr/>\
+*Used for:* the four types of user docs: tutorials, how-to guides, reference and explanation.
+
+<a id="pep-8"></a>
+**[PEP 8]** Style Guide for Python Code. <https://peps.python.org/pep-0008/>\
+*Used for:* Python style. Teams may use lines of up to 99 characters if comments and docstrings are still wrapped at 72.
+
+<a id="pep-257"></a>
+**[PEP 257]** Docstring Conventions. <https://peps.python.org/pep-0257/>\
+*Used for:* how docstrings are written.
+
+<a id="pep-686"></a>
+**[PEP 686]** Make UTF-8 mode default. <https://peps.python.org/pep-0686/>\
+*Used for:* UTF-8 becomes the default text encoding in Python 3.15. Before that, it depends on the computer.
+
+<a id="argparse"></a>
+**[argparse]** Python documentation. *argparse.* <https://docs.python.org/3/library/argparse.html>\
+*Used for:* a tool that gets wrong arguments prints a message and exits with status code 2.
+
+<a id="asf-licenses"></a>
+**[ASF licenses]** Apache Software Foundation. *ASF 3rd Party License Policy.* <https://www.apache.org/legal/resolved.html>\
+*Used for:* which licenses fit into a project under Apache-2.0. Category A lists them.
+
+<a id="scorecard"></a>
+**[Scorecard]** OpenSSF Scorecard. *Checks.* <https://github.com/ossf/scorecard/blob/main/docs/checks.md>\
+*Used for:* the names and meaning of the security checks in our security practices.
 
 <a id="github-aup"></a>
 **[GitHub AUP]** GitHub Acceptable Use Policies. <https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies>\
@@ -123,6 +175,94 @@ Checked 2026-12-23. These pages change often, so we re-read them before each rel
 <a id="role-plugins"></a>
 **[Role plugins]** Anthropic. *knowledge-work-plugins.* <https://github.com/anthropics/knowledge-work-plugins>\
 *Used for:* published plugins for Claude's own apps already cover sales outreach.
+
+## AI coding tools
+
+Which rules file each tool reads. All checked on 2026-12-23. These pages change often, so we read them again before each release.
+
+<a id="claude-code-memory"></a>
+**[Claude Code]** Claude Code documentation. *How Claude remembers your project.* <https://code.claude.com/docs/en/memory>\
+*Used for:* it reads `CLAUDE.md`, which can import `AGENTS.md`; `CLAUDE.local.md` is for personal notes; `/context all` lists what was loaded.
+
+<a id="antigravity-rules"></a>
+**[Antigravity rules]** Google Antigravity documentation. *Rules.* <https://antigravity.google/docs/rules/>\
+*Used for:* it reads `AGENTS.md` from the project folder up to the top of the repo, and shows the rules under Customizations.
+
+<a id="codex-agents"></a>
+**[Codex]** Codex documentation. *Custom instructions with AGENTS.md.* <https://learn.chatgpt.com/docs/agent-configuration/agents-md>\
+*Used for:* it reads one file per folder, and `AGENTS.override.md` replaces `AGENTS.md`; personal rules go in `~/.codex`.
+
+<a id="grok-build-rules"></a>
+**[Grok Build]** Grok Build documentation. *Rules.* <https://docs.grok.com/build/agents-window/rules>\
+*Used for:* it reads `AGENTS.md`.
+
+<a id="cursor-renamed"></a>
+**[Cursor renamed]** The New Stack. *SpaceX folds Cursor into Grok Build.* 2026-12-01. <https://thenewstack.io/spacex-cursor-grok-build/>\
+*Used for:* Cursor's new name. [Cursor's own blog](https://cursor.com/blog) says the same.
+
+<a id="opencode-instructions"></a>
+**[OpenCode]** OpenCode documentation. *Instructions.* <https://opencode.ai/docs/instructions/>\
+*Used for:* it reads `AGENTS.md`, which wins over `CLAUDE.md` in the same folder.
+
+<a id="hermes-context"></a>
+**[Hermes Agent]** Hermes Agent documentation. *Context files.* <https://hermesagent.com/docs/user-guide/features/context-files>\
+*Used for:* it loads one kind of project file, the first it finds: `AGENTS.override.md` comes before `AGENTS.md`, and that before `CLAUDE.md`.
+
+<a id="openclaw-prompt"></a>
+**[OpenClaw]** OpenClaw documentation. *System prompt.* <https://docs.openclaw.ai/concepts/system-prompt>\
+*Used for:* when a session works in another folder, that folder adds its own `AGENTS.md`; `/context list` shows what the agent gets.
+
+<a id="copilot-instructions"></a>
+**[GitHub Copilot]** GitHub Docs. *Support for different types of custom instructions.* <https://docs.github.com/en/copilot/reference/custom-instructions-support>\
+*Used for:* where Copilot reads `AGENTS.md`, and where it isn't listed.
+
+<a id="gemini-cli"></a>
+**[Gemini CLI]** Gemini CLI documentation. *Provide context with GEMINI.md files.* <https://geminicli.com/docs/cli/gemini-md/>\
+*Used for:* it reads `GEMINI.md`. For free and Google One users, Antigravity CLI replaced it on 2026-06-18.
+
+## How other projects treat AI-written changes
+
+Checked on 2026-12-23.
+
+<a id="linux-ai"></a>
+**[Linux kernel]** The Linux kernel documentation. *AI Coding Assistants.* <https://docs.kernel.org/process/coding-assistants.html>\
+*Used for:* agents must not add a `Signed-off-by` line; the person who submits reviews everything and takes full responsibility.
+
+<a id="llvm-ai"></a>
+**[LLVM]** LLVM. *AI Tool Use Policy.* <https://llvm.org/docs/AIToolPolicy.html>\
+*Used for:* a person in the loop who reviews everything and takes responsibility; AI use has to be disclosed; no agents that act without human approval.
+
+<a id="python-ai"></a>
+**[Python]** Python Developer's Guide. *Guidelines for using AI tools.* <https://devguide.python.org/getting-started/ai-tools/>\
+*Used for:* authors must be able to explain their change in their own words. Naming the tools is appreciated there, not required.
+
+## Running the project on GitHub
+
+Checked on 2026-12-23.
+
+<a id="github-rulesets"></a>
+**[GitHub rulesets]** GitHub Docs. *About rulesets.* <https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets>\
+*Used for:* the rules on `main`. They work in public repositories on every plan, and anyone who can read the repo can see them.
+
+<a id="github-approvals"></a>
+**[GitHub approvals]** GitHub Docs. *Approving a pull request with required reviews.* <https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews>\
+*Used for:* authors cannot approve their own pull requests.
+
+<a id="github-merges"></a>
+**[GitHub merges]** GitHub Docs. *Configuring commit squashing for pull requests.* <https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/configuring-commit-squashing-for-pull-requests>\
+*Used for:* the merged commit takes its title from the only commit, or from the pull request if there are several.
+
+<a id="github-noreply"></a>
+**[GitHub noreply]** GitHub Docs. *Email addresses reference.* <https://docs.github.com/en/account-and-profile/reference/email-addresses-reference>\
+*Used for:* the private `noreply` address anyone can use in commits.
+
+<a id="github-actions-security"></a>
+**[GitHub Actions security]** GitHub Docs. *Secure use reference.* <https://docs.github.com/en/actions/reference/security/secure-use>\
+*Used for:* pinning actions to a full commit SHA, least access for tokens, and why `pull_request_target` is dangerous.
+
+<a id="dora"></a>
+**[DORA]** DORA. *Trunk-based development.* <https://dora.dev/capabilities/trunk-based-development/>\
+*Used for:* teams deliver better with three or fewer active branches and merges at least once a day, in data from 2016 and 2017.
 
 ## How each field already works
 
@@ -177,7 +317,3 @@ The published sources behind the [presets](../product/prd.md#presets). Each pres
 <a id="eu-ai-act"></a>
 **[EU AI Act]** *Annex III: High-Risk AI Systems Referred to in Article 6(2)*, unofficial copy. <https://artificialintelligenceact.eu/annex/3/>\
 *Used for:* AI that filters job applications, evaluates candidates or evaluates learning outcomes is listed as high-risk.
-
-## Still to come
-
-More standards (Conventional Commits, Keep a Changelog, the Developer Certificate of Origin, Contributor Covenant, MADR, Diátaxis, PEP 8) are added here with the contribution and engineering docs that use them.

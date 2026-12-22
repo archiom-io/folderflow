@@ -1,0 +1,25 @@
+# GitHub reads this file for its "Cite this repository" button.
+# "version" and "date-released" are added with the first release.
+cff-version: 1.2.0
+message: If you use folderflow in your work, please cite it using this file.
+title: folderflow
+abstract: >-
+  An Agent Skill and a set of small Python tools that turn a messy folder, or a
+  process that lives in someone's head, into numbered stages an AI agent can run
+  and a person can read, edit and check.
+type: software
+authors:
+  - given-names: Raju
+    family-names: H
+    email: rajuhosseng@gmail.com
+    website: https://buildwithraju.dev/
+  - name: Archiom
+    email: support@archiom.io
+    website: https://archiom.io
+repository-code: https://github.com/archiom-io/folderflow
+license: Apache-2.0
+keywords:
+  - agent skills
+  - ai agents
+  - folder structure
+  - workflow

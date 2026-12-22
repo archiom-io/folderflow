@@ -1,0 +1,64 @@
+name: Bug
+description: Something doesn't work the way the docs say.
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting this. Issues are public, so please leave out client names, personal details and private files.
+
+        Is it a security problem? Report it privately: see [SECURITY.md](https://github.com/archiom-io/folderflow/blob/main/SECURITY.md).
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What did you ask for or run, and what did you get?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen too?
+      description: The steps, in order. If it needs a folder, describe the smallest one that shows the problem.
+      placeholder: |
+        1. A folder with these files: ...
+        2. I asked the agent: ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Which version of folderflow?
+      description: The release number, or the commit if you use the repository directly.
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Which AI agent, and which version?
+      placeholder: Claude Code 2.1.346
+  - type: dropdown
+    id: os
+    attributes:
+      label: Which operating system?
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: If you ran a tool, its output
+      description: The command, everything it printed, and the exit code if you know it. Your Python version helps too.
+      render: text

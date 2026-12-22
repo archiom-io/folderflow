@@ -1,0 +1,55 @@
+name: Feature idea
+description: Something folderflow should do, and doesn't.
+labels: [enhancement, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start with the problem, not the solution. What happens to your idea next is in the [feature lifecycle](https://github.com/archiom-io/folderflow/blob/main/docs/contributing/feature-lifecycle.md).
+
+        Is it a ready-made workspace for a kind of work? Use the preset form instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who has this problem?
+      options:
+        - Someone who repeats the same process, such as client outreach or reports
+        - Someone who looks after a code repository
+        - A researcher or student working from sources
+        - A video creator
+        - A contributor to folderflow
+        - Someone else (say who above)
+    validations:
+      required: true
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: What should happen?
+      description: What would you say or run, and what would you get back?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?
+      description: Work-arounds, other tools, or ideas you ruled out.
+  - type: input
+    id: requirement
+    attributes:
+      label: Does it change a requirement?
+      description: The ID from the requirements page, if you know it.
+      placeholder: R3.01
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you like to help?
+      options:
+        - label: I could build this.
+        - label: I could try it out and say whether it works.

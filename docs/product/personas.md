@@ -52,11 +52,12 @@ Five people we design for. Each [use case](use-cases.md) names the persona it se
 
 - **Who:** an open-source contributor who wants to fix a bug or add a feature to folderflow itself.
 - **Skills:** Python, git and GitHub.
-- **Environment:** a fork of this repo.
+- **Environment:** a fork of this repo, often with an AI coding agent open next to it.
 - **Needs:**
   - a clear path from idea to merged PR;
   - written standards;
   - a quick local setup;
+  - project rules that the agent picks up by itself;
   - knowing which requirement a change serves.
 - **Done means:** the PR passes CI and review on the first or second round, without guessing at unwritten rules.
 - **Frustrations:** projects where several open PRs fix the same bug in conflicting ways because nobody wrote down the expected behaviour.

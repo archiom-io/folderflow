@@ -57,7 +57,7 @@ client-stuff/                       client-outreach/
 
 ## Works with your agent
 
-Built for any agent that supports [Agent Skills](https://agentskills.io/), such as Claude, Claude Code, ChatGPT & Codex, Cursor, OpenCode, Google Antigravity, Hermes Agent and OpenClaw ([see more](https://agentskills.io/clients)).
+Built for any agent that supports [Agent Skills](https://agentskills.io/), such as Claude, Claude Code, ChatGPT & Codex, Grok Build (formerly Cursor), OpenCode, Google Antigravity, Hermes Agent and OpenClaw ([see more](https://agentskills.io/clients)).
 
 Two things to check in your app: that your plan includes skills, and that it can open a folder on your computer. Our [notes on each app](docs/research/citations.md#agent-apps-and-platforms) link to the official help pages.
 
@@ -96,11 +96,19 @@ Start at the [documentation map](docs/README.md). Key pages:
 
 ## Contributing
 
-The contribution guide, code of conduct and issue forms are being written now (milestone M2). Until then, please hold off on pull requests. Questions are welcome at `support@archiom.io`.
+You don't need to write code to help. Make an unclear sentence clearer, propose a preset for your kind of work, or question the plan.
+
+- [Contribution guide](CONTRIBUTING.md): where to start, and how a change gets in
+- [Your first contribution](docs/contributing/first-contribution.md): every step, with or without git
+- [Contributing with an AI agent](docs/contributing/ai-agents.md): your agent already knows our rules, because it reads [AGENTS.md](AGENTS.md)
+
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md). Questions go to [support](SUPPORT.md), and security problems [in private](SECURITY.md). [Governance](GOVERNANCE.md) says who decides.
 
 ## License
 
-Apache-2.0. Copyright 2026 Archiom and Raju H. The license and notice files land with the contribution docs.
+[Apache-2.0](LICENSE). Copyright 2026 Archiom and Raju H. If you pass folderflow on, keep its [NOTICE](NOTICE) file with it.
+
+Using it in your research? **Cite this repository**, on the right of its GitHub page, has the reference ready.
 
 ## Author
 

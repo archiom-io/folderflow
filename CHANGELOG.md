@@ -1,0 +1,16 @@
+# Changelog
+
+What changed in each version, for the people who use folderflow.
+
+The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and version numbers follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). How we write entries: [versioning and release](docs/engineering/versioning-and-release.md#changelog).
+
+## [Unreleased]
+
+Nothing has been released yet. So far this repository holds documents only.
+
+### Added
+
+- Product documents, from the vision to the requirements, with plans for nine presets ([#1](https://github.com/archiom-io/folderflow/issues/1)).
+- Contribution guide, code of conduct, security policy, issue forms and engineering standards, plus an `AGENTS.md` that AI agents read by themselves ([#2](https://github.com/archiom-io/folderflow/issues/2)).
+
+[Unreleased]: https://github.com/archiom-io/folderflow/commits/main

@@ -26,7 +26,7 @@ A folder structure can carry most of what orchestration code does:
 
 One agent, reading the right few files at the right moment, can then run a multi-step process. Anyone can open the folder and see where things stand. Van Clief and McDermott describe this approach and its limits in [[1]](../research/citations.md#1).
 
-folderflow turns that idea into an installable **Agent Skill** plus a set of small tools. It's built for any agent that supports Agent Skills, such as Claude, Claude Code, ChatGPT & Codex, Cursor, OpenCode, Google Antigravity, Hermes Agent and OpenClaw [[Agent Skills clients]](../research/citations.md#agent-skills-clients), [[Antigravity]](../research/citations.md#antigravity-skills). Install the skill once, open a folder, and ask. The tools need only standard Python, and the skill still works where Python isn't installed.
+folderflow turns that idea into an installable **Agent Skill** plus a set of small tools. It's built for any agent that supports Agent Skills, such as Claude, Claude Code, ChatGPT & Codex, Grok Build (formerly Cursor), OpenCode, Google Antigravity, Hermes Agent and OpenClaw [[Agent Skills clients]](../research/citations.md#agent-skills-clients), [[Antigravity]](../research/citations.md#antigravity-skills). Install the skill once, open a folder, and ask. The tools need only standard Python, and the skill still works where Python isn't installed.
 
 Supporting Agent Skills is what makes an agent compatible. We call an agent **tested** only after its install has been checked end to end, and we list those separately.
 
