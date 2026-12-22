@@ -11,7 +11,7 @@ Every requirement folderflow must meet, each with how it's checked. IDs never ch
 - **Priority:** **M** must (in v0.1.0) · **S** should · **L** later.
 - **Release:** the version that first meets it. See [PRD § 5](../product/prd.md#5-scope-per-release).
 - How each requirement maps to specs, tests and releases: [traceability](traceability.md). Terms: [glossary](../product/glossary.md).
-- New or changed requirements come through the feature process, which arrives with the contribution docs. R1.11, R2.08 and R10 were added on 2026-12-23 through [issue #1](https://github.com/archiom-io/folderflow/issues/1).
+- New or changed requirements come through the [feature lifecycle](../contributing/feature-lifecycle.md). Added on 2026-12-23: R1.11, R2.08 and R10 through [issue #1](https://github.com/archiom-io/folderflow/issues/1), and R9.14 and R9.15 through [issue #2](https://github.com/archiom-io/folderflow/issues/2).
 
 ## R1. The method (what the skill teaches an agent)
 
@@ -110,6 +110,8 @@ Every requirement folderflow must meet, each with how it's checked. IDs never ch
 | R9.11 | Each significant decision is a numbered decision record in `docs/decisions/`. | M | v0.1.0 | file naming test |
 | R9.12 | CI actions are pinned to full commit SHAs and run with least-privilege tokens. | S | v0.1.0 | workflow lint |
 | R9.13 | Credit: the developer (Raju H, @raju-h, `buildwithraju.dev`) and the company (Archiom, `archiom.io`) appear in NOTICE, CITATION.cff, the README, GOVERNANCE and the repo About field. Promotion stays project-related and modest: no ads in issues or other people's repos. | S | v0.1.0 | review against [[GitHub AUP]](../research/citations.md#github-aup) before v0.1.0; `CITATION.cff` has the required keys [[CFF]](../research/citations.md#citation-file-format) |
+| R9.14 | The rules for AI agents live in one `AGENTS.md`, and any other tool's entry file only points to it. A person reads, signs off and answers for every change, and the pull request names the AI tools that helped. | M | v0.1.0 | repo rules test: `CLAUDE.md` is one line, and the PR template asks for the tools |
+| R9.15 | `main` changes only through pull requests, each merged as one commit after a maintainer's approval. It can't be force-pushed or deleted. Branch names and rules, and any exception, are written down. | M | v0.1.0 | the active ruleset, read back from GitHub before each release; `git-workflow.md` |
 
 ## R10. Presets and people who don't code
 

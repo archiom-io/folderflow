@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question
+    url: https://github.com/archiom-io/folderflow/blob/main/SUPPORT.md
+    about: Where to ask, and how long a reply takes.
+  - name: Security problem
+    url: https://github.com/archiom-io/folderflow/blob/main/SECURITY.md
+    about: Please report it privately, never in a public issue.

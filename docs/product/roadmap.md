@@ -17,7 +17,7 @@ The dates are **targets, not promises**. They assume the owner reviews one batch
 | Milestone | What it means | Target |
 |---|---|---|
 | **M1 Product defined** | Vision, PRD, personas, use cases, glossary, metrics, requirements and citations approved | Reached 2026-12-15. The wider scope was approved on 2026-12-23 |
-| **M2 Contribution-ready** | Contribution guide, code of conduct, security policy, issue forms, PR template and all engineering standards published | 2027-01-08 |
+| **M2 Contribution-ready** | Contribution guide, code of conduct, security policy, issue forms, PR template, rules for AI agents and all engineering standards published | 2027-01-08 |
 | **M3 Specs approved** | Architecture, file formats, CLI conventions, test plan, FSD-001 to FSD-007 and the first decision records approved | 2027-01-15 |
 | **M4 Alpha** | The skill and its first three presets work end to end by hand; link checker in CI | 2027-02-05 |
 | **M5 Beta** | Rule validator, status and run folders working; listing generator and quote check done | 2027-02-19 |
@@ -30,7 +30,7 @@ The dates are **targets, not promises**. They assume the owner reviews one batch
 | Batch | Work | Ends at |
 |---|---|---|
 | B1 | Product docs | M1 |
-| B2 | Contribution and engineering standards, including the form for proposing a preset | M2 |
+| B2 | Contribution and engineering standards, including the form for proposing a preset and the rules for AI agents | M2 |
 | B3 | Specs and architecture | M3 |
 | B4 | Repository skeleton, toolchain, CI | |
 | B5 | Shared tool layer and link checker | |

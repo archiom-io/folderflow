@@ -57,7 +57,7 @@ UC-01 to UC-14 in [use cases](use-cases.md). v0.1.0 fully supports all of them e
 
 | Release | Contains | Requirement set |
 |---|---|---|
-| **v0.1.0** | The skill (new mode and adopt mode, three layouts); the first three presets; a ZIP to upload; link checker; listing generator; quote check; rule validator; status; run folders; full project and contribution docs | every **M** (must) requirement, plus the **S** ones built before release: R1.04, R2.07, R3.03, R6.03, R9.07, R9.10, R9.12, R9.13, R10.10, R10.11 (59 in all) |
+| **v0.1.0** | The skill (new mode and adopt mode, three layouts); the first three presets; a ZIP to upload; link checker; listing generator; quote check; rule validator; status; run folders; full project and contribution docs | every **M** (must) requirement, plus the **S** ones built before release: R1.04, R2.07, R3.03, R6.03, R9.07, R9.10, R9.12, R9.13, R10.10, R10.11 (61 in all) |
 | **v0.2.0** | Six more presets; offline workspace viewer; published evaluation; measured listing split | the remaining **S** requirements: R4.02, R7.01, R7.02, R8.06, R10.12 |
 | **Later** | Hook adapter for agent tools (R6.04); more presets and other candidates from [roadmap § Later](roadmap.md#later) | **L** requirements, plus new ones through the feature process |
 
@@ -96,7 +96,7 @@ Each capability lists the requirements that define it. Behaviour is specified in
 | F7 | Status and runs | Read-only status of every flow; a run folder per run; size and date instead of a hash for very large files | R6.02, R6.03, R10.10 |
 | F8 | Viewer | One offline HTML graph of one or more workspaces | R7.01, R7.02 |
 | F9 | Quality and evaluation | Tests and CI from the start; one copy of the skill; spec-valid skill; published evaluation | R8.01–R8.06 |
-| F10 | Project process | PRD, FSDs, traceability, feature lifecycle, issue forms, PR template, commit rules, versioning, standards, credits | R9.01–R9.13, R10.11 |
+| F10 | Project process | PRD, FSDs, traceability, feature lifecycle, issue forms, PR template, commit rules, versioning, standards, credits, rules for AI agents, a protected `main` | R9.01–R9.15, R10.11 |
 | F11 | Presets | Ready-made workspaces, loaded only when chosen, each with its sources, its reviewer and clear limits | R10.01–R10.03, R10.07, R10.08, R10.12 |
 | F12 | Safe and simple for everyone | Protected files never move; the skill works without Python, a terminal or git; one ZIP to upload | R10.04–R10.06, R10.09 |
 
@@ -143,7 +143,7 @@ Defined, with how each is measured, in [success metrics](success-metrics.md).
 
 ## 11. Open questions
 
-- **Q1:** ~~Which agent tools get a tested install path in v0.1.0?~~ **Resolved 2026-12-15:** we name agents in two tiers. *Supported* means the agent supports Agent Skills: Claude Code, Cursor, OpenCode, Google Antigravity, Hermes Agent and OpenClaw [[Agent Skills clients]](../research/citations.md#agent-skills-clients), [[Antigravity]](../research/citations.md#antigravity-skills). *Tested* means our install test passed on it (SM-13). Which agents get tested first is chosen in the specs batch (M3). *Added 2026-12-23:* Claude, and ChatGPT & Codex, are on the same list. They matter most to people who don't use a terminal, so both get an install test.
+- **Q1:** ~~Which agent tools get a tested install path in v0.1.0?~~ **Resolved 2026-12-15:** we name agents in two tiers. *Supported* means the agent supports Agent Skills: Claude Code, Grok Build (formerly Cursor), OpenCode, Google Antigravity, Hermes Agent and OpenClaw [[Agent Skills clients]](../research/citations.md#agent-skills-clients), [[Antigravity]](../research/citations.md#antigravity-skills). *Tested* means our install test passed on it (SM-13). Which agents get tested first is chosen in the specs batch (M3). *Added 2026-12-23:* Claude, and ChatGPT & Codex, are on the same list. They matter most to people who don't use a terminal, so both get an install test.
 - **Q2:** Does splitting a large listing help agents at all, given the evidence against deeper routing [[7]](../research/citations.md#7)? *Resolve by:* the evaluation (M7).
 - **Q3:** Who reads conduct reports sent to `support@archiom.io`? *Resolve by:* v0.1.0 (M6).
 - **Q4:** Who from each field tries the first three presets: a video creator, a freelancer and a researcher? *Resolve by:* the alpha (M4). Without them, a preset ships marked as untried.
@@ -157,4 +157,6 @@ Defined, with how each is measured, in [success metrics](success-metrics.md).
 | 2026-12-15 | Added one-line pitch, UC-09 and UC-10, "sending" as a non-goal, Q1 resolved into supported and tested agents |
 | 2026-12-15 | Approved by @raju-h |
 | 2026-12-23 | Widened beyond developers ([issue #1](https://github.com/archiom-io/folderflow/issues/1)): presets, goal G6, persona P5, UC-11 to UC-14, 14 new requirements (R1.11, R2.08, R10.01–R10.12). A3 withdrawn, A4 replaced, A5 and A6 added |
+| 2026-12-23 | Approved by @raju-h |
+| 2026-12-23 | Rules for contributing with AI agents, and a protected `main` ([issue #2](https://github.com/archiom-io/folderflow/issues/2)): R9.14 and R9.15 added. Cursor is now called Grok Build |
 | 2026-12-23 | Approved by @raju-h |

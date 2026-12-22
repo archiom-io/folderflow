@@ -1,0 +1,82 @@
+name: Preset idea
+description: A ready-made workspace for a kind of work we don't cover yet.
+labels: [preset, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A preset is a ready-made workspace for one kind of work. You don't need to write code, or know how folderflow works inside. Describe how you work, and leave out client names and private details, because issues are public.
+
+        What makes a good preset: [the checklist](https://github.com/archiom-io/folderflow/blob/main/docs/contributing/feature-lifecycle.md#presets).
+  - type: input
+    id: work
+    attributes:
+      label: What kind of work is it for?
+      placeholder: Wedding photography
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who does this work, and how often?
+      placeholder: Solo photographers. One or two weddings a week in summer.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Which steps do they repeat?
+      description: In order, from the start of a job to the end.
+      placeholder: |
+        1. Collect the couple's wishes and the schedule
+        2. Plan the shot list
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Where does a person stop to check the work?
+      description: The moments when someone looks, decides or approves before going on.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Where is this way of working described?
+      description: At least one published source, such as a guide, a standard or a course page. A link is best.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Which files are involved?
+      description: Say which ones must never be moved or renamed, such as photos or another app's project files.
+    validations:
+      required: true
+  - type: dropdown
+    id: personal-data
+    attributes:
+      label: Would the folder hold other people's personal data?
+      description: Names, addresses, messages, or anything else about a real person.
+      options:
+        - "No"
+        - "Yes"
+        - Not sure
+    validations:
+      required: true
+  - type: checkboxes
+    id: limits
+    attributes:
+      label: Limits
+      description: No preset does any of these.
+      options:
+        - label: It doesn't score, rank or filter people, grade students, handle patient records, give legal, medical, tax or investment advice, send anything, or collect leads by scraping.
+          required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you like to help?
+      options:
+        - label: I do this work, and I could try the preset.
+        - label: I could review it, and be named as its reviewer.
