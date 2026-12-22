@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-15
+last-reviewed: 2026-12-23
 ---
 
 # Requirements
@@ -11,7 +11,7 @@ Every requirement folderflow must meet, each with how it's checked. IDs never ch
 - **Priority:** **M** must (in v0.1.0) · **S** should · **L** later.
 - **Release:** the version that first meets it. See [PRD § 5](../product/prd.md#5-scope-per-release).
 - How each requirement maps to specs, tests and releases: [traceability](traceability.md). Terms: [glossary](../product/glossary.md).
-- New or changed requirements come through the feature process, which arrives with the contribution docs.
+- New or changed requirements come through the feature process, which arrives with the contribution docs. R1.11, R2.08 and R10 were added on 2026-12-23 through [issue #1](https://github.com/archiom-io/folderflow/issues/1).
 
 ## R1. The method (what the skill teaches an agent)
 
@@ -22,11 +22,12 @@ Every requirement folderflow must meet, each with how it's checked. IDs never ch
 | R1.03 | Every stage has a brief with four parts: what it reads, what it does, what it writes, how its output is checked. | M | v0.1.0 | `check.py` brief rule |
 | R1.04 | A brief may also state where the stage is allowed to write (its write scope). If stated, it's checked. | S | v0.1.0 | `check.py` write-scope rule |
 | R1.05 | Every stage ends at a gate. A non-human gate leaves a verdict whose **first line is the verdict alone** (`pass` or `fail: <reason>`). | M | v0.1.0 | `check.py` verdict rule |
-| R1.06 | Adopt mode **stops before its first step** until a backup or commit is named, and the approval screen shows how to restore. | M | v0.1.0 | test of the restructure guide's ordering; walkthrough |
+| R1.06 | Adopt mode **stops before its first step** until a backup or commit is named, and the approval screen shows how to restore. | M | v0.1.0 | test of the adopt guide's ordering; walkthrough |
 | R1.07 | Before any rename or copy, a case-folded collision check runs. A collision is shown at approval, never resolved silently. | M | v0.1.0 | `check.py` collision rule + test on case-insensitive fixture |
 | R1.08 | Single source: a second tool's entry file is a one-line pointer file, never a copy. | M | v0.1.0 | `check.py` duplicate-entry rule |
-| R1.09 | The skill stays vendor-neutral. Tool-specific wiring lives in optional adapters. | M | v0.1.0 | review rule; no vendor names in `skills/folderflow/` outside `adapters/` |
+| R1.09 | The skill stays vendor-neutral. Tool-specific wiring lives in optional adapters. | M | v0.1.0 | review rule; no agent vendor named in `skills/folderflow/` outside `adapters/`. A preset may name the publisher of a source (R10.03) |
 | R1.10 | Every rule in prose says why it isn't enforced by code, or it is enforced by code. | M | v0.1.0 | ADR-0006 table, reviewed each release |
+| R1.11 | After adopt mode moves files, every rewritten link is checked against the approved move list: it must lead to the item it led to before, not just to something that exists. | M | v0.1.0 | `check.py` move-list rule; a fixture whose link opens the wrong item fails |
 
 ## R2. Tooling: shared behaviour
 
@@ -39,6 +40,7 @@ Every requirement folderflow must meet, each with how it's checked. IDs never ch
 | R2.05 | Template folders are skipped by default (their links resolve only once copied), and a flag includes them. | M | v0.1.0 | self-check of our own repo exits 0 |
 | R2.06 | Text handling is Unicode-correct: non-Latin quotes, names with spaces or non-ASCII characters, any punctuation style. | M | v0.1.0 | fixtures in ≥3 scripts (CJK, Spanish, German) |
 | R2.07 | Output is stable and machine-readable on request (`--json`), so CI and hooks can consume it. | S | v0.1.0 | test |
+| R2.08 | No tool reads, lists or writes anything outside the workspace folder, including through shortcuts (symbolic links). Whatever it skips, it reports. | M | v0.1.0 | test with a shortcut that points outside |
 
 ## R3. Tooling: link and path checker
 
@@ -68,7 +70,7 @@ Every requirement folderflow must meet, each with how it's checked. IDs never ch
 
 | ID | Requirement | Priority | Release | Check |
 |---|---|---|---|---|
-| R6.01 | `check.py` enforces R1.01–R1.08 and exits non-zero on any violation. | M | v0.1.0 | pass + fail fixture per rule |
+| R6.01 | `check.py` enforces every rule whose check names it, and exits non-zero on any violation. | M | v0.1.0 | pass + fail fixture per rule |
 | R6.02 | `status.py` reports, read-only, where each pipeline stands, from files and verdicts only. | M | v0.1.0 | test |
 | R6.03 | Each run writes only to its own `runs/<id>/` folder, holding an inputs list with hashes, the outputs and the verdicts. | S | v0.1.0 | test |
 | R6.04 | An optional hook adapter runs `check.py` from an agent's tool hooks. | L | later | manual test; first re-check how the target agent's hooks block a tool call |
@@ -109,3 +111,19 @@ Every requirement folderflow must meet, each with how it's checked. IDs never ch
 | R9.12 | CI actions are pinned to full commit SHAs and run with least-privilege tokens. | S | v0.1.0 | workflow lint |
 | R9.13 | Credit: the developer (Raju H, @raju-h, `buildwithraju.dev`) and the company (Archiom, `archiom.io`) appear in NOTICE, CITATION.cff, the README, GOVERNANCE and the repo About field. Promotion stays project-related and modest: no ads in issues or other people's repos. | S | v0.1.0 | review against [[GitHub AUP]](../research/citations.md#github-aup) before v0.1.0; `CITATION.cff` has the required keys [[CFF]](../research/citations.md#citation-file-format) |
 
+## R10. Presets and people who don't code
+
+| ID | Requirement | Priority | Release | Check |
+|---|---|---|---|---|
+| R10.01 | The skill ships **presets**: ready-made workspaces, each for one kind of work, built only from the three layouts. v0.1.0 ships three, one per layout: `video` (flow), `client-outreach` (registry) and `research` (sourcebook). | M | v0.1.0 | the three folders exist; a workspace made from each passes the validator and the cold-start test |
+| R10.02 | A preset is read only when chosen. `SKILL.md` names each one in a single line and links straight to it. Each preset fits a size budget set in ADR-0005. | M | v0.1.0 | repo rules test |
+| R10.03 | Every preset names the published sources its steps come from and the person who reviewed it. A preset no person has reviewed doesn't ship. One that nobody from the field has tried says so. | M | v0.1.0 | header test; release checklist |
+| R10.04 | Adopt mode never moves, renames or converts a protected file: media, or any file another app's project depends on (video editors, photo catalogues, audio projects). It lists them and leaves them in place. | M | v0.1.0 | `check.py` rejects a move list that touches a protected file; walkthrough with a stand-in video project |
+| R10.05 | The skill works without Python. Where a tool can't run, the agent does that check by hand if it can, and reports which checks were not run. It never reports them as passed. | M | v0.1.0 | cold-start test on a machine without Python |
+| R10.06 | Every release includes one ZIP a person can upload in an agent app, with the skill folder at its root. | M | v0.1.0 | release workflow test; one manual upload |
+| R10.07 | No preset scores, ranks or filters people, grades students, handles patient records, or gives legal, medical, tax or investment advice. None sends anything or collects leads by scraping. | M | v0.1.0 | preset review checklist |
+| R10.08 | A preset that holds other people's personal data says so in its entry file, and says how to keep it out of public places. | M | v0.1.0 | header test |
+| R10.09 | Setting up, running and recovering a workspace needs no terminal, git or code. A plain copy of the folder counts as the backup. Set-up ends with the exact sentence to say next time. | M | v0.1.0 | walkthrough by someone who doesn't use a terminal |
+| R10.10 | Above a size set in FSD-007, a run record stores a file's size and modified date instead of its content hash, and says so. | S | v0.1.0 | test |
+| R10.11 | Anyone can propose a preset through its own issue form and a written checklist. | S | v0.1.0 | form is valid; checklist exists |
+| R10.12 | A second set of six presets: `podcast`, `writing`, `teaching`, `translation`, `family-history` and `job-search`. | S | v0.2.0 | same checks as R10.01–R10.03, R10.07 and R10.08 |

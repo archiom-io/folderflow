@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-15
+last-reviewed: 2026-12-23
 ---
 
 # Traceability
@@ -23,6 +23,7 @@ One row per requirement: which spec defines it, which tests prove it, and which 
 | [R1.08](requirements.md) | M | FSD-001 | — | v0.1.0 |
 | [R1.09](requirements.md) | M | FSD-001 | — | v0.1.0 |
 | [R1.10](requirements.md) | M | FSD-001 | — | v0.1.0 |
+| [R1.11](requirements.md) | M | FSD-001 | — | v0.1.0 |
 | [R2.01](requirements.md) | M | FSD-002 | — | v0.1.0 |
 | [R2.02](requirements.md) | M | FSD-002 | — | v0.1.0 |
 | [R2.03](requirements.md) | M | FSD-002 | — | v0.1.0 |
@@ -30,6 +31,7 @@ One row per requirement: which spec defines it, which tests prove it, and which 
 | [R2.05](requirements.md) | M | FSD-002 | — | v0.1.0 |
 | [R2.06](requirements.md) | M | FSD-002 | — | v0.1.0 |
 | [R2.07](requirements.md) | S | FSD-002 | — | v0.1.0 |
+| [R2.08](requirements.md) | M | FSD-002 | — | v0.1.0 |
 | [R3.01](requirements.md) | M | FSD-003 | — | v0.1.0 |
 | [R3.02](requirements.md) | M | FSD-003 | — | v0.1.0 |
 | [R3.03](requirements.md) | S | FSD-003 | — | v0.1.0 |
@@ -64,5 +66,17 @@ One row per requirement: which spec defines it, which tests prove it, and which 
 | [R9.11](requirements.md) | M | project process (no FSD) | — | v0.1.0 |
 | [R9.12](requirements.md) | S | project process (no FSD) | — | v0.1.0 |
 | [R9.13](requirements.md) | S | project process (no FSD) | — | v0.1.0 |
+| [R10.01](requirements.md) | M | FSD-001 | — | v0.1.0 |
+| [R10.02](requirements.md) | M | FSD-001 | — | v0.1.0 |
+| [R10.03](requirements.md) | M | FSD-001 | — | v0.1.0 |
+| [R10.04](requirements.md) | M | FSD-001 | — | v0.1.0 |
+| [R10.05](requirements.md) | M | FSD-001 | — | v0.1.0 |
+| [R10.06](requirements.md) | M | project process (no FSD) | — | v0.1.0 |
+| [R10.07](requirements.md) | M | FSD-001 | — | v0.1.0 |
+| [R10.08](requirements.md) | M | FSD-001 | — | v0.1.0 |
+| [R10.09](requirements.md) | M | FSD-001 | — | v0.1.0 |
+| [R10.10](requirements.md) | S | FSD-007 | — | v0.1.0 |
+| [R10.11](requirements.md) | S | project process (no FSD) | — | v0.1.0 |
+| [R10.12](requirements.md) | S | FSD-001 | — | v0.2.0 |
 
-51 requirements: 46 for v0.1.0, 4 for v0.2.0, 1 for later. Specs FSD-001 to FSD-007 come in the specs batch; FSD-008 and FSD-009 are written at the start of their own batches.
+65 requirements: 59 for v0.1.0, 5 for v0.2.0, 1 for later. Specs FSD-001 to FSD-007 come in the specs batch; FSD-008 and FSD-009 are written at the start of their own batches.

@@ -2,9 +2,25 @@
 
 **Stop re-explaining your work to AI. Write it down once as folders, and any agent can run it, step by step, while you stay in charge.**
 
-> **Status: pre-alpha.** Nothing is released yet. This page describes what we're building. We're writing the product definition first, and the public interface may change until 1.0.0. See the [roadmap](docs/product/roadmap.md).
+For people who make videos, find clients, do research, or just have a folder that got out of hand. Developers too. No code needed.
+
+> **Status: pre-alpha.** Nothing is released yet. This page describes what we're building, and the public interface may change until 1.0.0. See the [roadmap](docs/product/roadmap.md).
 
 folderflow is an [Agent Skill](https://agentskills.io/specification) plus a few small tools. It turns a messy folder, or a process that lives in your head, into numbered stages with a short brief and a check at each one. Then you open the folder in your AI agent and say what you want done.
+
+## Pick your kind of work
+
+A **preset** is a ready-made workspace for one kind of work. Your agent copies it, asks a few questions and fits it to you.
+
+| You | You'll say | You'll get |
+|---|---|---|
+| **Make videos** | "Plan and prep this week's video" | A script, notes on every clip, an edit plan, titles and captions. Your footage never moves |
+| **Find clients** | "Who should I contact this week? Draft it" | One note per lead and a personal draft for each. You approve, you send |
+| **Do research** | "Turn these papers into a review I can defend" | Every claim traced to its source, and every quote checked word for word |
+
+Those three come first, in v0.1.0. **Next, in v0.2.0:** podcasts, writing and journalism, teaching, translation, family history and job hunting.
+
+**Not on the list?** Describe how you work and your agent will build the folder with you. Or [tell us what's missing](https://github.com/archiom-io/folderflow/issues/1).
 
 ## Before and after
 
@@ -12,52 +28,69 @@ folderflow is an [Agent Skill](https://agentskills.io/specification) plus a few 
 Before                              After
 client-stuff/                       client-outreach/
 ├── notes final v2.docx             ├── AGENTS.md          ← where to start, what goes where
-├── Copy of leads (1).xlsx          ├── clients/           ← one note per client, with status
+├── Copy of leads (1).xlsx          ├── clients/           ← one note per lead, with its stage
 ├── email draft OLD.txt             │   ├── acme.md
 ├── email draft NEW.txt             │   └── globex.md
 ├── acme stuff/                     ├── kit/               ← your voice, offer, rules
 └── random/                         │   └── voice.md
-                                    └── outreach/          ← the weekly flow
-                                        ├── 01-research/
-                                        ├── 02-draft/
-                                        └── 03-review/     ← you approve before anything goes out
+                                    ├── flow/              ← the weekly steps
+                                    │   ├── 01-find/
+                                    │   ├── 02-qualify/    ← you decide who fits
+                                    │   ├── 03-draft/
+                                    │   ├── 04-review/     ← you approve before anything goes out
+                                    │   └── 05-follow-up/
+                                    └── runs/              ← a record of every week
 ```
 
-## What you'll be able to build
+## More you'll be able to do
 
-- **Client outreach:** one note per client, and a weekly flow that researches each one, drafts a personal message and waits for your approval. folderflow drafts and never sends.
-- **Clean up a messy folder:** the agent backs it up, shows you the plan, then reorganises it without losing a file.
-- **Weekly client reports:** same steps every week, and you can see and fix every draft.
-- **Repurpose content:** one recording becomes a blog post, a newsletter and social posts, with every quote checked against the transcript.
-- **Research into material:** interviews and papers become talks, lessons or docs, with sources you can trace.
-- **A repo coding agents understand:** one entry file every agent reads, with folder rules checked in CI.
+- **Clean up a messy folder.** The agent waits until you have a backup, shows you every move, then reorganises without losing a file. Footage, photos and other apps' project files stay where they are.
+- **Run the same report every week.** The steps stay the same, and you can see and fix every draft.
+- **Turn one recording into five posts.** A blog post, a newsletter and social posts, with every quote checked against the transcript.
+- **Give coding agents a repo they understand.** One entry file every agent reads, with folder rules checked in CI.
+
+## No code needed
+
+- **One ZIP to upload.** No terminal, no git, no installer.
+- **Works without Python.** Some checks are small Python scripts. Where they can't run, the agent checks by hand if it can, and tells you what it couldn't check. It never says a check passed when it didn't run.
+- **You'll know what to say.** Set-up ends with the exact sentence to use next time.
 
 ## Works with your agent
 
-Built for any agent that supports [Agent Skills](https://agentskills.io/), such as Claude Code, Cursor, OpenCode, Google Antigravity, Hermes Agent and OpenClaw. Install the skill once, then open any folder and ask.
+Built for any agent that supports [Agent Skills](https://agentskills.io/), such as Claude, Claude Code, ChatGPT & Codex, Cursor, OpenCode, Google Antigravity, Hermes Agent and OpenClaw ([see more](https://agentskills.io/clients)).
+
+Two things to check in your app: that your plan includes skills, and that it can open a folder on your computer. Our [notes on each app](docs/research/citations.md#agent-apps-and-platforms) link to the official help pages.
 
 We'll mark each agent **tested** once its install has been checked end to end. Until then, support means the agent reads Agent Skills, not that we've tested it.
 
 ## Why it's different
 
 - **You can see everything.** Every step's output is a plain file you can open, edit and rerun.
-- **Checked by tools.** Rules a script can check are checked by a script, and the tools fail closed.
-- **A trail for every run.** Each run records its inputs, hashes and verdicts in its own folder.
-- **Yours, locally.** Standard-library Python, no account, no server, and the tools work offline. folderflow itself sends nothing anywhere. Your agent still sends what it reads to its model provider, as it always does.
+- **You stay in charge.** Every stage ends at a check. folderflow drafts; it never sends, posts or pays.
+- **Checked by tools, not promises.** If a script can check a rule, a script does. A check that found nothing to look at counts as a failure.
+- **A trail for every run.** What went in, what came out and what was approved, kept in its own folder.
+- **Yours, locally.** Plain files, no account and no server. folderflow itself sends nothing anywhere. Your agent still sends what it reads to its model provider, as it always does.
 - **Measured in public.** We'll publish how folderflow compares with a single long prompt, including where it loses.
 
 Why this approach, and where it stops: [vision](docs/product/vision.md).
 
+## What it won't do
+
+- Cut footage, edit photos or mix audio. It plans, organises and writes around them.
+- Send messages, or scrape websites for leads.
+- Score job applicants, rank leads or grade students. You make those calls.
+- Give legal, medical, tax or investment advice, or handle patient records.
+
 ## Install
 
-Not available yet. Install steps arrive with the first alpha (milestone M4).
+Not available yet. The first alpha (milestone M4) brings install steps, and every release will include a ZIP you can upload.
 
 ## Documentation
 
 Start at the [documentation map](docs/README.md). Key pages:
 
-- [Product requirements (PRD)](docs/product/prd.md)
 - [Use cases](docs/product/use-cases.md): what you can do with it, step by step
+- [Product requirements (PRD)](docs/product/prd.md): what each release contains, and every preset
 - [Glossary](docs/product/glossary.md): the words folderflow uses
 - [Roadmap](docs/product/roadmap.md)
 

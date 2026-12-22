@@ -1,17 +1,28 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-15
+last-reviewed: 2026-12-23
 ---
 
 # Use cases
 
 Each use case names its persona ([personas](personas.md)), what starts it, the steps and the result. It also lists the requirements it depends on ([requirements](../requirements/requirements.md)).
 
+| If you want to | See |
+|---|---|
+| Start from something ready-made | [UC-11](#uc-11-start-from-a-preset) |
+| Plan and prep videos | [UC-12](#uc-12-plan-and-prep-a-video) |
+| Find clients and write to them | [UC-09](#uc-09-find-clients-and-run-outreach) |
+| Turn sources into a review, a lecture or a draft | [UC-13](#uc-13-turn-papers-into-a-review), [UC-05](#uc-05-build-a-sourcebook-with-checked-quotes) |
+| Clean up a messy folder | [UC-03](#uc-03-bring-an-existing-folder-into-folderflow) |
+| Set up any other repeating job | [UC-01](#uc-01-design-a-new-workspace-from-a-described-process), [UC-02](#uc-02-run-a-flow-with-a-gate-at-every-stage) |
+| Structure a repo for coding agents | [UC-03](#uc-03-bring-an-existing-folder-into-folderflow), [UC-04](#uc-04-check-a-workspace-in-ci) |
+
 ## UC-01: Design a new workspace from a described process
 
 - **Persona:** P1 Maya
 - **Trigger:** "Set up a workspace for my weekly client report."
+- **When:** no preset fits. If one does, start with [UC-11](#uc-11-start-from-a-preset).
 - **Steps:**
   1. The agent asks how one run goes, where she stops to check, and what stays the same every week.
   2. Her pauses become stages, her checks become gates, and her fixed rules become the kit.
@@ -37,12 +48,12 @@ Each use case names its persona ([personas](personas.md)), what starts it, the s
 - **Persona:** P2 Dev, or P1 Maya
 - **Trigger:** "Organise this messy client folder" or "Organise this repo so agents can work in it."
 - **Steps:**
-  1. The agent stops until a backup or commit is named.
-  2. It lists every file and what refers to it, without moving anything.
-  3. It proposes a target layout and a migration map, including any case-insensitive name collisions and how to restore.
-  4. After approval it copies, verifies, then removes, and runs the checks.
-- **Result:** the same content in a folderflow layout, nothing lost, every link still resolving.
-- **Requirements:** R1.06, R1.07, R1.08, R3.01
+  1. The agent stops until a backup or commit is named. A plain copy of the folder counts.
+  2. It lists every file and what refers to it, without moving anything. Protected files, such as footage, photos and editing projects, are marked to stay where they are.
+  3. It shows the move list: where each file would go, any name collisions, and how to restore.
+  4. After approval it copies, verifies, then removes, and runs the checks. Every link must lead to the same item as before.
+- **Result:** the same content in a folderflow layout, nothing lost, and every link still leading where it did.
+- **Requirements:** R1.06, R1.07, R1.08, R1.11, R3.01, R10.04, R10.09
 
 ## UC-04: Check a workspace in CI
 
@@ -94,20 +105,21 @@ Each use case names its persona ([personas](personas.md)), what starts it, the s
 - **Result:** a merged change traceable from issue to requirement to test to release.
 - **Requirements:** R9.02–R9.07
 
-## UC-09: Run client outreach
+## UC-09: Find clients and run outreach
 
 - **Persona:** P1 Maya
-- **Trigger:** "Run this week's outreach."
-- **Setup (once):** a registry of clients, one note each with a status line (last contact, next step), plus a kit holding her voice, her offer and any rules ("never mention pricing in a first message").
+- **Trigger:** "Here's my list of 40 studios. Who should I contact this week? Draft it."
+- **Setup (once):** the `client-outreach` preset: one note per lead or client with a status line (stage, last contact, next step), plus a kit holding her offer, her voice and any rules ("never mention pricing in a first message").
 - **Steps:**
-  1. A run folder is created, recording which client notes and kit files were used.
-  2. **Research:** for each client due a message, the agent collects what's new from the files she provided.
-  3. **Draft:** one personal message per client, following the kit.
-  4. **Review gate:** she approves, edits or skips each draft. Nothing moves on without her.
-  5. Approved drafts are saved, ready for her to send, and each client's status line is updated.
-- **Result:** a folder of reviewed drafts and up-to-date client notes. folderflow never sends anything; sending stays with her and her email tool.
+  1. A run folder is created, recording which notes and kit files were used.
+  2. **Find:** new leads come from lists she provides, one note each. The agent doesn't scrape websites for them.
+  3. **Qualify:** the agent puts each lead's facts next to her criteria. She decides who fits; nobody gets a score.
+  4. **Draft:** one personal message for each person due one, following the kit.
+  5. **Review gate:** she approves, edits or skips each draft. Nothing moves on without her.
+  6. **Follow up:** approved drafts are saved for her to send. Once she says what went out, each status line gets its new stage and next step.
+- **Result:** a folder of reviewed drafts, and notes that always say who to contact next. folderflow never sends anything; sending stays with her and her email tool.
 - **Privacy:** client notes are personal data. They stay in her own files, and the docs recommend keeping them out of public repositories. Her agent still sends what it reads to its model provider.
-- **Requirements:** R1.01, R1.03, R1.04, R1.05, R6.02, R6.03
+- **Requirements:** R1.01, R1.03, R1.04, R1.05, R6.02, R6.03, R10.01, R10.07, R10.08
 
 ## UC-10: Repurpose one piece of content
 
@@ -120,3 +132,54 @@ Each use case names its persona ([personas](personas.md)), what starts it, the s
   4. One stage per format drafts in the kit's voice, each with its own gate.
 - **Result:** several drafts from one source, with no invented quotes, each reviewed before use.
 - **Requirements:** R1.03, R1.05, R5.01, R5.02, R6.03
+
+## UC-11: Start from a preset
+
+- **Persona:** P1 Maya, P3 Ana, P5 Kai
+- **Trigger:** "Set me up to plan my YouTube videos."
+- **Steps:**
+  1. The agent names the preset that fits and what it sets up. If none fits, it designs a workspace instead ([UC-01](#uc-01-design-a-new-workspace-from-a-described-process)).
+  2. It copies the preset into a folder the person chooses and asks a few questions, such as their voice, their rules and where their files are.
+  3. It fills the kit with the answers and shows what it set up.
+  4. It says which checks ran, and which didn't because Python isn't installed.
+  5. It ends with the exact sentence to say next time.
+- **Result:** a workspace ready for its first run, with no terminal, git or code.
+- **Requirements:** R10.01, R10.02, R10.05, R10.06, R10.09
+
+## UC-12: Plan and prep a video
+
+- **Persona:** P5 Kai
+- **Trigger:** "Plan and prep this week's video."
+- **Setup (once):** the `video` preset, with a kit holding the channel's voice, title rules, caption style and publishing checklist. Footage stays in its own folder.
+- **Steps:**
+  1. **Idea and script:** the agent drafts both from Kai's notes. Kai edits or approves them, then films.
+  2. **Clip notes:** the agent writes down what each clip holds, from its transcript and Kai's own notes.
+  3. **Edit plan:** an ordered list of clips, cuts and on-screen text for Kai to follow in the editing app.
+  4. **Publish:** titles, a description, captions and a checklist. Kai uploads.
+- **Result:** one run folder per video with its script, clip notes, edit plan and publishing text, each approved by Kai.
+- **Limits:** folderflow doesn't cut footage. It never moves, renames or converts footage or editing projects, because editing apps expect imported files to stay where they are [[OpenShot]](../research/citations.md#openshot).
+- **Requirements:** R1.03, R1.05, R6.03, R10.01, R10.04, R10.10
+
+## UC-13: Turn papers into a review
+
+- **Persona:** P3 Ana
+- **Trigger:** "Turn these papers into a literature review I can defend."
+- **Setup (once):** the `research` preset, with a kit holding the question, what counts as in or out, and the citation style.
+- **Steps:**
+  1. **Search:** she gathers the papers. Each becomes a source note that says where it was found.
+  2. **Screen:** the agent suggests in or out for each paper, with a reason. Ana decides, and the reason is kept.
+  3. **Extract:** exact quotes go into the source notes, and the quote check confirms them word for word. Findings get their own notes.
+  4. **Write:** a draft in which every claim points to a finding, and every finding to its sources.
+- **Result:** a draft she can defend claim by claim, plus a list of what was left out and why, which a PRISMA flow diagram also asks for [[PRISMA]](../research/citations.md#prisma).
+- **Requirements:** R1.05, R4.01, R5.01–R5.03, R6.03, R10.01
+
+## UC-14: Propose a preset
+
+- **Persona:** P4 Sam, or anyone who knows a field
+- **Trigger:** "There's nothing here for wedding photographers."
+- **Steps:**
+  1. Open the preset form: who it's for, the steps, where a person checks the work, and a published source for those steps.
+  2. The maintainer goes through the written checklist, including what presets never do (R10.07).
+  3. If it's accepted, it's built and reviewed by a named person. Someone from the field tries it, or it says nobody has yet.
+- **Result:** a new preset, or a clear reason why not.
+- **Requirements:** R9.04, R9.05, R10.03, R10.07, R10.11
