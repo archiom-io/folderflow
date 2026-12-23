@@ -27,6 +27,59 @@ Where everything is, and which document wins when two disagree.
 | [Requirements](requirements/requirements.md) | Every requirement, its priority, release and check |
 | [Traceability](requirements/traceability.md) | Which spec, tests and release cover each requirement |
 
+## Specs: how each part behaves
+
+**What a file looks like**
+
+| Format | The file |
+|---|---|
+| [Entry file](specs/formats/entry-file.md) | `AGENTS.md`, where every agent starts |
+| [Brief](specs/formats/brief.md) | `BRIEF.md`, the instructions of one stage |
+| [Verdict](specs/formats/verdict.md) | `verdict.md`, what a gate decided |
+| [Run record](specs/formats/run-record.md) | `run.md`, what went into a run |
+| [Notes and listings](specs/formats/listing.md) | One note per thing, and `_listing.md`, which leads to them |
+| [Source notes and quotes](specs/formats/source-note.md) | Quotes that can be checked against their source |
+| [Preset](specs/formats/preset.md) | A ready-made workspace |
+| [Move list](specs/formats/move-list.md) | What goes where when an old folder is brought in |
+
+**What the skill and the tools do**
+
+| Spec | Component |
+|---|---|
+| [FSD-001](specs/fsd/FSD-001-skill-method.md) | The skill, the method it teaches, and the presets |
+| [FSD-002](specs/fsd/FSD-002-cli-common.md) | What every tool shares |
+| [FSD-003](specs/fsd/FSD-003-check-links.md) | Link checker, `check_links.py` |
+| [FSD-004](specs/fsd/FSD-004-build-listing.md) | Listing generator, `build_listing.py` |
+| [FSD-005](specs/fsd/FSD-005-verify-quotes.md) | Quote check, `verify_quotes.py` |
+| [FSD-006](specs/fsd/FSD-006-check.md) | Rule check, `check.py` |
+| [FSD-007](specs/fsd/FSD-007-status-and-runs.md) | Runs and status, `new_run.py` and `status.py` |
+| [Command-line conventions](specs/cli-conventions.md) | Flags, exit codes and output, on one page |
+| [Test plan for v0.1.0](specs/test-plan-v0.1.md) | What is checked before the first release, and by whom |
+
+## Architecture: how it fits together
+
+| Document | Answers |
+|---|---|
+| [Overview](architecture/overview.md) | What the parts are, and what happens when |
+| [Components](architecture/components.md) | Where each part lives, and which spec it follows |
+| [Security model](architecture/security-model.md) | What could go wrong for a person who uses folderflow |
+
+## Decisions: why we chose this
+
+| Record | Decision |
+|---|---|
+| [0001](decisions/0001-scope-and-non-goals.md) | Build a skill and small tools, not an app or a framework |
+| [0002](decisions/0002-one-home-layout.md) | Keep the skill in exactly one folder |
+| [0003](decisions/0003-language-and-python-support.md) | Write the tools in Python, with nothing to install |
+| [0004](decisions/0004-license.md) | Use the Apache License 2.0 |
+| [0005](decisions/0005-size-budgets.md) | Set size budgets in bytes, and keep them small |
+| [0006](decisions/0006-enforce-in-code.md) | Check in code whatever a script can judge |
+| [0007](decisions/0007-one-level-routing.md) | Put one router at most between the entry file and the content |
+| [0008](decisions/0008-run-folders.md) | Give every run a folder of its own |
+| [0009](decisions/0009-documentation-structure.md) | Keep all documents in the repository |
+| [0010](decisions/0010-contribution-model.md) | Take changes through pull requests that a person answers for |
+| [0011](decisions/0011-presets-and-audience.md) | Serve people who don't code, through presets |
+
 ## Research
 
 | Document | Answers |
@@ -78,16 +131,16 @@ Where everything is, and which document wins when two disagree.
 
 | Folder | What goes there | Milestone |
 |---|---|---|
-| `specs/`, `architecture/`, `decisions/` | Functional specs (FSDs), file formats, architecture, decision records | M3 |
 | `user/` | Tutorials, how-to guides, reference and explanations | M4 onward |
 
 ## When documents disagree
 
 1. **Glossary** wins on what a word means.
 2. **Requirements** win on what must be true. The PRD summarises them.
-3. **Specs (FSDs)** win on exact behaviour, once written.
-4. **Citations** win on what a source says.
-5. **Standards** win on how we work. `CONTRIBUTING.md` and `AGENTS.md` sum them up.
+3. **Specs** win on exact behaviour: the formats on what a file looks like, the FSDs on what the skill and the tools do.
+4. **Decision records** win on why we chose something, and on the size budgets.
+5. **Citations** win on what a source says.
+6. **Standards** win on how we work. `CONTRIBUTING.md` and `AGENTS.md` sum them up.
 
 If you find a conflict, open an issue. The fix goes into the document that wins, and the others link to it.
 
