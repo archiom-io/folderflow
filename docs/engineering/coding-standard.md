@@ -1,5 +1,7 @@
 ---
-status: draft
+status: approved
+approved-by: "@raju-h"
+approved-on: 2026-12-24
 owner: "@raju-h"
 last-reviewed: 2026-12-24
 ---
