@@ -1,0 +1,33 @@
+# Checks the titles and sign-offs of a pull request.
+#
+# It isn't part of ci.yml, because it also runs when someone edits the
+# title or the text. That shouldn't start every test again.
+name: Commits
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: commits-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  commits:
+    name: Commit titles and sign-offs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # The script needs every commit of the branch.
+          persist-credentials: false
+      # GitHub checks out the branch as if it were merged already. So
+      # HEAD^1 is main, and HEAD^2 is the last commit of the branch.
+      - name: Check every commit, and the title of the pull request
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 tools/check_commits.py "HEAD^1..HEAD^2" --title="$TITLE"

@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Docs standard
@@ -70,5 +70,5 @@ Make people and companies up, and use `example.com` for addresses. Never paste a
 | Rule | Checked by |
 |---|---|
 | Links work | A script, in CI once our link checker exists. Until then, whoever writes the page |
-| Front matter, and the type of a user page | A test, once the first user pages exist |
+| Front matter, and the type of a user page | A test, in CI |
 | Claims match their sources, plain words, one fact in one place | Reviewers. A script can see that a citation is there, but not that it's right |

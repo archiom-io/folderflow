@@ -1,16 +1,14 @@
 ---
-status: approved
-approved-by: "@raju-h"
-approved-on: 2026-12-23
+status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Components
 
 Every part of folderflow: where it lives, what its one job is, and which spec says how it behaves.
 
-> **Nothing here is built yet.** The last column says when it's planned. The dates are in the [roadmap](../product/roadmap.md).
+> **The skill isn't built yet.** Its `SKILL.md` is a placeholder that says so. What looks after the project is there already. The dates of everything planned are in the [roadmap](../product/roadmap.md).
 
 ## The skill
 
@@ -69,12 +67,12 @@ In words: every tool uses `_common.py`, and no tool uses another tool. So each o
 
 These stay in this repository and aren't part of the skill:
 
-| Part | Its job | Planned |
+| Part | Its job | There? |
 |---|---|---|
-| `tests/` | Prove what the specs say: [test plan](../specs/test-plan-v0.1.md) | From the first code on |
-| `tools/` | Check commits, and build the traceability table | Before M4 |
-| `.github/` | Issue forms and the pull request template. Later also the checks that run on every pull request | Partly there |
-| `evals/` | Measure whether folderflow helps | M7 |
+| `tests/` | Prove what the specs say: [test plan](../specs/test-plan-v0.1.md) | Yes, and it grows with the code |
+| `tools/` | Check commits, and build the traceability table | Yes |
+| `.github/` | Issue forms, the pull request template, and the checks that run on every pull request | Yes |
+| `evals/` | Measure whether folderflow helps | Planned for M7 |
 
 ## Adding a part
 

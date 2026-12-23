@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Your first contribution
@@ -81,6 +81,7 @@ That's it. Skip to [what happens next](#what-happens-next).
 
 ## What happens next
 
+- **Automatic checks start.** They run the tests, and check your title and your sign-off. On your first pull request, they wait until a maintainer starts them [[GitHub approving runs]](../research/citations.md#github-approving-runs).
 - **A maintainer reads it**, usually within a week or so.
 - **They may ask for changes.** Make them on the same branch, commit and push again. The pull request updates itself.
 - **They merge it.** Your change is now one commit on `main`, with your name on it.
@@ -90,7 +91,8 @@ That's it. Skip to [what happens next](#what-happens-next).
 
 | What happened | What to do |
 |---|---|
-| You forgot the sign-off | On your computer: `git rebase --signoff main`, then `git push --force-with-lease`. In the browser: add the line as a comment on your pull request, and a maintainer puts it into the merged commit |
+| You forgot the sign-off | On your computer: `git rebase --signoff main`, then `git push --force-with-lease`. In the browser: add the line as a comment on your pull request, and a maintainer puts it into the merged commit. The check stays red, and that's fine |
+| Another check is red | Select it to read what went wrong. If the message doesn't help you, ask in the pull request |
 | Git asks who you are | It wants a name and an email for your commits, and shows the two commands to run |
 | You committed on `main` | Run `git switch -c docs/my-change`. Your commit comes along |
 | GitHub reports a conflict | Someone changed the same lines. Say so in the pull request if you'd like help |

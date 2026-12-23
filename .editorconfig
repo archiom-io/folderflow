@@ -1,0 +1,18 @@
+# Your editor reads this file, by itself or with a plugin, and then uses
+# the right encoding, line ends and indents: https://editorconfig.org
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{py,toml}]
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml,json,cff}]
+indent_style = space
+indent_size = 2

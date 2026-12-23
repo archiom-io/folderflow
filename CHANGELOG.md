@@ -6,12 +6,13 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
-Nothing has been released yet. So far this repository holds documents only.
+Nothing has been released yet, and the skill is still a placeholder.
 
 ### Added
 
 - Product documents, from the vision to the requirements, with plans for 21 presets ([#1](https://github.com/archiom-io/folderflow/issues/1), [#3](https://github.com/archiom-io/folderflow/issues/3)).
 - Contribution guide, code of conduct, security policy, issue forms and engineering standards, plus an `AGENTS.md` that AI agents read by themselves ([#2](https://github.com/archiom-io/folderflow/issues/2)).
 - Specs for v0.1.0: eight file formats, seven functional specs, the command-line rules, a test plan, the architecture, and decision records with the reasons.
+- Automatic checks on every pull request: tests on Linux, macOS and Windows with Python 3.11 to 3.15, the code's style, the skill's format, and the titles and sign-offs of all commits ([#7](https://github.com/archiom-io/folderflow/issues/7)).
 
 [Unreleased]: https://github.com/archiom-io/folderflow/commits/main

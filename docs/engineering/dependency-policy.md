@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Dependency policy
@@ -21,7 +21,9 @@ Every dependency is code we didn't write, and it can break, disappear or turn ha
 
 GitHub recommends pinning an action to its full commit SHA, because a tag can later point to different code [[GitHub Actions security]](../research/citations.md#github-actions-security).
 
-Two development tools are planned: [Ruff](https://docs.astral.sh/ruff/), which formats and checks the code, and the Agent Skills validator, which checks the skill (R8.02). Both arrive with the first workflow, before the alpha (M4).
+We use two development tools. [Ruff](https://docs.astral.sh/ruff/) formats and checks the code, and the Agent Skills validator checks the skill (R8.02). [`pyproject.toml`](../../pyproject.toml) has the exact versions.
+
+The validator comes from the people who wrote the Agent Skills format, at one exact commit. We don't install the package with its name from PyPI, because someone else published that one [[Agent Skills validator]](../research/citations.md#agent-skills-validator).
 
 ## Proposing a development tool
 

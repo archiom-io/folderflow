@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Security practices
@@ -18,10 +18,10 @@ The names in the last column are checks from [OpenSSF Scorecard](https://github.
 | A person reviews every change. The lead maintainer's own are the exception, until there's a second maintainer | Now | Code-Review |
 | A security policy with a private way to report | Now | Security-Policy |
 | No compiled programs in the repo | Now | Binary-Artifacts |
-| Tests run on every pull request | First workflow, before M4 | CI-Tests |
-| Actions and development tools are [pinned](dependency-policy.md) | First workflow, before M4 | Pinned-Dependencies |
-| Workflows get read-only access unless a job needs more | First workflow, before M4 | Token-Permissions |
-| Workflows never run a stranger's code with our permissions | First workflow, before M4 | Dangerous-Workflow |
+| Tests run on every pull request | Now | CI-Tests |
+| Actions and development tools are [pinned](dependency-policy.md) | Now | Pinned-Dependencies |
+| Workflows get read-only access unless a job needs more | Now | Token-Permissions |
+| Workflows never run a stranger's code with our permissions | Now | Dangerous-Workflow |
 | Releases are signed | First release, M6 | Signed-Releases |
 
 ## Writing a workflow
@@ -31,6 +31,8 @@ The names in the last column are checks from [OpenSSF Scorecard](https://github.
 - **Never check out a pull request's code in a `pull_request_target` or `workflow_run` workflow.** Those run with our permissions, and GitHub warns that this can let someone take over the repository [[GitHub Actions security]](../research/citations.md#github-actions-security).
 - **Treat titles, branch names and comments as untrusted.** Pass them through an environment variable, never straight into a script.
 - **Don't download and run a script** in one go.
+
+A test looks for each of these in every workflow (R9.12). It can't notice everything, so reviewers look too.
 
 ## Secrets and personal data
 

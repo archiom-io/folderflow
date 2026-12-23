@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Requirements
@@ -11,7 +11,7 @@ Every requirement folderflow must meet, each with how it's checked. IDs never ch
 - **Priority:** **M** must (in v0.1.0) · **S** should · **L** later (after v0.2.0).
 - **Release:** the version that first meets it. See [PRD § 5](../product/prd.md#5-scope-per-release).
 - How each requirement maps to specs, tests and releases: [traceability](traceability.md). Terms: [glossary](../product/glossary.md).
-- New or changed requirements come through the [feature lifecycle](../contributing/feature-lifecycle.md). Added on 2026-12-23: R1.11, R2.08 and R10.01–R10.12 through [issue #1](https://github.com/archiom-io/folderflow/issues/1), R9.14 and R9.15 through [issue #2](https://github.com/archiom-io/folderflow/issues/2), and R4.04, R5.04 and R10.13–R10.16 through [issue #3](https://github.com/archiom-io/folderflow/issues/3), which also extended R10.04.
+- New or changed requirements come through the [feature lifecycle](../contributing/feature-lifecycle.md). Added on 2026-12-23: R1.11, R2.08 and R10.01–R10.12 through [issue #1](https://github.com/archiom-io/folderflow/issues/1), R9.14 and R9.15 through [issue #2](https://github.com/archiom-io/folderflow/issues/2), and R4.04, R5.04 and R10.13–R10.16 through [issue #3](https://github.com/archiom-io/folderflow/issues/3), which also extended R10.04. Corrected on 2026-12-24 through [issue #7](https://github.com/archiom-io/folderflow/issues/7): in R1.05, every gate leaves a verdict, also when a person decides.
 
 ## R1. The method (what the skill teaches an agent)
 
@@ -21,7 +21,7 @@ Every requirement folderflow must meet, each with how it's checked. IDs never ch
 | R1.02 | Routers are **one level deep**: a router links to content, never to another router that only links further. | M | v0.1.0 | `check.py` depth rule |
 | R1.03 | Every stage has a brief with four parts: what it reads, what it does, what it writes, how its output is checked. | M | v0.1.0 | `check.py` brief rule |
 | R1.04 | A brief may also state where the stage is allowed to write (its write scope). If stated, it's checked. | S | v0.1.0 | `check.py` write-scope rule |
-| R1.05 | Every stage ends at a gate. A non-human gate leaves a verdict whose **first line is the verdict alone** (`pass` or `fail: <reason>`). | M | v0.1.0 | `check.py` verdict rule |
+| R1.05 | Every stage ends at a gate. Every gate leaves a verdict whose **first line is the verdict alone** (`pass` or `fail: <reason>`). | M | v0.1.0 | `check.py` verdict rule |
 | R1.06 | Adopt mode **stops before its first step** until a backup or commit is named, and the approval screen shows how to restore. | M | v0.1.0 | test of the adopt guide's ordering; walkthrough |
 | R1.07 | Before any rename or copy, a case-folded collision check runs. A collision is shown at approval, never resolved silently. | M | v0.1.0 | `check.py` collision rule + test on case-insensitive fixture |
 | R1.08 | Single source: a second tool's entry file is a one-line pointer file, never a copy. | M | v0.1.0 | `check.py` duplicate-entry rule |

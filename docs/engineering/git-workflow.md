@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Git workflow
@@ -99,6 +99,16 @@ It certifies the [Developer Certificate of Origin](https://developercertificate.
 - **Only a person signs off.** An AI agent can't certify anything, so it never adds this line: see [contributing with an AI agent](../contributing/ai-agents.md).
 - **Prefer to keep your email private?** Use the `noreply` address GitHub gives you [[GitHub noreply]](../research/citations.md#github-noreply).
 
+### Check your commits
+
+A script reads every commit on your branch, and says what's wrong with a title or a sign-off:
+
+```bash
+python3 tools/check_commits.py
+```
+
+On Windows, start the line with `py` instead of `python3`. The same check runs on every pull request, and looks at its title too.
+
 ## Pull requests
 
 - **Keep it small.** A reviewer should be able to read it in one sitting.
@@ -116,7 +126,7 @@ It certifies the [Developer Certificate of Origin](https://developercertificate.
 | Squash merge only | Yes |
 | No force-push and no deletion | Yes |
 | Merged branches are deleted | Yes, for branches in this repo |
-| Tests, commit format and sign-off pass | Not yet. These checks come with the first workflow, before the alpha (M4). Until then, reviewers look |
+| Tests, style, commit titles and sign-offs pass | Not yet. They're checked on every pull request, and a maintainer looks at the result before merging |
 
 Anyone can [read the active rules](https://github.com/archiom-io/folderflow/rules) [[GitHub rulesets]](../research/citations.md#github-rulesets).
 

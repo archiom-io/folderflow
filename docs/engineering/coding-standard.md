@@ -1,16 +1,14 @@
 ---
-status: approved
-approved-by: "@raju-h"
-approved-on: 2026-12-23
+status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Coding standard
 
 How we write Python for folderflow: the tools that come with the skill, the scripts that look after this repository, and the tests.
 
-> **There's no code yet.** The automatic checks named here arrive with the repository skeleton, before the alpha (M4 in the [roadmap](../product/roadmap.md)). Until a check exists, reviewers do its job.
+> **The code has only just started.** So far there are the scripts in `tools/` that look after this repository, and the tests. The skill's own tools come with the alpha and the beta (M4 and M5 in the [roadmap](../product/roadmap.md)).
 
 ## What every tool promises
 
@@ -29,7 +27,7 @@ The IDs are explained in [requirements](../requirements/requirements.md).
 
 ## Style
 
-- **Formatting isn't up for discussion.** [Ruff](https://docs.astral.sh/ruff/) formats and checks the code. Its settings will live in `pyproject.toml`.
+- **Formatting isn't up for discussion.** [Ruff](https://docs.astral.sh/ruff/) formats and checks the code. Its settings are in [`pyproject.toml`](../../pyproject.toml).
 - **PEP 8, with lines up to 99 characters.** Comments and docstrings stay within 72, which is PEP 8's own condition for longer lines [[PEP 8]](../research/citations.md#pep-8).
 - **Names say what things are**, in whole words: `stale_listings`, not `sl` or `data2`. Functions start with a verb.
 - **Type hints** on every function, its result included.
@@ -50,7 +48,7 @@ The IDs are explained in [requirements](../requirements/requirements.md).
 | 1 | Something needs attention, or there was nothing to check |
 | 2 | The tool was used wrongly, for example with an unknown flag or a missing folder |
 
-The command-line spec, due at M3, settles the details. If it disagrees with this page, the spec wins.
+The [command-line conventions](../specs/cli-conventions.md) settle the details. If they disagree with this page, they win.
 
 ## Fail closed, in code
 

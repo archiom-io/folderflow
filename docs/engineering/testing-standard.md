@@ -1,18 +1,18 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Testing standard
 
 How we prove that folderflow does what its documents say.
 
-> **There are no tests yet.** They arrive with the first code, before the alpha (M4 in the [roadmap](../product/roadmap.md)). From then on, no code lands without them (R8.01).
+> **So far, the tests cover this repository:** its scripts in `tools/`, and its own rules. Each tool of the skill brings its own tests when it arrives. No code lands without them (R8.01).
 
 ## The rules
 
-1. **Every requirement has a test, and the test names it.** Its docstring starts with the ID it proves, such as `R2.02` or `FSD-003.4`. A script builds the [traceability table](../requirements/traceability.md) from those IDs, and a gap fails CI (R9.03).
+1. **Every requirement has a test, and the test names it.** Its docstring starts with the ID it proves and a colon, as in `R2.02: …` or `FSD-003.4: …`. Commas separate several IDs. A script builds the [traceability table](../requirements/traceability.md) from them, and a gap fails CI (R9.03).
 2. **Every check gets at least two tests:** one input that passes and one that fails. A check nobody has seen fail hasn't been tested.
 3. **A bug fix starts with a test that fails.** It goes into the same pull request as the fix.
 4. **Use real files.** Tests build a small workspace in a temporary folder and run the tool on it.
@@ -37,12 +37,12 @@ We use `unittest`, which comes with Python, so there's nothing to install.
 
 ```python
 class EmptyFolder(unittest.TestCase):
-    def test_nothing_to_check_is_a_failure(self):
+    def test_nothing_to_check_is_a_failure(self) -> None:
         """R2.02: a check that looked at nothing fails."""
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual(check_links.main([folder]), 1)
 
-    def test_empty_can_be_allowed(self):
+    def test_empty_can_be_allowed(self) -> None:
         """R2.02: the flag turns the failure off."""
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual(check_links.main([folder, "--allow-empty"]), 0)
@@ -50,13 +50,41 @@ class EmptyFolder(unittest.TestCase):
 
 Name a test after what it shows, not after the function it calls. When it fails, the name should tell you what broke.
 
-To run them all:
+## Running the checks yourself
+
+The tests need Python 3.11 or later, and git:
 
 ```bash
 python3 -m unittest discover -s tests
 ```
 
 On Windows, start the line with `py` instead of `python3`.
+
+**Changed a Python file?** Check its style too. That takes Ruff, which you install once, into a folder that git ignores:
+
+```bash
+python3 -m venv .venv
+```
+
+```bash
+.venv/bin/python -m pip install --upgrade pip
+```
+
+```bash
+.venv/bin/python -m pip install --group dev
+```
+
+The second line is there because `--group` needs pip 25.1 or later [[pip groups]](../research/citations.md#pip-groups). From then on, two commands are enough. The first one formats your code, and the second one finds what's left to fix:
+
+```bash
+.venv/bin/ruff format
+```
+
+```bash
+.venv/bin/ruff check
+```
+
+On Windows, the folder is `.venv\Scripts` instead of `.venv/bin`.
 
 ## Where things go
 
@@ -81,3 +109,5 @@ They're defined in [success metrics](../product/success-metrics.md).
 ## In CI
 
 Every pull request runs the whole suite on Linux, macOS and Windows, and on every supported Python version. It has to pass before the merge.
+
+CI also checks the style, the skill's format, and the [titles and sign-offs](git-workflow.md#check-your-commits) of all commits. The workflows are in `.github/workflows/`.
