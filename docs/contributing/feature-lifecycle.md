@@ -77,7 +77,10 @@ A preset is accepted when all of this is true (R10.11).
 **The files**
 
 - [ ] Its entry file says who it's for, what the agent asks first, where the steps come from and who reviewed it (R10.03).
+- [ ] It lists the outside rules to check before work starts, with a link to each, or says there are none (R10.13).
+- [ ] It names any files of its own that must stay put, such as receipts or contracts (R10.04).
 - [ ] If it holds other people's personal data, the entry file says so, and says how to keep it private (R10.08).
+- [ ] If it's for private papers, it never stores account numbers, ID numbers or passwords (R10.16).
 - [ ] Every stage has a brief with its four parts, and ends at a gate (R1.03, R1.05).
 - [ ] It fits the size budget (R10.02), and names no particular AI agent (R1.09).
 

@@ -16,6 +16,7 @@ Each use case names its persona ([personas](personas.md)), what starts it, the s
 | Turn sources into a review, a lecture or a draft | [UC-13](#uc-13-turn-papers-into-a-review), [UC-05](#uc-05-build-a-sourcebook-with-checked-quotes) |
 | Clean up a messy folder | [UC-03](#uc-03-bring-an-existing-folder-into-folderflow) |
 | Set up any other repeating job | [UC-01](#uc-01-design-a-new-workspace-from-a-described-process), [UC-02](#uc-02-run-a-flow-with-a-gate-at-every-stage) |
+| Do another kind of work, such as photography, grants or household papers | [Every planned preset](prd.md#presets) |
 | Structure a repo for coding agents | [UC-03](#uc-03-bring-an-existing-folder-into-folderflow), [UC-04](#uc-04-check-a-workspace-in-ci) |
 
 ## UC-01: Design a new workspace from a described process
@@ -110,9 +111,9 @@ Each use case names its persona ([personas](personas.md)), what starts it, the s
 
 - **Persona:** P1 Maya
 - **Trigger:** "Here's my list of 40 studios. Who should I contact this week? Draft it."
-- **Setup (once):** the `client-outreach` preset: one note per lead or client with a status line (stage, last contact, next step), plus a kit holding her offer, her voice and any rules ("never mention pricing in a first message").
+- **Setup (once):** the `client-outreach` preset: one note per lead or client with a status line (stage, last contact, next step), plus a kit holding her offer, her voice and any rules ("never mention pricing in a first message"). The preset also names the outside rules to check first, such as the law on marketing email where she works.
 - **Steps:**
-  1. A run folder is created, recording which notes and kit files were used.
+  1. A run folder is created, recording which notes and kit files were used. The listing, sorted by next date, shows who is due.
   2. **Find:** new leads come from lists she provides, one note each. The agent doesn't scrape websites for them.
   3. **Qualify:** the agent puts each lead's facts next to her criteria. She decides who fits; nobody gets a score.
   4. **Draft:** one personal message for each person due one, following the kit.
@@ -120,7 +121,7 @@ Each use case names its persona ([personas](personas.md)), what starts it, the s
   6. **Follow up:** approved drafts are saved for her to send. Once she says what went out, each status line gets its new stage and next step.
 - **Result:** a folder of reviewed drafts, and notes that always say who to contact next. folderflow never sends anything; sending stays with her and her email tool.
 - **Privacy:** client notes are personal data. They stay in her own files, and the docs recommend keeping them out of public repositories. Her agent still sends what it reads to its model provider.
-- **Requirements:** R1.01, R1.03, R1.04, R1.05, R6.02, R6.03, R10.01, R10.07, R10.08
+- **Requirements:** R1.01, R1.03, R1.04, R1.05, R4.04, R6.02, R6.03, R10.01, R10.07, R10.08, R10.13
 
 ## UC-10: Repurpose one piece of content
 
@@ -177,10 +178,10 @@ Each use case names its persona ([personas](personas.md)), what starts it, the s
 ## UC-14: Propose a preset
 
 - **Persona:** P4 Sam, or anyone who knows a field
-- **Trigger:** "There's nothing here for wedding photographers."
+- **Trigger:** "There's nothing here for furniture restorers."
 - **Steps:**
-  1. Open the preset form: who it's for, the steps, where a person checks the work, and a published source for those steps.
+  1. Open the preset form: who it's for, the steps, where a person checks the work, a published source for those steps, and any outside rules that apply.
   2. The maintainer goes through the written checklist, including what presets never do (R10.07).
   3. If it's accepted, it's built and reviewed by a named person. Someone from the field tries it, or it says nobody has yet.
 - **Result:** a new preset, or a clear reason why not.
-- **Requirements:** R9.04, R9.05, R10.03, R10.07, R10.11
+- **Requirements:** R9.04, R9.05, R10.03, R10.07, R10.11, R10.13

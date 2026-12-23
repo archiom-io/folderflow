@@ -65,6 +65,7 @@ Nobody should have to design a folder structure to plan a video. So folderflow c
 
 - **First:** video, client outreach and research.
 - **Next:** podcasts, writing, teaching, translation, family history and job search.
+- **After that:** photography, music, design, marketing, events and grants. Then data analysis, small-business records, customer support, real estate, legal document review and household papers.
 - **Anything else:** describe how you work, and the agent builds the workspace with you.
 
 The [PRD](prd.md#presets) lists what each preset sets up and the published practice it follows.

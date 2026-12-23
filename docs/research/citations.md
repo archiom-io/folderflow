@@ -48,7 +48,7 @@ Every outside source a folderflow document relies on. Documents link to an entry
 
 <a id="agent-skills"></a>
 **[Agent Skills]** Agent Skills specification. <https://agentskills.io/specification>\
-*Used for:* `SKILL.md` recommended under 500 lines; a skill's `name` matches its folder; script language depends on the agent, with Python, Bash and JavaScript named as common.
+*Used for:* `SKILL.md` recommended under 500 lines; a skill's `name` matches its folder, and its `description` has at most 1,024 characters; script language depends on the agent, with Python, Bash and JavaScript named as common.
 
 <a id="agent-skills-clients"></a>
 **[Agent Skills clients]** Agent Skills, Client Showcase: products that support the format. <https://agentskills.io/clients>\
@@ -174,7 +174,7 @@ Checked 2026-12-23. These pages change often, so we re-read them before each rel
 
 <a id="role-plugins"></a>
 **[Role plugins]** Anthropic. *knowledge-work-plugins.* <https://github.com/anthropics/knowledge-work-plugins>\
-*Used for:* published plugins for Claude's own apps already cover sales outreach.
+*Used for:* published plugins for Claude's own apps already cover sales outreach, and seven of the twelve kinds of work we plan for v0.3.0 and v0.4.0: design, marketing, grants, small-business records, data analysis, customer support and legal review.
 
 ## AI coding tools
 
@@ -266,7 +266,7 @@ Checked on 2026-12-23.
 
 ## How each field already works
 
-The published sources behind the [presets](../product/prd.md#presets). Each preset lists its own sources too (R10.03).
+The published sources behind the [presets](../product/prd.md#presets). Each preset lists its own sources too (R10.03). The entries for v0.3.0 and v0.4.0 were checked on 2026-12-23.
 
 <a id="vimeo"></a>
 **[Vimeo]** Vimeo. *Guide to the video production process from concept to screen.* <https://vimeo.com/blog/post/video-production-process>\
@@ -312,8 +312,76 @@ The published sources behind the [presets](../product/prd.md#presets). Each pres
 **[Job-search log]** Washington State Employment Security Department. *Job-search log.* <https://esd.wa.gov/media/1045>\
 *Used for* `job-search`: people who claim unemployment benefits there must keep a weekly log of their job-search contacts.
 
+<a id="darktable"></a>
+**[darktable]** darktable 5.8 user manual. *An introduction to darktable's workflow.* <https://docs.darktable.org/usermanual/5.8/en/overview/workflow/>\
+*Used for* `photography`: the steps run from import and review to processing and export. The manual's page on [collections](https://docs.darktable.org/usermanual/5.8/en/module-reference/utility-modules/shared/collections/) says it's best to leave imported files alone outside the app.
+
+<a id="recording-academy"></a>
+**[Recording Academy]** Recording Academy. *2025 Delivery Recommendations for Recorded Music Projects.* <https://barryrudolph.com/extras/pe_guidebook_241016.pdf>\
+*Used for* `music`: a sample folder hierarchy for a project, rules for file names and a metadata checklist. We read this copy, which isn't on the Academy's own site.
+
+<a id="double-diamond"></a>
+**[Double Diamond]** Design Council. *The Double Diamond.* <https://www.designcouncil.org.uk/resources/the-double-diamond/>\
+*Used for* `design`: four phases: discover, define, develop and deliver.
+
+<a id="inkscape"></a>
+**[Inkscape]** Inkscape Beginners' Guide. *Importing Pictures into a Document.* <https://inkscape-manuals.readthedocs.io/en/latest/import-pictures.html>\
+*Used for* `design`: when a linked picture or the drawing itself is moved, the link between them breaks.
+
+<a id="oasis"></a>
+**[OASIS]** UK Government Communications. *OASIS: planning government communications.* <https://www.communications.gov.uk/publication/oasis-planning-government-communications/>\
+*Used for* `marketing`: five steps: objectives, audience and insights, strategy and ideas, implementation, and scoring and evaluation.
+
+<a id="govuk-events"></a>
+**[GOV.UK events]** GOV.UK. *Organising a voluntary event: a 'can do' guide.* <https://www.gov.uk/government/publications/can-do-guide-for-organisers-of-voluntary-events/the-can-do-guide-to-organising-and-running-voluntary-and-community-events>\
+*Used for* `events`: planning often follows the same pattern, in eight steps, from a clear purpose to clearing up afterwards.
+
+<a id="grants-gov"></a>
+**[Grants.gov]** Grants.gov. *Grants 101.* <https://www.grants.gov/learn-grants/grants-101>\
+*Used for* `grants`: a grant goes through three phases: pre-award, award and post-award.
+
+<a id="nih-ai"></a>
+**[NIH on AI]** US National Institutes of Health, in the Federal Register. *Supporting Fairness and Originality in NIH Research Applications.* 2025-08-05. <https://www.govinfo.gov/content/pkg/FR-2025-08-05/html/2025-14744.htm>\
+*Used for* `grants`: the NIH doesn't consider applications substantially developed by AI to be the applicant's original ideas.
+
+<a id="aqua-book"></a>
+**[AQuA Book]** UK Government Analysis Function and others. *The AQuA Book.* <https://www.gov.uk/guidance/the-aqua-book>\
+*Used for* `data-analysis`: four stages: engagement and scoping; design; analysis; and delivery, communication and sign-off. It asks for a log of assumptions and one of decisions.
+
+<a id="irs-records"></a>
+**[IRS records]** US Internal Revenue Service. *What kind of records should I keep.* <https://www.irs.gov/businesses/small-businesses-self-employed/what-kind-of-records-should-i-keep>\
+*Used for* `records`: supporting documents are organised by year, and by type of income or expense.
+
+<a id="kcs"></a>
+**[KCS]** Consortium for Service Innovation. *KCS v6 Practices Guide.* <https://library.serviceinnovation.org/KCS/KCS_v6/KCS_v6_Practices_Guide>\
+*Used for* `support-answers`: support teams capture, structure, reuse and improve what they know, in a loop.
+
+<a id="colorado-files"></a>
+**[Colorado rule 6.20]** Legal Information Institute. *4 CCR 725-1, ch. 6: Practice Standards.* <https://www.law.cornell.edu/regulations/colorado/title-4/agency-725/division-1/chapter-6>\
+*Used for* `real-estate`: brokers in Colorado keep a file for every transaction for four years, and a checklist names the documents it needs. Rules differ by state.
+
+<a id="edrm"></a>
+**[EDRM]** EDRM. *Current EDRM Model.* <https://edrm.net/edrm-model/current/>\
+*Used for* `document-review`: review is one of several stages, alongside collection, processing, analysis and production.
+
+<a id="aba-ai"></a>
+**[ABA opinion on AI]** The Bar Examiner. *Generative Artificial Intelligence Tools: ABA Formal Opinion 512 Provides Needed Guidance on the Benefits and Burdens of Lawyers' Use of GAI.* 2024. <https://thebarexaminer.ncbex.org/article/fall-2024/generative-artificial-intelligence-tools/>\
+*Used for* `document-review`: a client's informed consent is needed before information about their case goes into a self-learning AI tool, and document review needs more independent checking than using AI for ideas. We read this article, not the opinion itself.
+
+<a id="fema-kit"></a>
+**[FEMA kit]** Ready.gov. *Emergency Financial First Aid Kit: checklists and forms.* <https://www.ready.gov/sites/default/files/2020-03/ready_emergency-financial-first-aid-toolkit-checklists-and-forms.pdf>\
+*Used for* `household`: papers fall into four groups, and each checklist has a date column that shows when to review a document.
+
 ## Law
 
 <a id="eu-ai-act"></a>
 **[EU AI Act]** *Annex III: High-Risk AI Systems Referred to in Article 6(2)*, unofficial copy. <https://artificialintelligenceact.eu/annex/3/>\
 *Used for:* AI that filters job applications, evaluates candidates or evaluates learning outcomes is listed as high-risk.
+
+<a id="fake-reviews"></a>
+**[Fake reviews rule]** Legal Information Institute. *16 CFR § 465.2.* <https://www.law.cornell.edu/cfr/text/16/465.2>\
+*Used for* `marketing`: a US federal rule bans writing, creating or selling fake reviews and testimonials.
+
+<a id="fair-housing"></a>
+**[Fair-housing adverts]** Legal Information Institute. *24 CFR § 100.75.* <https://www.law.cornell.edu/cfr/text/24/100.75>\
+*Used for* `real-estate`: in the US, a housing advert can't show a preference based on race, colour, religion, sex, handicap, familial status or national origin.
