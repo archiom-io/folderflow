@@ -8,7 +8,9 @@ last-reviewed: 2026-12-23
 
 folderflow is built in batches. Each batch ends at a check that must pass before the next one starts; milestones mark the points that matter to users and contributors. What each release contains is defined in the [PRD § 5](prd.md#5-scope-per-release).
 
-The dates are **targets, not promises**. They assume the owner reviews one batch a week from 2027-01-11, starting with the specs (B3), and that each batch passes the first time. Two reviews a week would bring v0.1.0 to about 2027-02-05. Trials by people outside the project aren't included, because we can't predict how long those take.
+The dates are **targets, not promises**. They assume the owner reviews one batch a week from 2027-01-18, starting with the repository skeleton (B4), and that each batch passes the first time. Two reviews a week would bring v0.1.0 to about 2027-02-05. Trials by people outside the project aren't included, because we can't predict how long those take.
+
+The specs (M3) were approved about three weeks early. We kept the later dates anyway: the next batches are the first with code, and we don't know yet how long those take.
 
 > **Changed on 2026-12-23.** The earlier dates (v0.1.0 on 2027-04-30) came from an estimate of writing hours that proved far too high. Reviews set the pace, so the dates now follow them. The scope also grew: see [issue #1](https://github.com/archiom-io/folderflow/issues/1). The same day, v0.3.0 and v0.4.0 joined the plan ([issue #3](https://github.com/archiom-io/folderflow/issues/3)), and the dates of v0.1.0 and v0.2.0 stayed the same.
 
@@ -18,7 +20,7 @@ The dates are **targets, not promises**. They assume the owner reviews one batch
 |---|---|---|
 | **M1 Product defined** | Vision, PRD, personas, use cases, glossary, metrics, requirements and citations approved | Reached 2026-12-15. The wider scope was approved on 2026-12-23 |
 | **M2 Contribution-ready** | Contribution guide, code of conduct, security policy, issue forms, PR template, rules for AI agents and all engineering standards published | Reached 2026-12-23 |
-| **M3 Specs approved** | Architecture, file formats, CLI conventions, test plan, FSD-001 to FSD-007 and the first decision records approved | 2027-01-15 |
+| **M3 Specs approved** | Architecture, file formats, CLI conventions, test plan, FSD-001 to FSD-007 and the first decision records approved | Reached 2026-12-23 |
 | **M4 Alpha** | The skill and its first three presets work end to end by hand; link checker in CI | 2027-02-05 |
 | **M5 Beta** | Rule validator, status and run folders working; listing generator and quote check done | 2027-02-19 |
 | **M6 v0.1.0** | First public release: every v0.1.0 requirement met, with a ZIP to upload | **2027-02-26** |

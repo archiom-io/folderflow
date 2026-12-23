@@ -14,7 +14,7 @@ Every outside source a folderflow document relies on. Documents link to an entry
 
 <a id="1"></a>
 **[1]** Jake Van Clief and David McDermott. *Interpretable Context Methodology: Folder Structure as Agentic Architecture.* arXiv:2603.16021, 2026. <https://arxiv.org/abs/2603.16021>\
-*Used for:* the folder-as-workflow approach and its stated limits (sequential stages, a person decides at branches, local-first, not for real-time multi-agent work); observability without traceability; evidence from practitioner reports on a single model family.
+*Used for:* the folder-as-workflow approach and its stated limits (sequential stages, a person decides at branches, local-first, not for real-time multi-agent work); observability without traceability; 2,000 to 8,000 tokens for one stage, against more than 40,000 for one large prompt; evidence from practitioner reports on a single model family.
 
 <a id="2"></a>
 **[2]** Daniel Jaroslawicz, Brendan Whiting, Parth Shah and Karime Maamari. *How Many Instructions Can LLMs Follow at Once?* arXiv:2507.11538, 2025. <https://arxiv.org/abs/2507.11538>\
@@ -38,17 +38,17 @@ Every outside source a folderflow document relies on. Documents link to an entry
 
 <a id="7"></a>
 **[7]** Yifeng He, Yinzhe Zhao, Jicheng Wang and Hao Chen. *Is Progressive Disclosure All You Need for Long-Context Agents?* arXiv:2607.17598, 2026. <https://arxiv.org/abs/2607.17598>\
-*Used for:* flat, one-level disclosure performed best; a second routing level did not help and sometimes hurt accuracy.
+*Used for:* flat, one-level disclosure performed best; a second routing level did not help and sometimes hurt accuracy; routing pays off once there's too much material to find your way by reading.
 
 <a id="8"></a>
 **[8]** Xiangyi Li et al. *SkillsBench: Benchmarking How Well Agent Skills Work Across Diverse Tasks.* arXiv:2602.12670, 2026. <https://arxiv.org/abs/2602.12670>\
-*Used for:* curated skills raised scores by 28.8 points in natural science, 24.1 in media and content production (only 5 of the 87 tasks) and 11.6 in software engineering; skills that models wrote for themselves scored below having none; short skills beat exhaustive ones.
+*Used for:* curated skills raised scores by 28.8 points in natural science, 24.1 in media and content production (only 5 of the 87 tasks) and 11.6 in software engineering; skills that models wrote for themselves scored below having none; short skills beat exhaustive ones; half of the 767,425 `SKILL.md` files it measured were smaller than 4.8 KB.
 
 ## Specifications and standards
 
 <a id="agent-skills"></a>
 **[Agent Skills]** Agent Skills specification. <https://agentskills.io/specification>\
-*Used for:* `SKILL.md` recommended under 500 lines; a skill's `name` matches its folder, and its `description` has at most 1,024 characters; script language depends on the agent, with Python, Bash and JavaScript named as common.
+*Used for:* `SKILL.md` recommended under 500 lines and 5,000 tokens, with references one level deep; a skill's `name` matches its folder, and its `description` has at most 1,024 characters; script language depends on the agent, with Python, Bash and JavaScript named as common.
 
 <a id="agent-skills-clients"></a>
 **[Agent Skills clients]** Agent Skills, Client Showcase: products that support the format. <https://agentskills.io/clients>\
@@ -130,6 +130,62 @@ Every outside source a folderflow document relies on. Documents link to an entry
 **[GitHub AUP]** GitHub Acceptable Use Policies. <https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies>\
 *Used for:* promotion in a repository is allowed when it relates to the project; advertising in issues or in other people's repositories is not.
 
+<a id="mit-license"></a>
+**[MIT License]** Open Source Initiative. *The MIT License.* <https://opensource.org/license/mit>\
+*Used for:* its text says nothing about patents.
+
+<a id="hashlib"></a>
+**[hashlib]** Python documentation. *hashlib.* <https://docs.python.org/3/library/hashlib.html>\
+*Used for:* since Python 3.11, one function hashes a whole file without loading all of it at once.
+
+<a id="commonmark"></a>
+**[CommonMark]** CommonMark 0.31.2. <https://spec.commonmark.org/0.31.2/>\
+*Used for:* what counts as a link, a heading and a code block in Markdown.
+
+<a id="gfm"></a>
+**[GFM]** GitHub Flavored Markdown. <https://github.github.com/gfm/>\
+*Used for:* tables, which CommonMark doesn't have, and how a `|` is written inside one.
+
+<a id="github-writing"></a>
+**[GitHub writing guide]** GitHub Docs. *Basic writing and formatting syntax.* <https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax>\
+*Used for:* how the address of a heading is made, relative links, anchors of your own, and callouts such as `> [!NOTE]`.
+
+<a id="github-line-links"></a>
+**[GitHub line links]** GitHub Docs. *Creating a permanent link to a code snippet.* <https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-a-permanent-link-to-a-code-snippet>\
+*Used for:* `#L` and a number at the end of a link names a line. Markdown files need `?plain=1` before it.
+
+<a id="rfc-7111"></a>
+**[RFC 7111]** M. Hausenblas, E. Wilde and J. Tennison. *URI Fragment Identifiers for the text/csv Media Type.* 2014. <https://www.rfc-editor.org/rfc/rfc7111>\
+*Used for:* `#cell=4,1` names a cell by row and column, both counted from one. Its example counts the heading row.
+
+<a id="uax-14"></a>
+**[UAX 14]** Unicode Standard Annex 14. *Unicode Line Breaking Algorithm.* <https://www.unicode.org/reports/tr14/>\
+*Used for:* in Thai, Lao, Khmer and Burmese script, finding where a word ends takes knowledge of the language.
+
+<a id="uax-15"></a>
+**[UAX 15]** Unicode Standard Annex 15. *Unicode Normalization Forms.* <https://www.unicode.org/reports/tr15/>\
+*Used for:* the same letter can be stored in several ways, and what the forms NFC and NFKC do with that.
+
+<a id="uax-29"></a>
+**[UAX 29]** Unicode Standard Annex 29. *Unicode Text Segmentation.* <https://www.unicode.org/reports/tr29/>\
+*Used for:* finding words in Thai, Lao, Chinese or Japanese needs a dictionary. Some languages don't use spaces at all.
+
+<a id="windows-names"></a>
+**[Windows names]** Microsoft Learn. *Naming Files, Paths, and Namespaces.* <https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file>\
+*Used for:* the characters and names that Windows doesn't allow, and its advice to treat names that differ only in capitals as the same.
+
+<a id="windows-file-times"></a>
+**[Windows file times]** Microsoft Learn. *File Times.* <https://learn.microsoft.com/en-us/windows/win32/sysinfo/file-times>\
+*Used for:* on FAT, the file system of many USB sticks, the time a file was changed is exact to two seconds only.
+
+<a id="apfs"></a>
+**[APFS]** Apple. *Apple File System Guide: Frequently Asked Questions.* <https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/APFS_Guide/FAQ/FAQ.html>\
+*Used for:* a Mac treats capital and small letters as the same by default, and an accent the same however it's stored.
+
+<a id="git-security"></a>
+**[git security]** Git documentation. *git, section Security.* <https://git-scm.com/docs/git#_security>\
+*Used for:* it isn't safe to run git in a folder whose git settings came from someone you don't trust.
+
 ## How people use AI at work
 
 <a id="economic-index"></a>
@@ -176,13 +232,17 @@ Checked 2026-12-23. These pages change often, so we re-read them before each rel
 **[Role plugins]** Anthropic. *knowledge-work-plugins.* <https://github.com/anthropics/knowledge-work-plugins>\
 *Used for:* published plugins for Claude's own apps already cover sales outreach, and seven of the twelve kinds of work we plan for v0.3.0 and v0.4.0: design, marketing, grants, small-business records, data analysis, customer support and legal review.
 
+<a id="claude-glossary"></a>
+**[Claude glossary]** Claude platform documentation. *Glossary.* <https://platform.claude.com/docs/en/about-claude/glossary>\
+*Used for:* a token was about 3.5 English characters in earlier Claude models. Newer ones use about 30% more tokens for the same text.
+
 ## AI coding tools
 
 Which rules file each tool reads. All checked on 2026-12-23. These pages change often, so we read them again before each release.
 
 <a id="claude-code-memory"></a>
 **[Claude Code]** Claude Code documentation. *How Claude remembers your project.* <https://code.claude.com/docs/en/memory>\
-*Used for:* it reads `CLAUDE.md`, which can import `AGENTS.md`; `CLAUDE.local.md` is for personal notes; `/context all` lists what was loaded.
+*Used for:* it reads `CLAUDE.md`, which can import `AGENTS.md`; its advice is less than 200 lines per file; `CLAUDE.local.md` is for personal notes; `/context all` lists what was loaded.
 
 <a id="antigravity-rules"></a>
 **[Antigravity rules]** Google Antigravity documentation. *Rules.* <https://antigravity.google/docs/rules/>\
@@ -190,7 +250,7 @@ Which rules file each tool reads. All checked on 2026-12-23. These pages change 
 
 <a id="codex-agents"></a>
 **[Codex]** Codex documentation. *Custom instructions with AGENTS.md.* <https://learn.chatgpt.com/docs/agent-configuration/agents-md>\
-*Used for:* it reads one file per folder, and `AGENTS.override.md` replaces `AGENTS.md`; personal rules go in `~/.codex`.
+*Used for:* it reads one file per folder, up to 32 KiB in total unless you change that; `AGENTS.override.md` replaces `AGENTS.md`; personal rules go in `~/.codex`.
 
 <a id="grok-build-rules"></a>
 **[Grok Build]** Grok Build documentation. *Rules.* <https://docs.grok.com/build/agents-window/rules>\
@@ -210,7 +270,7 @@ Which rules file each tool reads. All checked on 2026-12-23. These pages change 
 
 <a id="openclaw-prompt"></a>
 **[OpenClaw]** OpenClaw documentation. *System prompt.* <https://docs.openclaw.ai/concepts/system-prompt>\
-*Used for:* when a session works in another folder, that folder adds its own `AGENTS.md`; `/context list` shows what the agent gets.
+*Used for:* when a session works in another folder, that folder adds its own `AGENTS.md`; it takes up to 20,000 characters of each file unless you change that; `/context list` shows what the agent gets.
 
 <a id="copilot-instructions"></a>
 **[GitHub Copilot]** GitHub Docs. *Support for different types of custom instructions.* <https://docs.github.com/en/copilot/reference/custom-instructions-support>\
