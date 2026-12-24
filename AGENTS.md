@@ -1,6 +1,6 @@
 # Rules for AI agents
 
-folderflow is an Agent Skill plus small Python tools. It's pre-alpha: the skill is still a placeholder. What runs today are the scripts in `tools/` and the tests in `tests/`. There's nothing to build.
+folderflow is an Agent Skill plus small Python tools. It's pre-alpha: the skill is still a placeholder. What runs today are the link checker in `skills/folderflow/scripts/`, the scripts in `tools/` and the tests in `tests/`. There's nothing to build.
 
 The person you're working for answers for every change you make. These rules make that possible.
 

@@ -69,6 +69,6 @@ Make people and companies up, and use `example.com` for addresses. Never paste a
 
 | Rule | Checked by |
 |---|---|
-| Links work | A script, in CI once our link checker exists. Until then, whoever writes the page |
+| Links to our own files and sections work | Our [link checker](../user/reference/check-links.md), in CI. Links to web pages are up to whoever writes the page |
 | Front matter, and the type of a user page | A test, in CI |
 | Claims match their sources, plain words, one fact in one place | Reviewers. A script can see that a citation is there, but not that it's right |

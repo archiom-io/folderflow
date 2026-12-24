@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Documentation map
@@ -123,6 +123,13 @@ Where everything is, and which document wins when two disagree.
 | [Decision record](templates/adr-template.md) | One decision, its options and its reasons |
 | [User page](templates/user-doc-template.md) | A tutorial, how-to guide, reference page or explanation |
 
+## For users
+
+| Page | What it's for |
+|---|---|
+| [Link checker](user/reference/check-links.md) | How to start it, what each message means and what to do |
+| [Exit codes](user/reference/exit-codes.md) | The number a tool stops with |
+
 ## In the top folder
 
 [Changelog](../CHANGELOG.md) · [License](../LICENSE) · [Notice](../NOTICE), with the credits · [Citation file](../CITATION.cff)
@@ -131,7 +138,7 @@ Where everything is, and which document wins when two disagree.
 
 | Folder | What goes there | Milestone |
 |---|---|---|
-| `user/` | Tutorials, how-to guides, reference and explanations | M4 onward |
+| `user/` | Tutorials, how-to guides, explanations and more reference pages | M4 onward |
 
 ## When documents disagree
 

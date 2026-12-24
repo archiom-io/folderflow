@@ -11,7 +11,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
 from typing import NamedTuple
-from unittest import mock
+from unittest import SkipTest, mock
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -27,6 +27,9 @@ class Result(NamedTuple):
 def load_script(path: str) -> ModuleType:
     """Return one of our scripts as a module, by its path."""
     name = Path(path).stem
+    folder = str((ROOT / path).parent)
+    if folder not in sys.path:  # where a script finds its neighbours
+        sys.path.append(folder)
     spec = importlib.util.spec_from_file_location(name, ROOT / path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
@@ -58,6 +61,20 @@ def write_files(folder: Path, files: dict[str, str]) -> None:
         path = folder / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def list_names(folder: Path) -> list[str]:
+    """Return the names in a folder, sorted."""
+    return sorted(path.name for path in folder.iterdir())
+
+
+def make_shortcut(place: Path, target: Path) -> None:
+    """Make a symbolic link, or skip the test where that's forbidden."""
+    try:
+        place.symlink_to(target, target_is_directory=target.is_dir())
+    except OSError as error:  # Windows asks for special rights
+        reason = f"this computer can't make shortcuts: {error}"
+        raise SkipTest(reason) from error
 
 
 def run_git(*arguments: str) -> str:
