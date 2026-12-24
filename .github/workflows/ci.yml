@@ -1,5 +1,5 @@
-# One small Linux job for every pull request. All systems and Python
-# versions are tested before a release, in all-systems.yml.
+# One small Linux job for every pull request. How we test the rest is in
+# docs/engineering/testing-standard.md.
 # The rules for this file: docs/engineering/security-practices.md
 name: CI
 

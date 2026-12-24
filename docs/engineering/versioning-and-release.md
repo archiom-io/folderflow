@@ -51,7 +51,7 @@ Only a maintainer does this. The release workflow is built for the first release
 
 ### Release checklist
 
-- [ ] The tests pass on [all systems](testing-standard.md#testing-all-systems), in a run on the release branch.
+- [ ] The tests pass on the release branch: in Docker, and on [a Mac and a Windows computer](testing-standard.md#testing-on-macos-and-windows).
 - [ ] Every check that needs a person has been done: [success metrics](../product/success-metrics.md) SM-08, SM-13, SM-14 and SM-16.
 - [ ] Every preset names its sources and its reviewer. Those nobody from the field has tried say so (R10.03).
 - [ ] The originality check passes (R8.05).

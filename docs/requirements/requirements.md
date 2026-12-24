@@ -35,7 +35,7 @@ Every requirement folderflow must meet, each with how it's checked. IDs never ch
 |---|---|---|---|---|
 | R2.01 | **Fail closed**: missing root, non-directory root, unknown flag, flag without value, extra arguments → usage message and non-zero exit. Never "0 checked, pass". | M | v0.1.0 | `tests/test_common.py`, on every tool |
 | R2.02 | A check that examined nothing is a failure unless `--allow-empty` is given. | M | v0.1.0 | test |
-| R2.03 | Standard library only; runs on Python 3.11 and every later version still receiving security fixes. | M | v0.1.0 | CI matrix |
+| R2.03 | Standard library only; runs on Python 3.11 and every later version still receiving security fixes. | M | v0.1.0 | test |
 | R2.04 | Inside a git repo, files git ignores are skipped. Tracked files are always checked. Outside git, nothing changes. | M | v0.1.0 | tests with and without git |
 | R2.05 | Template folders are skipped by default (their links resolve only once copied), and a flag includes them. | M | v0.1.0 | self-check of our own repo exits 0 |
 | R2.06 | Text handling is Unicode-correct: non-Latin quotes, names with spaces or non-ASCII characters, any punctuation style. | M | v0.1.0 | fixtures in ≥3 scripts (CJK, Spanish, German) |

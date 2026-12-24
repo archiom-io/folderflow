@@ -184,13 +184,11 @@ class PythonCode(unittest.TestCase):
         self.assertEqual(find_foreign_imports(code, {"_common"}), ["requests", "yaml"])
 
     def test_every_python_version_is_tested(self) -> None:
-        """R2.03: from 3.11 on, without a gap, on all three systems."""
-        workflow = read(".github/workflows/all-systems.yml")
-        versions = re.search(r'python: \["(.*)"\]', workflow)[1].split('", "')
-        self.assertEqual(versions, [f"3.{11 + place}" for place in range(len(versions))])
-        self.assertIn("system: [ubuntu-latest, macos-latest, windows-latest]", workflow)
+        """R2.03: from 3.11 on, without a gap, in Docker."""
         images = read("tools/checks.Dockerfile")
-        self.assertEqual(re.findall(r"^FROM .* AS python-(.*)$", images, re.MULTILINE), versions)
+        versions = re.findall(r"^FROM .* AS python-(.*)$", images, re.MULTILINE)
+        self.assertGreater(len(versions), 1)
+        self.assertEqual(versions, [f"3.{11 + place}" for place in range(len(versions))])
         self.assertEqual(list(load_script("tools/run_checks.py").PYTHONS), versions)
         small = re.findall(r'python-version: "(.*)"', read(".github/workflows/ci.yml"))
         self.assertEqual(small, [versions[0], versions[-1]])
@@ -256,14 +254,13 @@ class Workflows(unittest.TestCase):
         for rule in ("if:", "continue-on-error:"):
             self.assertNotIn(rule, workflow)
 
-    def test_all_systems_run_only_by_hand(self) -> None:
-        """R8.01: a shortage of Macs can't hold up a pull request."""
-        workflow = read(".github/workflows/all-systems.yml")
-        self.assertIn("\non:\n  workflow_dispatch:\n\n", workflow)
-        self.assertIn("run: python -m unittest discover -s tests\n", workflow)
+    def test_github_uses_only_linux(self) -> None:
+        """R8.01: a run never waits for a Mac that isn't free."""
         for name in ("ci.yml", "commits.yml"):
             systems = re.findall(r"runs-on: (.*)", read(f".github/workflows/{name}"))
             self.assertEqual(systems, ["ubuntu-latest"])
+        workflows = [name for name in list_files() if name.startswith(".github/workflows/")]
+        self.assertEqual(workflows, [".github/workflows/ci.yml", ".github/workflows/commits.yml"])
 
     def test_the_skill_is_validated(self) -> None:
         """R8.02: with the same program on GitHub and in Docker."""
