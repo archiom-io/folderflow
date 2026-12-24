@@ -125,18 +125,24 @@ They're defined in [success metrics](../product/success-metrics.md).
 |---|---|---|
 | Before you push | Your computer, in Docker | [Everything, on Linux](#everything-at-once-in-docker) |
 | On every pull request | GitHub, by itself | The tests on the oldest and the newest Python we support, the style, the skill's format, and the [titles and sign-offs](git-workflow.md#check-your-commits). All on Linux |
-| Before a release | GitHub, when a maintainer starts it | The tests on Linux, macOS and Windows, with every supported Python version |
+| Before a release | A person's own Mac, and a person's own Windows computer | [The tests](#testing-on-macos-and-windows), with every supported Python version |
 
-**Why not everything, every time?** GitHub's Macs are sometimes all taken. On 2026-12-23, three of our jobs waited 15 minutes for one, never got it, and failed the whole run. Such a wait may delay a release, but not a pull request.
+**Why doesn't GitHub test macOS and Windows?** Its Macs are sometimes all taken. On 2026-12-23 and 2026-12-24, eight of our jobs waited 15 minutes for one and never got it. That failed both runs, and told us nothing about our code.
 
 The workflows are in `.github/workflows/`. GitHub doesn't charge a public repository for them [[GitHub Actions billing]](../research/citations.md#github-actions-billing).
 
-### Testing all systems
+### Testing on macOS and Windows
 
-A maintainer does this before every release. It also helps when a change could behave differently on another system, for example one about file names.
+Someone does this on each system before every release. It also helps when a change could behave differently there, for example one about file names. It takes git and Python.
 
-1. On the [Actions page](https://github.com/archiom-io/folderflow/actions), select **All systems**, then **Run workflow**.
-2. Choose the branch, and select **Run workflow** again.
-3. **A job never got a machine?** Then it proved nothing. Open the run later, and select **Re-run failed jobs**.
+1. Get the branch you want to test, and open its folder in a terminal.
+2. Run the tests. On Windows, start the line with `py` instead of `python3`:
 
-GitHub shows the button once the workflow is on `main` [[GitHub manual runs]](../research/citations.md#github-manual-runs).
+   ```bash
+   python3 -m unittest discover -s tests
+   ```
+
+3. Do the same with the other [supported Python versions](../specs/test-plan-v0.1.md).
+4. Say in the pull request which system and Python versions you used, and paste the last lines of each result.
+
+Nobody has tested one of them? Then we don't say that it works there.

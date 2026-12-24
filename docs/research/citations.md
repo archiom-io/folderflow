@@ -340,10 +340,6 @@ Checked on 2026-12-23.
 **[GitHub Actions billing]** GitHub Docs. *GitHub Actions billing.* <https://docs.github.com/en/billing/concepts/product-billing/github-actions>\
 *Used for:* GitHub's standard machines are free for public repositories, and don't use up the owner's monthly allowance (checked 2026-12-24).
 
-<a id="github-manual-runs"></a>
-**[GitHub manual runs]** GitHub Docs. *Manually running a workflow.* <https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow>\
-*Used for:* a workflow can be started by hand once it's on the default branch, by people who may write to the repository (checked 2026-12-24).
-
 <a id="dora"></a>
 **[DORA]** DORA. *Trunk-based development.* <https://dora.dev/capabilities/trunk-based-development/>\
 *Used for:* teams deliver better with three or fewer active branches and merges at least once a day, in data from 2016 and 2017.
