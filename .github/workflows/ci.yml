@@ -1,0 +1,55 @@
+# One small Linux job for every pull request. All systems and Python
+# versions are tested before a release, in all-systems.yml.
+# The rules for this file: docs/engineering/security-practices.md
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces the run that's still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Tests, style and skill format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Run the tests on the oldest Python
+        run: python -m unittest discover -s tests
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Run the tests on the newest Python
+        run: python -m unittest discover -s tests
+      - name: Install the tools that pyproject.toml pins
+        run: python -m pip install --group dev --group validator
+      - name: Check the style
+        run: ruff check
+      - name: Check the formatting
+        run: ruff format --check
+      # The package called skills-ref on PyPI isn't from the people who
+      # wrote the Agent Skills format. So we take theirs, at one commit.
+      - name: Get the official Agent Skills validator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: agentskills/agentskills
+          ref: f130f348f502d9804278a617f86929846896d2e9 # 2026-08-03
+          path: agentskills
+          sparse-checkout: skills-ref/src
+          persist-credentials: false
+      - name: Check the skill
+        env:
+          PYTHONPATH: agentskills/skills-ref/src
+        run: python -m skills_ref.cli validate skills/folderflow

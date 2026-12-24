@@ -1,16 +1,16 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Roadmap
 
 folderflow is built in batches. Each batch ends at a check that must pass before the next one starts; milestones mark the points that matter to users and contributors. What each release contains is defined in the [PRD § 5](prd.md#5-scope-per-release).
 
-The dates are **targets, not promises**. They assume the owner reviews one batch a week from 2027-01-18, starting with the repository skeleton (B4), and that each batch passes the first time. Two reviews a week would bring v0.1.0 to about 2027-02-05. Trials by people outside the project aren't included, because we can't predict how long those take.
+The dates are **targets, not promises**. They assume the owner reviews one batch a week from 2027-01-25, starting with the shared tool layer and the link checker (B5), and that each batch passes the first time. Two reviews a week would bring v0.1.0 to about 2027-02-12. Trials by people outside the project aren't included, because we can't predict how long those take.
 
-The specs (M3) were approved about three weeks early. We kept the later dates anyway: the next batches are the first with code, and we don't know yet how long those take.
+The specs (B3) and the repository skeleton (B4) were done three to four weeks early. We kept the later dates anyway: the skill itself comes next, and we don't know yet how long that takes.
 
 > **Changed on 2026-12-23.** The earlier dates (v0.1.0 on 2027-04-30) came from an estimate of writing hours that proved far too high. Reviews set the pace, so the dates now follow them. The scope also grew: see [issue #1](https://github.com/archiom-io/folderflow/issues/1). The same day, v0.3.0 and v0.4.0 joined the plan ([issue #3](https://github.com/archiom-io/folderflow/issues/3)), and the dates of v0.1.0 and v0.2.0 stayed the same.
 

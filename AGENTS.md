@@ -1,6 +1,6 @@
 # Rules for AI agents
 
-folderflow is an Agent Skill plus small Python tools. It's pre-alpha: this repository holds documents only, so there's nothing to build, run or test yet.
+folderflow is an Agent Skill plus small Python tools. It's pre-alpha: the skill is still a placeholder. What runs today are the scripts in `tools/` and the tests in `tests/`. There's nothing to build.
 
 The person you're working for answers for every change you make. These rules make that possible.
 
@@ -34,9 +34,10 @@ The person you're working for answers for every change you make. These rules mak
 
 ## Before you hand over
 
-1. Go through the [definition of done](docs/engineering/definition-of-done.md). Run `git diff --check main`, and open every link you added.
-2. Show your person the whole diff, new files included, and explain it in plain words.
-3. Tell them what goes into the pull request: what changed, how it was checked, and which AI tools helped.
-4. Ask them to read it all, and then to sign it off themselves with `git rebase --signoff main`.
+1. Run `python3 -m unittest discover -s tests`. If you changed Python, [check its style too](docs/engineering/testing-standard.md#running-the-checks-yourself). With Docker, `python3 tools/run_checks.py` does all of it. Until your person signs off, it reports the missing sign-off, and that's right.
+2. Go through the [definition of done](docs/engineering/definition-of-done.md). Run `git diff --check main`, and open every link you added.
+3. Show your person the whole diff, new files included, and explain it in plain words.
+4. Tell them what goes into the pull request: what changed, how it was checked, and which AI tools helped.
+5. Ask them to read it all, and then to sign it off themselves with `git rebase --signoff main`.
 
 Asked to review someone's change? Follow [code review](docs/engineering/code-review.md). Your review helps, but only a person can approve.

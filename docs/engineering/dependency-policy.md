@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Dependency policy
@@ -17,11 +17,14 @@ Every dependency is code we didn't write, and it can break, disappear or turn ha
 | **The skill and its tools** | The Python standard library only (R2.03). No exceptions: people should never have to install a package to use folderflow |
 | **Anything we generate**, such as the viewer | Nothing loaded from the internet (R7.01) |
 | **Development and CI** | Few tools, each pinned to an exact version |
+| **Docker images** | Pinned to an exact version and its fingerprint (`sha256:…`), and only for our checks |
 | **GitHub Actions** | Pinned to a full commit SHA, with the version in a comment (R9.12) |
 
 GitHub recommends pinning an action to its full commit SHA, because a tag can later point to different code [[GitHub Actions security]](../research/citations.md#github-actions-security).
 
-Two development tools are planned: [Ruff](https://docs.astral.sh/ruff/), which formats and checks the code, and the Agent Skills validator, which checks the skill (R8.02). Both arrive with the first workflow, before the alpha (M4).
+We use two development tools. [Ruff](https://docs.astral.sh/ruff/) formats and checks the code, and the Agent Skills validator checks the skill (R8.02). [`pyproject.toml`](../../pyproject.toml) has the exact versions. [Docker](../../tools/checks.Dockerfile) is optional: it runs all checks on your own computer, in the official Python images.
+
+The validator comes from the people who wrote the Agent Skills format, at one exact commit. We don't install the package with its name from PyPI, because someone else published that one [[Agent Skills validator]](../research/citations.md#agent-skills-validator).
 
 ## Proposing a development tool
 
@@ -36,6 +39,8 @@ Open an issue with the feature form, and answer these:
 A maintainer decides. If the choice is hard to undo, it also gets a decision record.
 
 ## Updating one
+
+The validator's commit is in two files, `ci.yml` and `checks.Dockerfile`, and a test keeps them the same.
 
 One tool per pull request. Read its release notes, and say in the pull request what changes for us.
 

@@ -2,7 +2,7 @@
 
 Thank you for helping. You don't need to write code: a clearer sentence, a bug report or an idea for a preset all count.
 
-> **Where things stand.** folderflow is pre-alpha, and this repository holds documents only. The most useful help right now is fixing docs, proposing presets and questioning the plan. Code starts after milestone M3 in the [roadmap](docs/product/roadmap.md).
+> **Where things stand.** folderflow is pre-alpha. The plans and specs are written, and the code has only just started, so you can't use the skill yet. The most useful help right now is fixing docs, proposing presets and questioning the plan. What comes next is in the [roadmap](docs/product/roadmap.md).
 
 By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md).
 
@@ -24,7 +24,7 @@ New to GitHub? [Your first contribution](docs/contributing/first-contribution.md
 2. **Branch.** You make the change on your own branch, usually in a fork.
 3. **Sign-off.** You certify that you may submit it: `git commit -s`.
 4. **Pull request.** You fill in the template, which asks what you changed and how you checked it.
-5. **Review.** A maintainer reads it and may ask for changes.
+5. **Review.** Automatic checks run, and a maintainer reads it. They may ask for changes.
 6. **Merge.** Your pull request becomes one commit on `main`.
 
 A new feature takes a longer path, from idea to requirement, spec and release: see the [feature lifecycle](docs/contributing/feature-lifecycle.md).

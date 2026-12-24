@@ -1,16 +1,16 @@
 ---
 status: approved
 approved-by: "@raju-h"
-approved-on: 2026-12-23
+approved-on: 2026-12-24
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Glossary
 
 The words folderflow uses, and only those. Every other document, the skill and the tools use these terms with these meanings. If a word isn't here, it isn't a folderflow term.
 
-File names shown in `code` are working names. The format specs fix them in the specs batch.
+File names are shown in `code`. The [format specs](../README.md#specs-how-each-part-behaves) settle them, and say what each file looks like.
 
 ## The workspace
 
@@ -52,7 +52,7 @@ The part of a brief that names where a stage may write. Anything outside it is r
 The point at the end of every stage where its output is checked before anything moves on. The checker can be a person, a script or a model.
 
 **verdict**\
-The file a non-human gate leaves next to the output it checked (`verdict.md`). Its first line is the verdict alone: `pass`, or `fail: <reason>`. A `fail` stops the flow at that stage.
+The file that every gate leaves next to the output it checked (`verdict.md`), whoever did the checking. Its first line is the verdict alone: `pass`, or `fail: <reason>`. A `fail` stops the flow at that stage.
 
 **kit**\
 The stable material a flow reuses on every run: rules, voice and style notes, schemas, templates. A kit constrains the work, and is set up once and changed rarely.\

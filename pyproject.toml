@@ -1,0 +1,60 @@
+# Settings for the people who work on folderflow. Using it needs none of
+# this: the skill and its tools run on Python alone.
+
+[dependency-groups]
+# What you install to check the style of your change. How to do that is
+# in docs/engineering/testing-standard.md.
+dev = ["ruff==0.17.8"]
+# What the Agent Skills validator needs. GitHub and Docker run it from
+# its own repository: see .github/workflows/ci.yml.
+validator = [
+    "click==8.5.1",
+    "python-dateutil==4.0.0",
+    "strictyaml==1.7.3",
+    "tzdata==2026.6",
+]
+
+[tool.ruff]
+line-length = 99
+target-version = "py311"
+
+[tool.ruff.lint]
+# The rules behind these letters: https://docs.astral.sh/ruff/rules/
+# They stand for what docs/engineering/coding-standard.md asks for.
+select = [
+    "E", # PEP 8
+    "W",
+    "N",
+    "I",
+    "D", # docstrings
+    "ANN", # type hints
+    "S", # unsafe calls
+    "BLE", # catching every exception
+    "PTH", # paths without pathlib
+    "PLW1514", # text files without an encoding
+    "ERA", # commented-out code
+    "FIX", # notes to fix something later
+    "F", # likely mistakes
+    "B",
+    "A",
+    "UP", # ways of writing that newer Pythons replaced
+    "RUF100", # exceptions that aren't needed any more
+]
+ignore = [
+    "PTH105", # the coding standard asks for os.replace
+    "S603", # flags every program we start, even with fixed arguments
+    "S607", # we start git by its name, because its place differs
+]
+# Only for rules named in full above, such as PLW1514.
+preview = true
+explicit-preview-rules = true
+
+[tool.ruff.lint.per-file-ignores]
+# A test class only groups tests. Each test has its own docstring.
+"tests/*" = ["D101"]
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 72
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"

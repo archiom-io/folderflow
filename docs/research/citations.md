@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Citations
@@ -49,6 +49,10 @@ Every outside source a folderflow document relies on. Documents link to an entry
 <a id="agent-skills"></a>
 **[Agent Skills]** Agent Skills specification. <https://agentskills.io/specification>\
 *Used for:* `SKILL.md` recommended under 500 lines and 5,000 tokens, with references one level deep; a skill's `name` matches its folder, and its `description` has at most 1,024 characters; script language depends on the agent, with Python, Bash and JavaScript named as common.
+
+<a id="agent-skills-validator"></a>
+**[Agent Skills validator]** Agent Skills repository. *skills-ref.* <https://github.com/agentskills/agentskills/tree/main/skills-ref>\
+*Used for:* the program that checks whether a skill follows the format. Its authors offer it as a demonstration, not for production. Someone else published the package with that name on PyPI, and the authors [have no control over it](https://github.com/agentskills/agentskills/issues/355) (checked 2026-12-24).
 
 <a id="agent-skills-clients"></a>
 **[Agent Skills clients]** Agent Skills, Client Showcase: products that support the format. <https://agentskills.io/clients>\
@@ -117,6 +121,14 @@ Every outside source a folderflow document relies on. Documents link to an entry
 <a id="argparse"></a>
 **[argparse]** Python documentation. *argparse.* <https://docs.python.org/3/library/argparse.html>\
 *Used for:* a tool that gets wrong arguments prints a message and exits with status code 2.
+
+<a id="docker-containers"></a>
+**[Docker containers]** Docker documentation. *What is a container?* <https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/>\
+*Used for:* every container on a machine shares that machine's kernel (checked 2026-12-24).
+
+<a id="pip-groups"></a>
+**[pip groups]** pip documentation. *User Guide: Dependency Groups.* <https://pip.pypa.io/en/stable/user_guide/#dependency-groups>\
+*Used for:* pip can install a group of tools from `pyproject.toml` since version 25.1.
 
 <a id="asf-licenses"></a>
 **[ASF licenses]** Apache Software Foundation. *ASF 3rd Party License Policy.* <https://www.apache.org/legal/resolved.html>\
@@ -319,6 +331,18 @@ Checked on 2026-12-23.
 <a id="github-actions-security"></a>
 **[GitHub Actions security]** GitHub Docs. *Secure use reference.* <https://docs.github.com/en/actions/reference/security/secure-use>\
 *Used for:* pinning actions to a full commit SHA, least access for tokens, and why `pull_request_target` is dangerous.
+
+<a id="github-approving-runs"></a>
+**[GitHub approving runs]** GitHub Docs. *Approving workflow runs from forks.* <https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks>\
+*Used for:* the checks on a contributor's pull request may wait until a maintainer starts them (checked 2026-12-24).
+
+<a id="github-actions-billing"></a>
+**[GitHub Actions billing]** GitHub Docs. *GitHub Actions billing.* <https://docs.github.com/en/billing/concepts/product-billing/github-actions>\
+*Used for:* GitHub's standard machines are free for public repositories, and don't use up the owner's monthly allowance (checked 2026-12-24).
+
+<a id="github-manual-runs"></a>
+**[GitHub manual runs]** GitHub Docs. *Manually running a workflow.* <https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow>\
+*Used for:* a workflow can be started by hand once it's on the default branch, by people who may write to the repository (checked 2026-12-24).
 
 <a id="dora"></a>
 **[DORA]** DORA. *Trunk-based development.* <https://dora.dev/capabilities/trunk-based-development/>\
