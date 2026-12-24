@@ -5,8 +5,8 @@
 # What you install to check the style of your change. How to do that is
 # in docs/engineering/testing-standard.md.
 dev = ["ruff==0.17.8"]
-# What the Agent Skills validator needs. Only GitHub runs it, straight
-# from its own repository: see .github/workflows/ci.yml.
+# What the Agent Skills validator needs. GitHub and Docker run it from
+# its own repository: see .github/workflows/ci.yml.
 validator = [
     "click==8.5.1",
     "python-dateutil==4.0.0",

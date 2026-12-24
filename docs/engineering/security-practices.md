@@ -18,8 +18,8 @@ The names in the last column are checks from [OpenSSF Scorecard](https://github.
 | A person reviews every change. The lead maintainer's own are the exception, until there's a second maintainer | Now | Code-Review |
 | A security policy with a private way to report | Now | Security-Policy |
 | No compiled programs in the repo | Now | Binary-Artifacts |
-| Tests run on every pull request | Now | CI-Tests |
-| Actions and development tools are [pinned](dependency-policy.md) | Now | Pinned-Dependencies |
+| Tests run on every pull request, on [Linux](testing-standard.md#what-runs-where) | Now | CI-Tests |
+| Actions, Docker images and development tools are [pinned](dependency-policy.md) | Now | Pinned-Dependencies |
 | Workflows get read-only access unless a job needs more | Now | Token-Permissions |
 | Workflows never run a stranger's code with our permissions | Now | Dangerous-Workflow |
 | Releases are signed | First release, M6 | Signed-Releases |

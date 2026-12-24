@@ -1,11 +1,10 @@
-# Runs on every pull request, and on main after each merge.
+# One small Linux job for every pull request. All systems and Python
+# versions are tested before a release, in all-systems.yml.
 # The rules for this file: docs/engineering/security-practices.md
 name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
@@ -13,30 +12,11 @@ permissions:
 # A new push to a pull request replaces the run that's still going.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
-  tests:
-    name: Tests (${{ matrix.system }}, Python ${{ matrix.python }})
-    runs-on: ${{ matrix.system }}
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        system: [ubuntu-latest, macos-latest, windows-latest]
-        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ matrix.python }}
-      - name: Run the tests
-        run: python -m unittest discover -s tests
-
-  style:
-    name: Style, and the skill's format
+  checks:
+    name: Tests, style and skill format
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -45,7 +25,14 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version: "3.11"
+      - name: Run the tests on the oldest Python
+        run: python -m unittest discover -s tests
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Run the tests on the newest Python
+        run: python -m unittest discover -s tests
       - name: Install the tools that pyproject.toml pins
         run: python -m pip install --group dev --group validator
       - name: Check the style
@@ -66,20 +53,3 @@ jobs:
         env:
           PYTHONPATH: agentskills/skills-ref/src
         run: python -m skills_ref.cli validate skills/folderflow
-
-  # One result for the whole file. The rules for main can ask for this
-  # one, and don't have to change when a job above does.
-  passed:
-    name: All checks passed
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions: {}
-    needs: [tests, style]
-    # Without this line, GitHub would skip this job after a failure, and
-    # it takes a skipped job for a success.
-    if: always()
-    steps:
-      - name: Stop unless every job succeeded
-        env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: test "$RESULTS" = "success success"

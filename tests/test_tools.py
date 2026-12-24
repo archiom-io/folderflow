@@ -1,15 +1,25 @@
-"""Tests of the two scripts in tools/."""
+"""Tests of the scripts in tools/."""
 
 import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from helpers import git_repository, load_script, run_git, run_main, run_program, write_files
+from helpers import (
+    Result,
+    git_repository,
+    load_script,
+    run_git,
+    run_main,
+    run_program,
+    write_files,
+)
 
 build_traceability = load_script("tools/build_traceability.py")
 check_commits = load_script("tools/check_commits.py")
+run_checks = load_script("tools/run_checks.py")
 
 SIGNED = "\n\nSigned-off-by: Sam Rivera <sam@example.com>"
 
@@ -437,3 +447,86 @@ class Traceability(unittest.TestCase):
         no_requirements = run_main(build_traceability, self.root)
         self.assertEqual(no_requirements.code, 1)
         self.assertIn("nothing was checked", no_requirements.errors)
+
+
+class LocalChecks(unittest.TestCase):
+    """None of these starts Docker, so they also run without it."""
+
+    def run_with(self, **codes: int) -> tuple[Result, list[tuple[str, ...]]]:
+        """Run the script with a stand-in that fails where we say so."""
+        calls = []
+
+        def answer(*arguments: str) -> subprocess.CompletedProcess[str]:
+            calls.append(arguments)
+            line = " ".join(arguments)
+            code = next((code for word, code in codes.items() if word in line), 0)
+            return subprocess.CompletedProcess(arguments, code, f"code {code}\n")
+
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            mock.patch.object(run_checks, "ROOT", Path(folder)),
+            mock.patch.object(run_checks, "run_docker", answer),
+        ):
+            Path(folder, ".git").mkdir()
+            return run_main(run_checks), calls
+
+    def test_every_check_runs_and_passes(self) -> None:
+        """R8.01: the last lines say how many, and what's left out."""
+        result, calls = self.run_with()
+        self.assertEqual(result.code, 0, result.errors)
+        self.assertIn(f"Checks: {len(run_checks.CHECKS)}. Failed: 0.", result.output)
+        self.assertNotIn("FAILED", result.output)
+        self.assertIn("Nothing was tested on Windows or macOS.", result.output)
+        started = [call for call in calls if call[0] == "run"]
+        self.assertEqual(len(started), len(run_checks.CHECKS))
+        for call in started:
+            self.assertIn("--network=none", call)
+            self.assertTrue(any(part.endswith(":/project:ro") for part in call))
+            self.assertEqual(any("--user=" in part for part in call), hasattr(os, "getuid"))
+
+    def test_every_image_gets_its_own_python(self) -> None:
+        """R2.03: a result says "Python 3.11" only if it was 3.11."""
+        _, calls = self.run_with()
+        built = {call[-3]: call[2:-3] for call in calls if call[0] == "build"}
+        expected = {
+            f"--tag=folderflow-checks:{python}": ("--target=tests", f"--build-arg=PYTHON={python}")
+            for python in run_checks.PYTHONS
+        }
+        expected["--tag=folderflow-checks:tools"] = ("--target=tools",)
+        self.assertEqual(built, expected)
+        used = [check.image for check in run_checks.CHECKS if check.name.startswith("Tests")]
+        self.assertEqual(used, [f"folderflow-checks:{python}" for python in run_checks.PYTHONS])
+
+    def test_one_failed_check_is_enough(self) -> None:
+        """R8.01: its output is shown, and the others still run."""
+        result, _ = self.run_with(validate=1)
+        self.assertEqual(result.code, 1)
+        self.assertIn("FAILED  Skill format\n\ncode 1\n", result.output)
+        self.assertIn("Failed: 1.", result.output)
+
+    def test_a_check_that_never_ran_is_not_a_result(self) -> None:
+        """R8.01: Docker is off, can't build, or can't start one."""
+        for word, code, reason in (
+            ("version", 1, "Is it running?"),
+            ("build", 1, "couldn't build"),
+            ("validate", 125, "couldn't start 'Skill format'"),
+        ):
+            with self.subTest(word=word):
+                result, _ = self.run_with(**{word: code})
+                self.assertEqual(result.code, 2)
+                self.assertIn(reason, result.errors)
+                self.assertNotIn("Failed:", result.output)
+
+    def test_what_is_missing_is_named(self) -> None:
+        """R8.01: Docker, or the folder where git keeps its data."""
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            mock.patch.object(run_checks, "ROOT", Path(folder)),
+            mock.patch.object(run_checks, "run_docker", side_effect=FileNotFoundError),
+        ):
+            result = run_main(run_checks)
+            self.assertEqual((result.code, "git repository" in result.errors), (2, True))
+            Path(folder, ".git").mkdir()
+            result = run_main(run_checks)
+            self.assertEqual((result.code, "isn't installed" in result.errors), (2, True))
+        self.assertEqual(run_main(run_checks, "--unknown").code, 2)

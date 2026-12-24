@@ -122,6 +122,10 @@ Every outside source a folderflow document relies on. Documents link to an entry
 **[argparse]** Python documentation. *argparse.* <https://docs.python.org/3/library/argparse.html>\
 *Used for:* a tool that gets wrong arguments prints a message and exits with status code 2.
 
+<a id="docker-containers"></a>
+**[Docker containers]** Docker documentation. *What is a container?* <https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/>\
+*Used for:* every container on a machine shares that machine's kernel (checked 2026-12-24).
+
 <a id="pip-groups"></a>
 **[pip groups]** pip documentation. *User Guide: Dependency Groups.* <https://pip.pypa.io/en/stable/user_guide/#dependency-groups>\
 *Used for:* pip can install a group of tools from `pyproject.toml` since version 25.1.
@@ -331,6 +335,14 @@ Checked on 2026-12-23.
 <a id="github-approving-runs"></a>
 **[GitHub approving runs]** GitHub Docs. *Approving workflow runs from forks.* <https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks>\
 *Used for:* the checks on a contributor's pull request may wait until a maintainer starts them (checked 2026-12-24).
+
+<a id="github-actions-billing"></a>
+**[GitHub Actions billing]** GitHub Docs. *GitHub Actions billing.* <https://docs.github.com/en/billing/concepts/product-billing/github-actions>\
+*Used for:* GitHub's standard machines are free for public repositories, and don't use up the owner's monthly allowance (checked 2026-12-24).
+
+<a id="github-manual-runs"></a>
+**[GitHub manual runs]** GitHub Docs. *Manually running a workflow.* <https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow>\
+*Used for:* a workflow can be started by hand once it's on the default branch, by people who may write to the repository (checked 2026-12-24).
 
 <a id="dora"></a>
 **[DORA]** DORA. *Trunk-based development.* <https://dora.dev/capabilities/trunk-based-development/>\

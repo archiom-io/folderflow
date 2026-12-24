@@ -185,10 +185,15 @@ class PythonCode(unittest.TestCase):
 
     def test_every_python_version_is_tested(self) -> None:
         """R2.03: from 3.11 on, without a gap, on all three systems."""
-        workflow = read(".github/workflows/ci.yml")
-        versions = re.search(r"python: \[(.*)\]", workflow)[1].split(", ")
-        self.assertEqual(versions, [f'"3.{11 + place}"' for place in range(len(versions))])
+        workflow = read(".github/workflows/all-systems.yml")
+        versions = re.search(r'python: \["(.*)"\]', workflow)[1].split('", "')
+        self.assertEqual(versions, [f"3.{11 + place}" for place in range(len(versions))])
         self.assertIn("system: [ubuntu-latest, macos-latest, windows-latest]", workflow)
+        images = read("tools/checks.Dockerfile")
+        self.assertEqual(re.findall(r"^FROM .* AS python-(.*)$", images, re.MULTILINE), versions)
+        self.assertEqual(list(load_script("tools/run_checks.py").PYTHONS), versions)
+        small = re.findall(r'python-version: "(.*)"', read(".github/workflows/ci.yml"))
+        self.assertEqual(small, [versions[0], versions[-1]])
 
 
 class Skill(unittest.TestCase):
@@ -246,23 +251,27 @@ class Workflows(unittest.TestCase):
         """R8.01: no filter leaves a change untested."""
         workflow = read(".github/workflows/ci.yml")
         self.assertRegex(workflow, r"(?m)^  pull_request:\n(?!    )")
-        self.assertIn("run: python -m unittest discover -s tests\n", workflow)
+        tests = "run: python -m unittest discover -s tests\n"
+        self.assertEqual(workflow.count(tests), 2)
+        for rule in ("if:", "continue-on-error:"):
+            self.assertNotIn(rule, workflow)
 
-    def test_no_job_can_fail_unnoticed(self) -> None:
-        """R8.01: the last job waits for all others, and needs them."""
-        workflow = read(".github/workflows/ci.yml")
-        jobs = re.findall(r"^  ([\w-]+):", workflow.partition("\njobs:\n")[2], re.MULTILINE)
-        last = jobs.pop()
-        self.assertEqual(last, "passed")
-        self.assertIn(f"needs: [{', '.join(jobs)}]\n", workflow)
-        self.assertIn("if: always()\n", workflow)
-        self.assertIn(f'test "$RESULTS" = "{" ".join("success" for _ in jobs)}"\n', workflow)
+    def test_all_systems_run_only_by_hand(self) -> None:
+        """R8.01: a shortage of Macs can't hold up a pull request."""
+        workflow = read(".github/workflows/all-systems.yml")
+        self.assertIn("\non:\n  workflow_dispatch:\n\n", workflow)
+        self.assertIn("run: python -m unittest discover -s tests\n", workflow)
+        for name in ("ci.yml", "commits.yml"):
+            systems = re.findall(r"runs-on: (.*)", read(f".github/workflows/{name}"))
+            self.assertEqual(systems, ["ubuntu-latest"])
 
     def test_the_skill_is_validated(self) -> None:
-        """R8.02: with the program by the authors of the format."""
+        """R8.02: with the same program on GitHub and in Docker."""
         workflow = read(".github/workflows/ci.yml")
         self.assertIn("repository: agentskills/agentskills\n", workflow)
         self.assertIn("run: python -m skills_ref.cli validate skills/folderflow\n", workflow)
+        commit = re.search(r"ref: ([0-9a-f]{40})\b", workflow)[1]
+        self.assertIn(f" {commit} ", read("tools/checks.Dockerfile"))
 
     def test_every_pull_request_has_its_commits_checked(self) -> None:
         """R9.07: also when only its title changes."""
@@ -310,6 +319,11 @@ class Workflows(unittest.TestCase):
         for tool in [tool for group in groups.values() for tool in group]:
             with self.subTest(tool=tool):
                 self.assertRegex(tool, r"^[\w-]+==\d+(\.\d+)+$")
+        images = re.findall(r"^FROM (python:.*) AS", read("tools/checks.Dockerfile"), re.MULTILINE)
+        self.assertTrue(images)
+        for image in images:
+            with self.subTest(image=image):
+                self.assertRegex(image, r"^python:\d+\.\d+\.\d+-slim@sha256:[0-9a-f]{64}$")
 
 
 class Documents(unittest.TestCase):

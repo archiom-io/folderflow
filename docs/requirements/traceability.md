@@ -45,7 +45,7 @@ A planned test may wait, but not for ever. It counts as missing once its version
 | R1.11 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 15, 19; [FSD-006](../specs/fsd/FSD-006-check.md): 17–18 | WT-04, more planned | v0.1.0 |
 | R2.01 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 1–2, 4–5 | planned | v0.1.0 |
 | R2.02 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 3; [FSD-003](../specs/fsd/FSD-003-check-links.md): 12; [FSD-005](../specs/fsd/FSD-005-verify-quotes.md): 14 | planned | v0.1.0 |
-| R2.03 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 6 | [test_repo_rules.py](../../tests/test_repo_rules.py), more planned | v0.1.0 |
+| R2.03 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 6 | [test_repo_rules.py](../../tests/test_repo_rules.py), [test_tools.py](../../tests/test_tools.py), more planned | v0.1.0 |
 | R2.04 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 7–8 | planned | v0.1.0 |
 | R2.05 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 10 | planned | v0.1.0 |
 | R2.06 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 14, 17; [FSD-004](../specs/fsd/FSD-004-build-listing.md): 14; [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 7 | planned | v0.1.0 |
@@ -68,7 +68,7 @@ A planned test may wait, but not for ever. It counts as missing once its version
 | R6.04 | L | none | planned | later |
 | R7.01 | S | none | planned | v0.2.0 |
 | R7.02 | S | none | planned | v0.2.0 |
-| R8.01 | M | none | [test_repo_rules.py](../../tests/test_repo_rules.py) | v0.1.0 |
+| R8.01 | M | none | [test_repo_rules.py](../../tests/test_repo_rules.py), [test_tools.py](../../tests/test_tools.py) | v0.1.0 |
 | R8.02 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 39 | [test_repo_rules.py](../../tests/test_repo_rules.py) | v0.1.0 |
 | R8.03 | M | none | [test_repo_rules.py](../../tests/test_repo_rules.py) | v0.1.0 |
 | R8.04 | M | none | a person | v0.1.0 |

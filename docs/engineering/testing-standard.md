@@ -86,6 +86,19 @@ The second line is there because `--group` needs pip 25.1 or later [[pip groups]
 
 On Windows, the folder is `.venv\Scripts` instead of `.venv/bin`.
 
+### Everything at once, in Docker
+
+If you have [Docker](https://docs.docker.com/get-started/get-docker/), one command runs every check: the tests on all supported Python versions, the style, the skill's format, and your commits.
+
+```bash
+python3 tools/run_checks.py
+```
+
+- **The first time** takes a few minutes and a few gigabytes of disk space. It needs the internet, because Docker gets Python and our tools. After that, it takes seconds.
+- **Your files stay as they are.** The checks can read the project, but they can't change it or use the network.
+- **It only tests Linux.** Containers share the kernel of the system they run on [[Docker containers]](../research/citations.md#docker-containers), so they can't stand in for Windows or macOS.
+- **No Docker?** The commands above are enough. GitHub runs the rest on your pull request.
+
 ## Where things go
 
 | Path | Holds |
@@ -106,8 +119,24 @@ Whether an agent understands a workspace takes a real agent, and whether a page 
 
 They're defined in [success metrics](../product/success-metrics.md).
 
-## In CI
+## What runs where
 
-Every pull request runs the whole suite on Linux, macOS and Windows, and on every supported Python version. It has to pass before the merge.
+| When | Where | What runs |
+|---|---|---|
+| Before you push | Your computer, in Docker | [Everything, on Linux](#everything-at-once-in-docker) |
+| On every pull request | GitHub, by itself | The tests on the oldest and the newest Python we support, the style, the skill's format, and the [titles and sign-offs](git-workflow.md#check-your-commits). All on Linux |
+| Before a release | GitHub, when a maintainer starts it | The tests on Linux, macOS and Windows, with every supported Python version |
 
-CI also checks the style, the skill's format, and the [titles and sign-offs](git-workflow.md#check-your-commits) of all commits. The workflows are in `.github/workflows/`.
+**Why not everything, every time?** GitHub's Macs are sometimes all taken. On 2026-12-23, three of our jobs waited 15 minutes for one, never got it, and failed the whole run. Such a wait may delay a release, but not a pull request.
+
+The workflows are in `.github/workflows/`. GitHub doesn't charge a public repository for them [[GitHub Actions billing]](../research/citations.md#github-actions-billing).
+
+### Testing all systems
+
+A maintainer does this before every release. It also helps when a change could behave differently on another system, for example one about file names.
+
+1. On the [Actions page](https://github.com/archiom-io/folderflow/actions), select **All systems**, then **Run workflow**.
+2. Choose the branch, and select **Run workflow** again.
+3. **A job never got a machine?** Then it proved nothing. Open the run later, and select **Re-run failed jobs**.
+
+GitHub shows the button once the workflow is on `main` [[GitHub manual runs]](../research/citations.md#github-manual-runs).
