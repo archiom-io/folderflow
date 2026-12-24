@@ -41,6 +41,11 @@ CHECKS = (
         ("python", "-m", "skills_ref.cli", "validate", "skills/folderflow"),
     ),
     Check(
+        "Links",
+        "folderflow-checks:tools",
+        ("python", "skills/folderflow/scripts/check_links.py", "."),
+    ),
+    Check(
         "Commits",
         "folderflow-checks:tools",
         ("python", "tools/check_commits.py"),

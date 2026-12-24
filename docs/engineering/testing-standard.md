@@ -8,7 +8,7 @@ last-reviewed: 2026-12-24
 
 How we prove that folderflow does what its documents say.
 
-> **So far, the tests cover this repository:** its scripts in `tools/`, and its own rules. Each tool of the skill brings its own tests when it arrives. No code lands without them (R8.01).
+> **So far, the tests cover the link checker, what all tools share, and this repository:** its scripts in `tools/`, and its own rules. Every other tool of the skill brings its own tests when it arrives. No code lands without them (R8.01).
 
 ## The rules
 
@@ -88,7 +88,7 @@ On Windows, the folder is `.venv\Scripts` instead of `.venv/bin`.
 
 ### Everything at once, in Docker
 
-If you have [Docker](https://docs.docker.com/get-started/get-docker/), one command runs every check: the tests on all supported Python versions, the style, the skill's format, and your commits.
+If you have [Docker](https://docs.docker.com/get-started/get-docker/), one command runs every check: the tests on all supported Python versions, the style, the skill's format, the links in this repository, and your commits.
 
 ```bash
 python3 tools/run_checks.py
@@ -124,7 +124,7 @@ They're defined in [success metrics](../product/success-metrics.md).
 | When | Where | What runs |
 |---|---|---|
 | Before you push | Your computer, in Docker | [Everything, on Linux](#everything-at-once-in-docker) |
-| On every pull request | GitHub, by itself | The tests on the oldest and the newest Python we support, the style, the skill's format, and the [titles and sign-offs](git-workflow.md#check-your-commits). All on Linux |
+| On every pull request | GitHub, by itself | The tests on the oldest and the newest Python we support, the links in this repository, the style, the skill's format, and the [titles and sign-offs](git-workflow.md#check-your-commits). All on Linux |
 | Before a release | A person's own Mac, and a person's own Windows computer | [The tests](#testing-on-macos-and-windows), with every supported Python version |
 
 **Why doesn't GitHub test macOS and Windows?** Its Macs are sometimes all taken. On 2026-12-23 and 2026-12-24, eight of our jobs waited 15 minutes for one and never got it. That failed both runs, and told us nothing about our code.

@@ -1,0 +1,1098 @@
+"""What all folderflow tools share: arguments, files, Markdown, reports.
+
+How it behaves is written down in FSD-002. It isn't a tool itself.
+"""
+
+import argparse
+import html
+import json
+import os
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import unicodedata
+from bisect import bisect_left, bisect_right
+from collections.abc import Callable, Iterable, Iterator
+from pathlib import Path
+from typing import NamedTuple
+
+VERSION = "unreleased"
+
+
+def stop_old_python(version: tuple = tuple(sys.version_info[:3])) -> None:
+    """Stop with a clear message if this Python is too old."""
+    # An old Python has to get this far. So this file uses no syntax
+    # that's newer than Python 3.8, and nothing above needs a newer one.
+    if version < (3, 11):
+        name = Path(sys.argv[0]).name
+        needs = "folderflow needs Python 3.11 or later."
+        this = ".".join(str(number) for number in version[:2])
+        print(f"{name}: error: {needs} This is Python {this}.", file=sys.stderr)
+        sys.exit(2)
+
+
+stop_old_python()
+
+BIGGEST_TEXT = 10 * 1024 * 1024
+TEMPLATE_FOLDERS = ("presets", "templates")
+NAMES_SHOWN = 10
+
+
+class UnreadableError(Exception):
+    """A file that can't be read as text. The message says why."""
+
+
+class Finding(NamedTuple):
+    """One thing that needs attention."""
+
+    rule: str
+    path: str
+    line: int | None
+    message: str
+
+
+class Skipped(NamedTuple):
+    """Something that was left out, and why."""
+
+    path: str
+    reason: str
+
+
+# Starting a tool
+
+
+def build_parser(tool: str, description: str) -> argparse.ArgumentParser:
+    """Return a parser with the arguments that every check has."""
+    parser = argparse.ArgumentParser(
+        prog=f"{tool}.py", description=description, allow_abbrev=False
+    )
+    parser.add_argument("folder", help="the workspace folder")
+    parser.add_argument("--json", action="store_true", help="print the result as JSON")
+    parser.add_argument(
+        "--allow-empty", action="store_true", help="finding nothing to check is fine"
+    )
+    parser.add_argument(
+        "--include-templates", action="store_true", help="check template folders too"
+    )
+    parser.add_argument(
+        "--include-ignored", action="store_true", help="read the files that git ignores too"
+    )
+    parser.add_argument("--version", action="version", version=f"folderflow {VERSION}")
+    return parser
+
+
+def run(main: Callable[[], int]) -> None:
+    """Run a tool's main function, and stop with its exit code."""
+    for stream in (sys.stdout, sys.stderr):
+        # Windows would use another encoding, and other line ends.
+        stream.reconfigure(encoding="utf-8", errors="backslashreplace", newline="\n")
+    try:
+        code = main()
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # Whoever read the output has stopped, as "head" does. Python
+        # would complain about that once more on its way out.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        code = 1
+    sys.exit(code)
+
+
+# The workspace
+
+
+class Place(NamedTuple):
+    """Where a path in the workspace leads.
+
+    The state is "ok", "missing", "spelling", "ignored" or "shortcut".
+    """
+
+    state: str
+    path: str
+
+
+class Workspace:
+    """The files of one folder, and everything that was skipped."""
+
+    def __init__(self, folder: str, *, templates: bool = False, ignored: bool = False) -> None:
+        """Find the files. The two flags include what's skipped."""
+        self.name = folder
+        self.root = Path(folder).resolve()
+        self.files: list[str] = []
+        self.skipped: list[Skipped] = []
+        self.findings: list[Finding] = []
+        self.notices: list[str] = []
+        self._include_templates = templates
+        self._names: dict[Path, tuple[set[str], dict[str, str]]] = {}
+        self._uses_git = not ignored and self._is_in_git()
+        self._ignored = self._list_ignored() if self._uses_git else set()
+        if "." in self._ignored:
+            self.skipped.append(Skipped(".", "git ignores it"))
+        else:
+            self._find_files()
+
+    @property
+    def markdown(self) -> list[str]:
+        """The paths of the Markdown files."""
+        return [path for path in self.files if is_markdown(path)]
+
+    def read(self, path: str) -> str:
+        """Return the text of a file in the workspace."""
+        return read_text(self.root / path)
+
+    def contains(self, path: Path) -> bool:
+        """Return whether a path without shortcuts is in here."""
+        return path == self.root or self.root in path.parents
+
+    def locate(self, path: str) -> Place:
+        """Follow a path from the top, one name at a time.
+
+        That way capitals count on every system, and a shortcut is seen
+        before anything behind it is.
+        """
+        here = self.root
+        walked: list[str] = []
+        exact = True
+        for name in path.split("/"):
+            if name == ".git":
+                return Place("ignored", path)
+            names, by_folded_name = self._list_names(here)
+            if name not in names:
+                if fold(name) not in by_folded_name:
+                    return Place("missing", path)
+                name = by_folded_name[fold(name)]
+                exact = False
+            here /= name
+            walked.append(name)
+            if is_shortcut(here):
+                here = Path(os.path.realpath(here))
+                if not self.contains(here):
+                    return Place("shortcut", "/".join(walked))
+                if not here.exists():
+                    return Place("missing", path)
+                walked = list(here.relative_to(self.root).parts)
+        found = "/".join(walked) or "."
+        if self._is_ignored(found):
+            return Place("ignored", found)
+        return Place("ok" if exact else "spelling", found)
+
+    def find_ignored(self, paths: Iterable[str]) -> set[str]:
+        """Return those of some missing paths that git would ignore."""
+        if not self._uses_git:
+            return set()
+        # A rule such as "media/" only fits a name that ends in a slash.
+        # Nobody can tell whether the missing thing was a folder.
+        questions = [name for path in sorted(paths) for name in (path, f"{path}/")]
+        return {name.rstrip("/") for name in self._ask_which_are_ignored(questions)}
+
+    def _ask_which_are_ignored(self, paths: list[str]) -> list[str]:
+        if not paths:
+            return []
+        given = b"".join(os.fsencode(path) + b"\0" for path in paths)
+        answer = self._ask_git("check-ignore", "-z", "--stdin", given=given)
+        if answer.returncode in (0, 1):
+            return split_names(answer.stdout)
+        # One path that git can't judge, such as one behind a shortcut,
+        # stops it for all of them. So ask about each half.
+        half = len(paths) // 2
+        if not half:
+            return []
+        return self._ask_which_are_ignored(paths[:half]) + self._ask_which_are_ignored(
+            paths[half:]
+        )
+
+    def _ask_git(self, *question: str, given: bytes = b"") -> subprocess.CompletedProcess[bytes]:
+        settings = {name: value for name, value in os.environ.items() if name[:4] != "GIT_"}
+        settings |= {"GIT_OPTIONAL_LOCKS": "0", "LC_ALL": "C"}
+        # The setting can name a program for git to start (FSD-002.9).
+        command = [find_git(), "-c", "core.fsmonitor=false", "-C", str(self.root), *question]
+        return subprocess.run(command, input=given, capture_output=True, env=settings, check=False)
+
+    def _is_in_git(self) -> bool:
+        if not find_git():
+            self.notices.append("git isn't installed, so files that it ignores weren't skipped")
+            return False
+        answer = self._ask_git("rev-parse", "--is-inside-work-tree")
+        if answer.returncode and b"not a git repository" not in answer.stderr:
+            self._say_git_refused()
+        return answer.stdout.strip() == b"true"
+
+    def _list_ignored(self) -> set[str]:
+        question = ("ls-files", "-z", "--others", "--ignored", "--exclude-standard")
+        # With "--directory", git names a folder instead of all its
+        # files. It fails if the workspace is in an ignored folder.
+        for options in (("--directory",), ()):
+            answer = self._ask_git(*question, *options)
+            if not answer.returncode:
+                names = split_names(answer.stdout)
+                return {unicodedata.normalize("NFC", name.rstrip("/")) for name in names}
+        self._say_git_refused()
+        self._uses_git = False
+        return set()
+
+    def _say_git_refused(self) -> None:
+        self.notices.append("git refused to answer, so files that it ignores weren't skipped")
+
+    def _is_ignored(self, path: str) -> bool:
+        if not self._ignored:
+            return False
+        parts = unicodedata.normalize("NFC", path).split("/")
+        return any("/".join(parts[: end + 1]) in self._ignored for end in range(len(parts)))
+
+    def _find_files(self) -> None:
+        folders = [""]
+        while folders:
+            folder = folders.pop()
+            try:
+                with os.scandir(self.root / folder) as entries:
+                    found = list(entries)
+            except OSError as error:
+                message = f"this folder can't be opened: {error.strerror}."
+                self.findings.append(Finding("read", folder.rstrip("/") or ".", None, message))
+                continue
+            for entry in found:
+                path = f"{folder}{entry.name}"
+                is_folder = entry.is_dir(follow_symlinks=False)
+                reason = self._find_reason_to_skip(path, entry, is_folder=is_folder)
+                if reason:
+                    self.skipped.append(Skipped(path, reason))
+                elif is_folder and entry.name != ".git":
+                    folders.append(f"{path}/")
+                elif entry.name != ".git":
+                    self.files.append(path)
+        self.files.sort()
+        self.skipped.sort()
+
+    def _find_reason_to_skip(self, path: str, entry: os.DirEntry, *, is_folder: bool) -> str:
+        if entry.name == ".git":
+            return ""
+        if is_shortcut(Path(entry.path)):
+            return "a shortcut"
+        if self._is_ignored(path):
+            return "git ignores it"
+        if is_folder and os.path.lexists(Path(entry.path, ".git")):
+            return "a git repository of its own"
+        if is_folder and entry.name in TEMPLATE_FOLDERS and not self._include_templates:
+            return "a template folder"
+        return ""
+
+    def _list_names(self, folder: Path) -> tuple[set[str], dict[str, str]]:
+        if folder not in self._names:
+            try:
+                names = sorted(path.name for path in folder.iterdir())
+            except OSError:  # it's a file, or it can't be opened
+                names = []
+            self._names[folder] = set(names), {fold(name): name for name in names}
+        return self._names[folder]
+
+
+def open_workspace(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> Workspace:
+    """Return the workspace, or stop if there's no such folder."""
+    folder = arguments.folder
+    if not os.path.lexists(folder):
+        parser.error(f"{folder}: there is no folder with this name")
+    if not Path(folder).is_dir():
+        parser.error(f"{folder}: this is a file, not a folder")
+    return Workspace(
+        folder, templates=arguments.include_templates, ignored=arguments.include_ignored
+    )
+
+
+def find_git() -> str:
+    """Return where git is, or an empty text if it isn't installed."""
+    # Windows would look in the current folder first. That can be the
+    # workspace, and a program in there isn't ours to start.
+    for folder in os.environ.get("PATH", "").split(os.pathsep):
+        if Path(folder).is_absolute() and (git := shutil.which(str(Path(folder, "git")))):
+            return git
+    return ""
+
+
+def split_names(output: bytes) -> list[str]:
+    """Return the names in what git printed with "-z"."""
+    return [os.fsdecode(name) for name in output.split(b"\0") if name]
+
+
+def is_markdown(path: str) -> bool:
+    """Return whether a file's name says that it's Markdown."""
+    return path.lower().endswith(".md")
+
+
+def is_shortcut(path: Path) -> bool:
+    """Return whether this is a symbolic link, or a junction."""
+    details = path.lstat()
+    junction = getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", None)
+    tag = getattr(details, "st_reparse_tag", 0)
+    return stat.S_ISLNK(details.st_mode) or bool(tag and tag == junction)
+
+
+def fold(name: str) -> str:
+    """Return the same text for names that Windows or a Mac mixes up."""
+    folded = []
+    for character in unicodedata.normalize("NFD", name):
+        # Both compare letter by letter. So "ß" isn't "SS", although
+        # that's what Python makes of it.
+        upper = character.upper()
+        lower = (upper if len(upper) == 1 else character).lower()
+        folded.append(lower if len(lower) == 1 else character)
+    return "".join(folded)
+
+
+def read_text(path: Path) -> str:
+    """Return the text of a file, with the same line ends everywhere."""
+    try:
+        if not stat.S_ISREG(path.stat().st_mode):
+            message = "this isn't an ordinary file, so it wasn't read."
+            raise UnreadableError(message)
+        with path.open("rb") as file:
+            content = file.read(BIGGEST_TEXT + 1)
+    except OSError as error:
+        message = f"this file can't be opened: {error.strerror}."
+        raise UnreadableError(message) from error
+    if len(content) > BIGGEST_TEXT:
+        message = "this file is over 10 MB, so it wasn't read."
+        message += " Split it, or keep it out of the workspace."
+        raise UnreadableError(message)
+    try:
+        text = content.decode("utf-8-sig")
+    except UnicodeDecodeError as error:
+        message = "this file isn't UTF-8 text. Save it again as UTF-8."
+        raise UnreadableError(message) from error
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def write_text(path: Path, text: str) -> None:
+    """Write a file in one step, so nobody ever finds half of it."""
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    # "x" stops if someone else has a file with this name.
+    with temporary.open("x", encoding="utf-8", newline="\n") as file:
+        try:
+            file.write(text)
+            file.close()
+            os.replace(temporary, path)
+        except BaseException:
+            file.close()
+            temporary.unlink()
+            raise
+
+
+# Headers
+
+FIELD = re.compile(r"([^\W\d_][\w-]*):(?: +(.*))?")
+# What other apps start a list or a longer value with.
+LONGER_VALUE = ("[", "{", "&", "*", "!", "|", ">")
+NEEDS_QUOTES = ("]", "}", ",", "%", "@", "`", "#", "- ", "? ")
+
+
+class Header(NamedTuple):
+    """The fields at the top of a file.
+
+    A value is None if it's a list, or longer than a line of text.
+    """
+
+    fields: dict[str, str | None]
+    length: int  # in lines, 0 if there's no header
+    problems: list[tuple[int, str]]
+
+
+def read_header(text: str) -> Header:
+    """Read the header of a file, as the format for listings says."""
+    lines = text.split("\n")
+    header = Header({}, 0, [])
+    if lines[0].rstrip() != "---":
+        return header
+    length = next((n for n, line in enumerate(lines[1:], 2) if line.rstrip() == "---"), 0)
+    if not length:
+        header.problems.append(
+            (1, "the header never ends. Add a line with `---` after its last field.")
+        )
+        return header
+    name = ""
+    for number, line in enumerate(lines[1 : length - 1], start=2):
+        if "\t" in line:
+            header.problems.append((number, "the header has a tab here. Use spaces."))
+        elif not line.strip() or line.startswith("#"):
+            continue
+        elif name and (line.startswith((" ", "- ")) or line.rstrip() == "-"):
+            header.fields[name] = None  # a list, or a longer value
+        elif not (field := FIELD.fullmatch(line.rstrip())):
+            header.problems.append((number, "this line of the header isn't `name: value`."))
+        elif field[1] in header.fields:
+            header.problems.append((number, f"the header has `{field[1]}` twice."))
+        else:
+            name = field[1]
+            header.fields[name], problem = read_value(field[2] or "")
+            if problem:
+                header.problems.append((number, f"the value of `{name}` {problem}"))
+    return header._replace(length=length)
+
+
+def read_value(value: str) -> tuple[str | None, str]:
+    """Return the text of a value, and what's wrong with it."""
+    mark = value[:1]
+    if mark in ("'", '"'):
+        inside = value[1:-1]
+        if len(value) < 2 or value[-1] != mark:
+            return None, "starts with a quotation mark. Close it at the end of the same line."
+        if mark in inside or (mark == '"' and "\\" in inside):
+            return None, ""  # other apps read these marks as something else
+        return inside, ""
+    if value.startswith(LONGER_VALUE):
+        return None, ""
+    wrong = value.startswith(NEEDS_QUOTES) or value in ("-", "?")
+    if wrong or ": " in value or " #" in value or value.endswith(":"):
+        return None, "needs quotes around it."
+    return value, ""
+
+
+# Markdown, line by line
+
+FENCE = re.compile(r"(`{3,}|~{3,})(.*)")
+QUOTE_MARKS = re.compile(r"(?: {0,3}> ?)+")
+LIST_MARK = re.compile(r"\s*(?:[-+*]|\d{1,9}[.)])(?:\s+|$)")
+NEXT_LIST_MARK = re.compile(r" {0,3}(?:[-+*]|\d{1,9}[.)])(?: {1,4}(?=\S)| *$)")
+COMMENT = re.compile(r" {0,3}<!--")
+COMMENT_END = "-->"
+TAG = re.compile(r"<[^<>]+>")
+UNDERLINE = re.compile(r" {0,3}(=+|-+)[ \t]*")
+
+
+class Link(NamedTuple):
+    """One link. The kind is "link", "undefined" or "web"."""
+
+    line: int
+    text: str
+    target: str
+    kind: str = "link"
+
+
+class Heading(NamedTuple):
+    """One heading, with its text as it's written."""
+
+    line: int
+    level: int
+    text: str
+
+
+class Block(NamedTuple):
+    """A piece of text in which links are looked for on their own."""
+
+    line: int
+    text: str
+    is_paragraph: bool = True
+
+
+class Hidden(NamedTuple):
+    """A code block or a comment that's still open."""
+
+    ending: str  # the marks that would end it
+    line: int  # where it started
+    quotes: int
+    indent: int  # of the list item that it's in
+
+
+class Page(NamedTuple):
+    """What a Markdown file holds, without its code and comments."""
+
+    lines: list[str]
+    links: list[Link]
+    headings: list[Heading]
+    marks: set[str]  # anchors written in HTML
+    name_links: int  # how many are written as [[name]]
+    problems: list[tuple[int, str]]
+
+
+def read_page(text: str) -> Page:
+    """Read a Markdown file."""
+    lines = text.split("\n")
+    length = read_header(text).length
+    lines, problems = hide_code_and_comments([""] * length + lines[length:])
+    page = Page(lines, [], find_headings(lines), set(), 0, problems)
+    targets: dict[str, str] = {}
+    blocks = [take_definitions(block, targets) for block in split_blocks(lines)]
+    name_links = 0
+    for block in blocks:
+        reader = LinkReader(block, targets)
+        reader.read()
+        page.links.extend(reader.links)
+        page.marks.update(reader.marks)
+        name_links += reader.name_links
+    return page._replace(name_links=name_links)
+
+
+def split_quote(line: str) -> tuple[int, str]:
+    """Return how many quotes a line is in, and what it says there."""
+    marks = QUOTE_MARKS.match(line) if ">" in line else None
+    return (marks[0].count(">"), line[marks.end() :]) if marks else (0, line)
+
+
+def without_list_marks(text: str) -> str:
+    """Return a line without the marks of the list items it starts."""
+    place = 0
+    while place < len(text) and (mark := LIST_MARK.match(text, place)):
+        place = mark.end()
+    return text[place:]
+
+
+def hide_code_and_comments(lines: list[str]) -> tuple[list[str], list[tuple[int, str]]]:
+    """Return the lines with code blocks and comments left empty."""
+    shown: list[str] = []
+    hidden = None
+    items: list[int] = []  # where the text of each open list item starts
+    items_quotes = 0
+    for number, line in enumerate(lines, start=1):
+        quotes, body = split_quote(line)
+        wide = body.expandtabs(4)
+        indent = len(wide) - len(wide.lstrip(" "))
+        if hidden and (quotes < hidden.quotes or (wide.strip() and indent < hidden.indent)):
+            hidden = None  # its quote or list item ended, and so did it
+        if hidden:
+            is_end, rest = read_ending(body, hidden.ending)
+            if is_end and (quotes == hidden.quotes or hidden.ending == COMMENT_END):
+                hidden = None
+            shown.append(rest)
+            continue
+        if wide.strip():
+            if quotes != items_quotes:
+                items, items_quotes = [], quotes
+            items = [start for start in items if start <= indent]
+            place = 0
+            while place < len(wide) and (mark := NEXT_LIST_MARK.match(wide, place)):
+                place = mark.end()
+                items.append(place)
+            indent = place or indent
+        around = max((start for start in items if start <= indent), default=0)
+        text = without_list_marks(body)
+        opening = FENCE.match(text.lstrip())
+        if opening and not (opening[1][0] == "`" and "`" in opening[2]):
+            hidden = Hidden(opening[1], number, quotes, around)
+            shown.append("")
+        elif COMMENT.match(text):
+            is_end, rest = read_ending(text, COMMENT_END)
+            hidden = None if is_end else Hidden(COMMENT_END, number, quotes, around)
+            shown.append(rest)
+        else:
+            shown.append(line)
+    if not hidden:
+        return shown, []
+    what = "comment" if hidden.ending == COMMENT_END else "code block"
+    problem = f"a {what} starts here and never ends, so nothing after it can be checked."
+    return shown, [(hidden.line, problem)]
+
+
+def read_ending(line: str, ending: str) -> tuple[bool, str]:
+    """Return whether a line is the end, and what's left after it."""
+    if ending == COMMENT_END:
+        _, end, rest = line.partition(ending)
+        # Markdown isn't read on the rest of this line, but HTML is.
+        return bool(end), " ".join(TAG.findall(rest))
+    marks = line.strip()
+    return marks.startswith(ending) and not marks.strip(ending[0]), ""
+
+
+def read_heading(text: str) -> tuple[int, str] | None:
+    """Return the level and the text of a line such as "## Title"."""
+    if "#" not in text:
+        return None
+    marks = text.lstrip(" ")
+    words = marks.lstrip("#")
+    level = len(marks) - len(words)
+    if len(text) - len(marks) > 3 or not 1 <= level <= 6 or words[:1] not in ("", " ", "\t"):
+        return None
+    words = words.strip()
+    shorter = words.rstrip("#")
+    if not shorter or shorter[-1] in " \t":
+        words = shorter.rstrip()
+    return level, words
+
+
+def find_headings(lines: list[str]) -> list[Heading]:
+    """Return the headings of a page, in both ways to write them."""
+    headings = []
+    for number, line in enumerate(lines, start=1):
+        quotes, body = split_quote(line)
+        if heading := read_heading(without_list_marks(body)):
+            headings.append(Heading(number, *heading))
+        elif number < len(lines) and lines[number].strip(" >\t-=") == "" and body.strip():
+            below_quotes, below = split_quote(lines[number])
+            underline = UNDERLINE.fullmatch(below)
+            is_text = "|" not in body and not LIST_MARK.match(body)
+            if underline and below_quotes == quotes and is_text:
+                level = 1 if underline[1][0] == "=" else 2
+                headings.append(Heading(number, level, body.strip()))
+    return headings
+
+
+def split_cells(row: str) -> list[str]:
+    """Return the cells of a table row."""
+    cells = [""]
+    for part in re.split(r"(\\.|\|)", row):
+        if part == "|":
+            cells.append("")
+        else:
+            cells[-1] += "|" if part == "\\|" else part
+    return cells
+
+
+def is_table_start(row: str, below: str) -> bool:
+    """Return whether a line is the first one of a table."""
+    if "|" not in row or "-" not in below:
+        return False
+    rule = split_cells(below.strip().strip("|"))
+    if not all(re.fullmatch(r":?-+:?", cell.strip()) for cell in rule):
+        return False
+    return len(split_cells(row.strip().strip("|"))) == len(rule)
+
+
+def is_dividing_line(text: str) -> bool:
+    """Return whether a line only underlines, or divides the page."""
+    if text.strip("*_-= \t"):
+        return False
+    marks = text.split()
+    kinds = set("".join(marks))
+    if len(kinds) != 1 or len(text) - len(text.lstrip(" ")) > 3:
+        return False
+    is_long = sum(len(part) for part in marks) >= 3
+    return kinds <= set("*_-") and is_long or kinds <= set("=-") and len(marks) == 1
+
+
+def split_blocks(lines: list[str]) -> Iterator[Block]:
+    """Return the pieces of a page: no link goes across two of them."""
+    paragraph: list[str] = []
+    first = 0
+    previous_quotes = 0
+    in_table = False
+    for number, line in enumerate(lines, start=1):
+        quotes, body = split_quote(line)
+        heading = read_heading(without_list_marks(body))
+        is_line = is_dividing_line(body)
+        is_item = LIST_MARK.match(body) is not None
+        below = split_quote(lines[number])[1] if number < len(lines) else ""
+        in_table = in_table and bool(body.strip()) and quotes == previous_quotes
+        in_table = in_table and not (heading or is_item or is_line)
+        starts_table = not in_table and is_table_start(body, below)
+        ends_paragraph = heading or is_item or is_line or starts_table
+        ends_paragraph = ends_paragraph or quotes > previous_quotes
+        if paragraph and (ends_paragraph or not body.strip()):
+            yield Block(first, "\n".join(paragraph))
+            paragraph = []
+        previous_quotes = quotes
+        if in_table or starts_table:
+            in_table = True
+            for cell in split_cells(body):
+                yield Block(number, cell, is_paragraph=False)
+        elif heading:
+            yield Block(number, heading[1], is_paragraph=False)
+        elif not is_line and without_list_marks(body).strip():
+            first = first if paragraph else number
+            paragraph.append(without_list_marks(body) if is_item else body)
+    if paragraph:
+        yield Block(first, "\n".join(paragraph))
+
+
+def read_list(page: Page, title: str) -> list[tuple[int, str]]:
+    """Return the items of the lists under "## title", with lines."""
+    levels = {heading.line: heading for heading in page.headings}
+    items: list[tuple[int, str]] = []
+    is_inside = is_item = after_gap = False
+    for number, line in enumerate(page.lines, start=1):
+        if heading := levels.get(number):
+            is_item = False
+            if heading.level <= 2:
+                name = read_words(heading.text).strip().lower()
+                is_inside = heading.level == 2 and name == title.lower()
+        elif is_inside and line[:2].strip() and LIST_MARK.match(line):
+            items.append((number, without_list_marks(line)))
+            is_item = True
+        elif line.strip():
+            # After an empty line, only indented text is still the item.
+            is_item = is_item and (line[0] in " \t" or not after_gap)
+            if is_item:
+                items[-1] = (items[-1][0], f"{items[-1][1]}\n{line.strip()}")
+        after_gap = not line.strip()
+    return items
+
+
+# Markdown, inside a line
+
+PUNCTUATION = frozenset("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
+STOP = re.compile(r"[\\`<!\[\]]")
+GAP = re.compile(r"[ \t\n]*")
+TARGET_STOP = re.compile(r"[\\()\0-\x20\x7f]")
+LABEL = re.compile(r"\[((?:[^\[\]\\]|\\.){0,999})\]", re.DOTALL)
+DEFINITION = re.compile(r" {0,3}\[((?:[^\[\]\\]|\\.){1,999})\]:[ \t]*\n?[ \t]*", re.DOTALL)
+WEB_ADDRESS = re.compile(r"<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)>")
+TAG_NAME = re.compile(r"/?([A-Za-z][A-Za-z0-9-]*)")
+TAG_FIELD = re.compile(r"[A-Za-z_:][\w:.-]*")
+TAG_VALUE = re.compile(r"\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+")
+
+
+def unescape(text: str) -> str:
+    """Return a text with its backslashes and HTML codes read."""
+    parts = re.split(r"\\(.)", text, flags=re.DOTALL)
+    result = html.unescape(parts[0])
+    for escaped, rest in zip(parts[1::2], parts[2::2], strict=True):
+        result += escaped if escaped in PUNCTUATION else f"\\{escaped}"
+        result += html.unescape(rest)
+    return result
+
+
+def read_label(label: str) -> str:
+    """Return a label in the form in which two are compared."""
+    return " ".join(label.split()).casefold()
+
+
+def read_target(text: str, start: int) -> tuple[str, int] | None:
+    """Return the target that starts here, and where it ends."""
+    if text.startswith("<", start):
+        end = start + 1
+        while end < len(text) and text[end] not in "<>\n":
+            end += 2 if text[end] == "\\" else 1
+        return (text[start + 1 : end], end + 1) if text.startswith(">", end) else None
+    end, depth = start, 0
+    while stop := TARGET_STOP.search(text, end):
+        end = stop.start()
+        if stop[0] == "\\":
+            end += text[end + 1 : end + 2] in PUNCTUATION
+        elif stop[0] == "(":
+            depth += 1
+            if depth > 32:  # GitHub's limit, too
+                return None
+        elif stop[0] == ")" and depth:
+            depth -= 1
+        else:
+            break
+        end += 1
+    else:
+        end = len(text)
+    return None if depth else (text[start:end], end)
+
+
+def skip_title(text: str, start: int) -> int | None:
+    """Return where the title that starts here ends."""
+    closing = {'"': '"', "'": "'", "(": ")"}.get(text[start : start + 1])
+    if not closing:
+        return None
+    end = start + 1
+    while end < len(text):
+        if text[end] == "\\":
+            end += 1
+        elif text[end] == closing:
+            return end + 1
+        elif closing == ")" and text[end] == "(":
+            return None
+        end += 1
+    return None
+
+
+def take_definitions(block: Block, targets: dict[str, str]) -> Block:
+    """Move lines such as "[voice]: voice.md" from a block to a dict."""
+    line, text, place = block.line, block.text, 0
+    while block.is_paragraph and (start := DEFINITION.match(text, place)):
+        found = read_target(text, start.end())
+        if not start[1].strip() or start[1].startswith("^") or not found:
+            break
+        target, end = found
+        if end == start.end():
+            break
+        stop = find_line_end(text, end)
+        gap = GAP.match(text, end).end()
+        title_end = skip_title(text, gap) if gap > end else None
+        if title_end and not text[title_end : find_line_end(text, title_end)].strip():
+            stop = find_line_end(text, title_end)
+        elif text[end:stop].strip():
+            break
+        targets.setdefault(read_label(start[1]), target)
+        line += text.count("\n", place, stop + 1)
+        place = stop + 1
+    return block._replace(line=line, text=text[place:])
+
+
+def find_line_end(text: str, start: int) -> int:
+    """Return where the line that goes on here ends."""
+    end = text.find("\n", start)
+    return len(text) if end < 0 else end
+
+
+class LinkReader:
+    """Finds the links in a block. It reads forward, and only once."""
+
+    def __init__(self, block: Block, targets: dict[str, str]) -> None:
+        """Get ready to read a block, with the page's definitions."""
+        self.links: list[Link] = []
+        self.marks: set[str] = set()
+        self.name_links = 0
+        self._text = block.text
+        self._first_line = block.line
+        self._targets = targets
+        self._line_ends = [place.start() for place in re.finditer("\n", block.text)]
+        self._code_marks: dict[int, list[int]] = {}
+        for marks in re.finditer("`+", block.text):
+            self._code_marks.setdefault(len(marks[0]), []).append(marks.start())
+        self._open: list[tuple[int, bool]] = []  # brackets: place, is an image
+        self._newest_open = -1
+        self._already_linked = 0  # open brackets that are around a link
+        self._comments_end = True
+
+    def read(self) -> None:
+        """Find every link in the block."""
+        text = self._text
+        place = 0
+        while stop := STOP.search(text, place):
+            place = stop.start()
+            if stop[0] == "\\":
+                place += 2
+            elif stop[0] == "`":
+                place = self._skip_code(place)
+            elif stop[0] == "<":
+                place = self._read_tag(place)
+            elif stop[0] == "]":
+                place = self._close_bracket(place)
+            else:
+                is_image = stop[0] == "!"
+                if text.startswith("[", place + is_image):
+                    self._newest_open = place + is_image
+                    self._open.append((self._newest_open, is_image))
+                    place += is_image
+                place += 1
+
+    def _add(self, place: int, text: str, target: str, kind: str = "link") -> None:
+        line = self._first_line + bisect_right(self._line_ends, place)
+        self.links.append(Link(line, text, target, kind))
+
+    def _skip_code(self, start: int) -> int:
+        marks = re.compile("`+").match(self._text, start)
+        same = self._code_marks.get(len(marks[0]), [])
+        closing = bisect_left(same, marks.end())
+        return same[closing] + len(marks[0]) if closing < len(same) else marks.end()
+
+    def _read_tag(self, start: int) -> int:
+        if self._text.startswith("<!--", start):
+            end = self._text.find("-->", start + 4) if self._comments_end else -1
+            self._comments_end = end >= 0
+            return end + 3 if end >= 0 else start + 1
+        if address := WEB_ADDRESS.match(self._text, start):
+            self._add(start, address[1], address[1], "web")
+            return address.end()
+        fields: dict[str, str] = {}
+        end = read_tag_fields(self._text, start, fields)
+        if not end:
+            return start + 1
+        for name in ("href", "src"):
+            if name in fields:
+                self._add(start, "", fields[name].strip())
+        self.marks.update(fields[name] for name in ("id", "name") if fields.get(name))
+        return end
+
+    def _close_bracket(self, place: int) -> int:
+        after = place + 1
+        if not self._open:
+            return after
+        start, is_image = self._open.pop()
+        can_link = is_image or len(self._open) >= self._already_linked
+        self._already_linked = min(self._already_linked, len(self._open))
+        if not can_link:  # a link can't hold another link
+            return after
+        words = self._text[start + 1 : min(place, start + 1000)]
+        found = self._read_inline_target(after)
+        if not found:
+            label = LABEL.match(self._text, after)
+            named = label[1] if label and label[1].strip() else ""
+            # Without a label of its own, the text is the label. It
+            # can't have other brackets in it.
+            can_be_label = self._newest_open == start and place - start <= 1000
+            key = read_label(named or (words if can_be_label else ""))
+            if key in self._targets:
+                found = self._targets[key], label.end() if label else after
+            elif label and key and "^" not in (words[:1], key[:1]):
+                self._add(start, words, named or words, "undefined")
+                return label.end()
+        if not found:
+            self._count_name_link(start, place)
+            return after
+        self._add(start, words, unescape(found[0]))
+        if not is_image:
+            self._already_linked = len(self._open)
+        return found[1]
+
+    def _count_name_link(self, start: int, place: int) -> None:
+        is_doubled = self._open and self._open[-1][0] == start - 1
+        rest = self._text[place + 1 : place + 3]
+        if is_doubled and place > start + 1 and rest[:1] == "]" and rest[1:] not in ("(", "["):
+            self.name_links += 1
+
+    def _read_inline_target(self, start: int) -> tuple[str, int] | None:
+        text = self._text
+        if not text.startswith("(", start):
+            return None
+        found = read_target(text, GAP.match(text, start + 1).end())
+        if not found:
+            return None
+        target, end = found
+        gap = GAP.match(text, end).end()
+        if gap > end and not text.startswith(")", gap):
+            title_end = skip_title(text, gap)
+            if not title_end:
+                return None
+            gap = GAP.match(text, title_end).end()
+        return (target, gap + 1) if text.startswith(")", gap) else None
+
+
+def read_tag_fields(text: str, start: int, fields: dict[str, str]) -> int:
+    """Fill in the fields of an HTML tag, and return where it ends.
+
+    It returns 0 if there's no whole tag here.
+    """
+    name = TAG_NAME.match(text, start + 1)
+    if not name:
+        return 0
+    place = name.end()
+    while True:
+        gap = GAP.match(text, place).end()
+        if ending := re.compile("/?>").match(text, gap):
+            return ending.end()
+        field = TAG_FIELD.match(text, gap) if gap > place else None
+        if not field:
+            return 0
+        place = field.end()
+        value = ""
+        equals = GAP.match(text, place).end()
+        if text.startswith("=", equals):
+            found = TAG_VALUE.match(text, GAP.match(text, equals + 1).end())
+            if not found:
+                return 0
+            value, place = found[0], found.end()
+            if value[0] in "\"'":
+                value = value[1:-1]
+        fields.setdefault(field[0].lower(), html.unescape(value))
+
+
+# Section names
+
+CODE = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.DOTALL)
+IMAGE = re.compile(r"!\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])")
+LINK = re.compile(r"\[([^\]]*)\](?:\([^()]*(?:\([^()]*\)[^()]*)*\)|\[[^\]]*\])")
+STARS = re.compile(r"(\*{1,3}|~~)(?=\S)(.+?)(?<=\S)\1")
+UNDERSCORES = re.compile(r"(?<!\w)(_{1,3})(?=\S)(.+?)(?<=\S)\1(?!\w)")
+
+
+def read_words(heading: str) -> str:
+    """Return the text of a heading as a reader sees it."""
+    code: list[str] = []
+
+    def keep_code(match: re.Match) -> str:
+        code.append(match[2].strip())
+        return f"\0{len(code) - 1}\0"
+
+    # Nobody writes a longer one, and this keeps odd files quick.
+    heading = heading[:500].replace("\0", "")
+    if not re.search(r"[\\`*_~<\[&]", heading):
+        return heading
+    text = CODE.sub(keep_code, heading)
+    text = LINK.sub(r"\1", IMAGE.sub("", text))
+    text = UNDERSCORES.sub(r"\2", STARS.sub(r"\2", TAG.sub("", text)))
+    return re.sub("\0(\\d+)\0", lambda match: code[int(match[1])], unescape(text))
+
+
+def is_kept_in_names(character: str) -> bool:
+    """Return whether GitHub keeps a character in a section's name."""
+    # The last two are invisible. Persian and Telugu need them.
+    if character in " -\u200c\u200d":
+        return True
+    kind = unicodedata.category(character)
+    return kind[0] in "LM" or kind in ("Nd", "Nl", "Pc")
+
+
+def find_sections(page: Page) -> set[str]:
+    """Return the names after "#" that lead to a place on a page."""
+    names = set(page.marks)
+    counts: dict[str, int] = {}
+    for heading in page.headings:
+        words = read_words(heading.text).lower()
+        name = "".join(filter(is_kept_in_names, words)).replace(" ", "-")
+        count = counts.get(name, 0)
+        counts[name] = count + 1
+        names.add(f"{name}-{count}" if count else name)
+    return names
+
+
+# Reporting
+
+
+def count(number: int, name: str) -> str:
+    """Return a number with its noun, such as "2 links"."""
+    return f"{number} {name}" if number == 1 else f"{number} {name}s"
+
+
+def show(text: str) -> str:
+    """Return a text from a file, safe to print on a screen.
+
+    Some characters could clear the screen, or turn the text around.
+    """
+    return re.sub(
+        "[\0-\x1f\x7f-\x9f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]",
+        lambda match: f"\\u{ord(match[0]):04x}",
+        text,
+    )
+
+
+class Report(NamedTuple):
+    """What a tool found out."""
+
+    tool: str
+    checked: dict[str, int]  # how many, by a noun such as "file"
+    findings: list[Finding]
+    empty: str  # what's missing, if there was nothing to check
+    notes: list[str]  # lines to print below the count
+    more: dict  # fields of the tool's own, for the JSON
+
+
+def print_report(report: Report, workspace: Workspace, arguments: argparse.Namespace) -> int:
+    """Print what a tool found out, and return its exit code."""
+    findings = sorted(
+        {*workspace.findings, *report.findings},
+        key=lambda finding: (finding.path, finding.line or 0, finding.rule, finding.message),
+    )
+    is_failure = bool(report.empty) and not arguments.allow_empty
+    code = 1 if findings or is_failure else 0
+    if arguments.json:
+        result = {
+            "tool": report.tool,
+            "format": 1,
+            "ok": not code,
+            "checked": {f"{name}s": number for name, number in report.checked.items()},
+            "findings": [finding._asdict() for finding in findings],
+            "skipped": [skipped._asdict() for skipped in workspace.skipped],
+            "notices": workspace.notices,
+        }
+        print(json.dumps(result | report.more, ensure_ascii=False, indent=2))
+    else:
+        for finding in findings:
+            place = f"{finding.path}:{finding.line}" if finding.line else finding.path
+            print(show(f"{place}: {finding.message}"))
+        if findings:
+            print()
+        numbers = ", ".join(count(number, name) for name, number in report.checked.items())
+        print(f"{count(len(findings), 'finding')}. Checked {numbers}.")
+        for line in [*report.notes, *describe_skipped(workspace.skipped)]:
+            print(show(line))
+        for notice in workspace.notices:
+            print(show(f"Note: {notice}."))
+    if is_failure:
+        message = f"{workspace.name}: {report.empty}, so nothing was checked"
+        print(show(message), file=sys.stderr)
+    return code
+
+
+def describe_skipped(skipped: list[Skipped]) -> list[str]:
+    """Return a line for each reason why something was skipped."""
+    paths: dict[str, list[str]] = {}
+    for item in skipped:
+        paths.setdefault(item.reason, []).append(item.path)
+    lines = []
+    for reason, names in sorted(paths.items()):
+        more = len(names) - NAMES_SHOWN
+        ending = f" and {more} more" if more > 0 else ""
+        lines.append(f"Skipped ({reason}): {', '.join(names[:NAMES_SHOWN])}{ending}.")
+    return lines

@@ -170,7 +170,7 @@ def find_front_matter_problems(page: str, text: str) -> list[str]:
 
 class PythonCode(unittest.TestCase):
     def test_tools_import_only_the_standard_library(self) -> None:
-        """R2.03: there's nothing to install, not even for the tests."""
+        """FSD-002.6, R2.03: nothing to install, even for tests."""
         scripts = list_files(".py")
         self.assertIn("tools/check_commits.py", scripts)
         for script in scripts:
@@ -269,6 +269,14 @@ class Workflows(unittest.TestCase):
         self.assertIn("run: python -m skills_ref.cli validate skills/folderflow\n", workflow)
         commit = re.search(r"ref: ([0-9a-f]{40})\b", workflow)[1]
         self.assertIn(f" {commit} ", read("tools/checks.Dockerfile"))
+
+    def test_our_own_links_are_checked(self) -> None:
+        """R2.05: they all work, on GitHub and in Docker."""
+        tool = "skills/folderflow/scripts/check_links.py"
+        self.assertIn(f"run: python {tool} .\n", read(".github/workflows/ci.yml"))
+        self.assertIn(f'("python", "{tool}", ".")', read("tools/run_checks.py"))
+        result = run_main(load_script(tool), ROOT)
+        self.assertEqual(result.code, 0, f"\n{result.output}")
 
     def test_every_pull_request_has_its_commits_checked(self) -> None:
         """R9.07: also when only its title changes."""
