@@ -352,6 +352,14 @@ The published sources behind the [presets](../product/prd.md#presets). Each pres
 **[Vimeo]** Vimeo. *Guide to the video production process from concept to screen.* <https://vimeo.com/blog/post/video-production-process>\
 *Used for* `video`: five stages: concept planning, pre-production, production, post-production, and promotion and distribution.
 
+<a id="youtube-ai"></a>
+**[YouTube on AI]** YouTube Help. *Disclosing use of GenAI content.* <https://support.google.com/youtube/answer/14328491>\
+*Used for* `video`: realistic content that was made or meaningfully changed with AI has to be disclosed. Help with a script, a title or captions doesn't.
+
+<a id="youtube-paid"></a>
+**[YouTube on paid promotion]** YouTube Help. *Add branded content restrictions & disclosure labels.* <https://support.google.com/youtube/answer/154235>\
+*Used for* `video`: paid promotion has to be declared in the video's details.
+
 <a id="post-haste"></a>
 **[Post Haste]** Digital Rebellion. *Post Haste.* <https://www.digitalrebellion.com/posthaste/>\
 *Used for* `video`: a tool that sets up projects from file and folder templates, for photographers, video and audio professionals, and designers.
@@ -367,6 +375,10 @@ The published sources behind the [presets](../product/prd.md#presets). Each pres
 <a id="prisma"></a>
 **[PRISMA]** PRISMA statement. *PRISMA 2020 flow diagram.* <https://www.prisma-statement.org/prisma-2020-flow-diagram>\
 *Used for* `research`: a systematic review runs in phases and records how many sources were included and excluded, and why.
+
+<a id="icmje-ai"></a>
+**[ICMJE on AI]** International Committee of Medical Journal Editors. *Use of Artificial Intelligence in Publishing.* <https://www.icmje.org/recommendations/browse/artificial-intelligence/>\
+*Used for* `research`: AI isn't listed as an author, and its users say which tool they used and for what.
 
 <a id="uw-podcasting"></a>
 **[UW podcasting]** University of Washington Libraries. *The Production Process.* <https://sites.uw.edu/libstory/podcasting/the-production-process/>\
@@ -453,6 +465,14 @@ The published sources behind the [presets](../product/prd.md#presets). Each pres
 *Used for* `household`: papers fall into four groups, and each checklist has a date column that shows when to review a document.
 
 ## Law
+
+<a id="can-spam"></a>
+**[CAN-SPAM Act]** Legal Information Institute. *15 U.S. Code § 7704.* <https://www.law.cornell.edu/uscode/text/15/7704>\
+*Used for* `client-outreach`: in the US, a commercial email has to say that it's an advertisement (unless the reader agreed beforehand), how to get no more of them, and a postal address of the sender.
+
+<a id="govuk-marketing"></a>
+**[GOV.UK marketing]** GOV.UK. *Marketing and advertising: the law. Direct marketing.* <https://www.gov.uk/marketing-advertising-law/direct-marketing>\
+*Used for* `client-outreach`: in the UK, marketing emails to individual customers need their permission, and every one has to offer a way out.
 
 <a id="eu-ai-act"></a>
 **[EU AI Act]** *Annex III: High-Risk AI Systems Referred to in Article 6(2)*, unofficial copy. <https://artificialintelligenceact.eu/annex/3/>\

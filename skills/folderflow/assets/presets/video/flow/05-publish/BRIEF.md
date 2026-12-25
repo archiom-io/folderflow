@@ -1,0 +1,30 @@
+# Publish
+
+## Reads
+
+- `02-script/script.md`: the script.
+- `04-edit-plan/plan.md`: what ended up in the video.
+- `inputs/final-transcript.txt`: the words of the finished video, with times. If the person doesn't have it, leave out the captions and the chapters, and say so.
+- [Voice](../../kit/voice.md)
+- [Titles and captions](../../kit/titles-and-captions.md)
+- [Publishing](../../kit/publishing.md)
+
+## Does
+
+1. Write three titles and one description.
+2. From the final transcript, write captions, and chapters if the video is long enough for them.
+3. Copy the checklist from the publishing page, and fill in what you can know. Leave the rest open for the person.
+
+## Writes
+
+- `05-publish/text.md`: titles, description and chapters.
+- `05-publish/captions.srt`: the captions, if there's a final transcript.
+- `05-publish/checklist.md`: what to look at before it goes online.
+
+## Gate
+
+- Checker: person
+- The person chose a title.
+- Everything the text promises is in the video.
+
+The person uploads it. This workspace never does.

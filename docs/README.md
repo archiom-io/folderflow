@@ -94,6 +94,7 @@ Where everything is, and which document wins when two disagree.
 | [Your first contribution](contributing/first-contribution.md) | How to make one small change, step by step |
 | [Contributing with an AI agent](contributing/ai-agents.md) | What you answer for, and what each tool reads |
 | [Feature lifecycle](contributing/feature-lifecycle.md) | How an idea becomes a release, and what a preset needs |
+| [Adding a preset](contributing/adding-a-preset.md) | How to build a ready-made workspace for work that you know |
 | [Issue triage](contributing/issue-triage.md) | What happens to an issue, and what the labels mean |
 | [Code of conduct](../CODE_OF_CONDUCT.md) | How we treat each other, and how to report a problem |
 | [Support](../SUPPORT.md) | Where to ask what |
@@ -127,6 +128,11 @@ Where everything is, and which document wins when two disagree.
 
 | Page | What it's for |
 |---|---|
+| [Plan your first video](user/tutorials/getting-started.md) | A lesson from an idea to a script, without a terminal |
+| [Start from a preset](user/how-to/start-from-a-preset.md) | A ready-made folder for your kind of work |
+| [Bring in an old folder](user/how-to/adopt-a-folder.md) | Order in a messy folder, and the way back |
+| [Presets](user/reference/presets.md) | What each one does, and what it doesn't |
+| [Why it's only folders and files](user/explanation/why-folder-structure.md) | When this helps, and when it doesn't |
 | [Link checker](user/reference/check-links.md) | How to start it, what each message means and what to do |
 | [Exit codes](user/reference/exit-codes.md) | The number a tool stops with |
 
@@ -138,7 +144,7 @@ Where everything is, and which document wins when two disagree.
 
 | Folder | What goes there | Milestone |
 |---|---|---|
-| `user/` | Tutorials, how-to guides, explanations and more reference pages | M4 onward |
+| `user/` | A page for each new tool, install steps, and more how-to guides | M4 onward |
 
 ## When documents disagree
 
