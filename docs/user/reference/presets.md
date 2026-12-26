@@ -2,7 +2,7 @@
 status: draft
 type: reference
 owner: "@raju-h"
-last-reviewed: 2026-12-25
+last-reviewed: 2026-12-26
 ---
 
 # Presets
@@ -24,7 +24,7 @@ Nobody from these fields has tried them yet. Each one says so itself, until some
 | Stage | What the agent writes | What you do afterwards |
 |---|---|---|
 | `01-idea` | Up to three ideas, with the facts they need | Choose one |
-| `02-script` | A script and a list of shots | Approve it, then film |
+| `02-script` | A script, its facts and a list of shots | Check the facts, approve it, then film |
 | `03-clip-notes` | What each clip holds, from transcripts or your notes | Check it |
 | `04-edit-plan` | Which clip comes when, and why | Cut the video |
 | `05-publish` | Titles, a description, captions, a checklist | Choose a title, then upload |
@@ -39,7 +39,7 @@ Nobody from these fields has tried them yet. Each one says so itself, until some
 
 | Stage | What the agent writes | What you do afterwards |
 |---|---|---|
-| `01-find` | Who is new and who is due, from your own lists | Check the list |
+| `01-find` | Who is new, who is due, and whose message you haven't sent yet, from your own lists | Check the list |
 | `02-qualify` | The facts about each lead beside your criteria | Decide who fits |
 | `03-draft` | One message for each person | Nothing: the agent checks them against your rules |
 | `04-review` | Your decision on each message | Approve, change or skip each one, then send them |
@@ -62,7 +62,7 @@ Nobody from these fields has tried them yet. Each one says so itself, until some
 | `01-search` | A note for each source you bring, and where it was found | Check that all are there |
 | `02-screen` | In or out for each, with a reason | Decide |
 | `03-extract` | Exact quotes with their lines, and findings | Nothing: the agent checks the quotes against the texts |
-| `04-write` | A draft in which every claim leads to its source | Read it all |
+| `04-write` | An outline, then a draft in which every claim leads to its source | Read it all, and take out the links before you hand it in |
 
 **Say:** "Let's work on the next sources."
 

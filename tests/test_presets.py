@@ -260,6 +260,15 @@ class Workspaces(unittest.TestCase):
                 self.assertEqual(result.code, 0, f"\n{result.output}")
                 self.assertEqual(find_workspace_problems(workspace), [])
 
+    def test_the_entry_file_says_how_a_run_is_kept(self) -> None:
+        """FSD-001.24, R10.01: an agent without the skill can go on."""
+        entries = [PRESETS / name / "entry.md" for name in LAYOUTS]
+        for entry in [ASSETS / "templates/AGENTS.md", *entries]:
+            with self.subTest(entry=entry.parent.name):
+                always = read_parts(read(entry))["Always"]
+                for words in ("`runs/`", "`inputs/`", "`verdict.md`", "`pass`", "`fail: `"):
+                    self.assertIn(words, always)
+
     def test_a_workspace_that_breaks_a_rule_is_noticed(self) -> None:
         """FSD-001.6, R1.01, R1.03: each rule fails on a sample."""
         brief = "flow/01-find/BRIEF.md"

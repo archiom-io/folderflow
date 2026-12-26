@@ -10,8 +10,10 @@
 
 1. Ask the person which messages they really sent, and who has answered.
 2. In each of those notes, add a line under "What happened". Set the stage, `last-contact`, `next` and the next step.
-3. If someone doesn't want to hear from us, set `stage: no contact` and leave `next` empty.
-4. Update the listing.
+3. Was it a follow-up? Count it in the note. If the rules allow no more, leave `next` empty and say so in the next step.
+4. Approved, but not sent yet? Set `stage: approved`, set `next` to the day they want to send it, and link the message from the next step.
+5. If someone doesn't want to hear from us, set `stage: no contact` and leave `next` empty.
+6. Update the listing.
 
 ## Writes
 

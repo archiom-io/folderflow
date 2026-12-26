@@ -42,7 +42,7 @@ Open the files and look. Don't answer from memory, even if you wrote them a minu
 - [ ] There's an `AGENTS.md` at the top. It leads into the workspace, and says what to say next time.
 - [ ] The entry file and each brief are 4 KB (4,096 bytes) at most.
 - [ ] Everything is behind one link from the entry file, or behind a listing and then a link.
-- [ ] No other file repeats the entry file's text.
+- [ ] No other file repeats more than half of the entry file's lines.
 - [ ] Every stage has a brief with Reads, Does, Writes and Gate, and each of them has a list. No two stages share a number.
 - [ ] Every gate says who checks, and then what has to be true.
 - [ ] What a stage writes is in its own folder of the run, or in its write scope.

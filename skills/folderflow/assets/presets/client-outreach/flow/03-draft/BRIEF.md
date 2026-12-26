@@ -11,9 +11,10 @@
 
 ## Does
 
-1. Write one message for each person who is due, and for each new lead who fits.
-2. Say why you're writing to this person. Use only what's in their note and in the offer.
-3. Put whatever you had to assume above the message, not in it.
+1. Write one message for each person who is due, and for each new lead who fits and whose `next` isn't later than this round. If the person wants one written ahead, do that too.
+2. Write none for someone with `stage: approved`, or who has had all the follow-ups that the rules allow. Say so to the person.
+3. Say why you're writing to this person. Use only what's in their note and in the offer.
+4. Above the message, not in it, put whatever you had to assume, and what's missing: how to reach them, or whether we may write to them.
 
 ## Writes
 

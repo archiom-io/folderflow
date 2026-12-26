@@ -8,6 +8,7 @@
 ## Before it goes online
 
 - [ ] The title and the description say what's in the video.
+- [ ] Every fact in the video has been checked.
 - [ ] The names of people and places are spelled right.
 - [ ] The captions were read once against the finished video.
 - [ ] Music, pictures and clips from other people may be used, and are credited.

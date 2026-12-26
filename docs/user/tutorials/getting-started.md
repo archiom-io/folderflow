@@ -2,7 +2,7 @@
 status: draft
 type: tutorial
 owner: "@raju-h"
-last-reviewed: 2026-12-25
+last-reviewed: 2026-12-26
 ---
 
 # Plan your first video with folderflow
@@ -21,7 +21,7 @@ You'll set up a folder for a small video channel and take one video from an idea
 
 2. Say yes, and choose a place for the folder, such as `Documents/my-videos`.
 
-   Now it asks a few questions: what your videos are about, how they should sound, where your footage is. Answer in your own words. You can skip a question, and the agent then writes down what it assumes.
+   Now it asks a few questions: what your videos are about, how they should sound, where your footage is. Answer in your own words. It also asks which name to write down when you approve something. You can skip a question, and the agent then writes down what it assumes.
 
 3. Look at what it made. Open the folder in your file manager:
 
@@ -44,7 +44,7 @@ You'll set up a folder for a small video channel and take one video from an idea
 
 5. Choose an idea, or ask for changes. The agent goes on only after a clear yes.
 
-6. Read the script. It's in the folder of this video, under `02-script`. You can edit the file yourself, or tell the agent what to change. Read it aloud once: that's what this check is for.
+6. Read the script. It's in the folder of this video, under `02-script`. You can edit the file yourself, or tell the agent what to change. Read it aloud once: that's what this check is for. The agent also lists the facts in it. Check those that nobody has checked yet, or cut them.
 
 7. Say yes to the script, and stop there. The next step is yours: film it.
 

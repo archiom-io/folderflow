@@ -13,6 +13,7 @@ Keeps track of leads and clients, and drafts messages to them. It never sends an
 
 ## Always
 
+- Each run has its own folder in `runs/`, and what the person brings goes into its `inputs/`. Each stage writes into its own folder there, and leaves a `verdict.md` after its gate. The first line is `pass`, or `fail: ` and the reason. The first stage without a `pass` is where the work stands.
 - Wait for a clear yes at every gate that says `Checker: person`.
 - Never write to someone whose note says `stage: no contact`.
 - When a note's fields change, update the listing too.

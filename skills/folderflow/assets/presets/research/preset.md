@@ -26,7 +26,7 @@ Turns papers, interviews and other sources into a text in which every claim lead
 
 1. What's your question, in one sentence?
 2. What do you want to end up with: a review, a chapter, a talk? For whom, and how long?
-3. What counts as in, and what's out? Think of years, languages and kinds of study.
+3. What counts as in, and what's out? Think of the subject, years, languages and kinds of study.
 4. Which citation style do you use?
 5. Where are your papers, interviews and data now?
 6. Do any of them name people who should stay private?
@@ -35,7 +35,7 @@ Turns papers, interviews and other sources into a text in which every claim lead
 
 - `sources/`, with one note for each source. Once there are notes, make the listing `sources/_listing.md` with the fields `kind`, `year` and `decision`, sorted by `year`.
 - `texts/`, with the plain text of each source.
-- `findings/`, with one note for each thing learned. Once there are notes, make the listing `findings/_listing.md` with the field `strength`.
+- `findings/`, with one note for each thing learned. Once there are notes, make the listing `findings/_listing.md` with the field `strength`, sorted by name.
 - `data/`, for raw data, if there is any.
 - `runs/`
 

@@ -27,7 +27,7 @@ For any other country, ask the person to look up its official page on marketing 
 
 ## Ask
 
-1. What do you offer, and to whom?
+1. What do you offer, and to whom? And which name goes under your messages?
 2. How do you write to people? Paste a message that you like.
 3. How do you know that someone is a good fit? List what has to be true.
 4. What must a message never say?
@@ -36,7 +36,7 @@ For any other country, ask the person to look up its official page on marketing 
 
 ## Sets up
 
-- `clients/`, with one note for each lead or client. If the person already has a list, make a note for each from it. Then make the listing `clients/_listing.md` with the fields `stage`, `last-contact` and `next`, sorted by `next`.
+- `clients/`, for one note for each lead or client. If the person already has a list, it goes into the first run, and the first stage makes the notes, so that nobody on it is missed. Once there are notes, make the listing `clients/_listing.md` with the fields `stage`, `last-contact` and `next`, sorted by `next`.
 - `runs/`
 
 ## Protected files

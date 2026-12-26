@@ -30,6 +30,7 @@ Under Reads, every path in `code` is either in `inputs/` or something that an ea
 - **It says what to do, not how to think.** "Write three titles, each under 60 characters" beats "be creative".
 - **It names, and doesn't repeat.** The voice is in the kit, so the brief links there.
 - **It's short:** 4 KB (4,096 bytes) at most. If it doesn't fit, move the rules to the kit, or split the stage.
+- **It says what kind of file it makes,** if someone else gets the result. Ask the person what they send today. Text to paste into an email has no `#` or `**` in it.
 - **It reads little.** Everything on the list costs attention. Leave out what's only nice to know.
 
 ## A good gate

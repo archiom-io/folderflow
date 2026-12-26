@@ -2,7 +2,7 @@
 
 A source is in if all of these are true:
 
-- Fill in: one line for each condition from question 3, such as years, languages or kinds of study.
+- Fill in: one line for each condition from question 3, such as the subject, years, languages or kinds of study.
 
 It's out if any of these is true:
 

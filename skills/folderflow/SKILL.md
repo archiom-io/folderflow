@@ -51,15 +51,20 @@ A preset is a ready-made workspace for one kind of work. When the person describ
 
 Say in two or three sentences what it sets up and what it doesn't do. Open its files only once the person has chosen it. If none fits, say so and [design one](#2b-without-a-preset). Never bend a preset to work it wasn't made for.
 
+With or without a preset, two things are always asked, in the same message as the other questions:
+
+- Where should the folder go?
+- What name shall I write down when you approve something? A first name or a role is enough. Put the answer into the entry file, under "Always": "Robin approves the stages."
+
+Any question can be skipped. Where you have no answer, write what you assume, and start that line or list item with "Assumed:".
+
 ### 2a. With a preset
 
-1. Ask where the folder should go.
-2. Read `preset.md`, and ask what it lists under "Ask". Ask it all in one message, and say that any question can be skipped.
-3. Copy everything except `preset.md` into the new folder. `entry.md` becomes `AGENTS.md` there.
-4. Make what "Sets up" lists.
-5. Fill every line that starts with `Fill in:` from the answers, and leave none behind. Where you have no answer, write what you assume, and start that line with "Assumed:".
-6. Write every kind of protected file into the entry file: those the preset names, and those the person adds.
-7. Show what "Check first" lists, each with its link, or say that there's nothing to check. The person looks at these rules before the first run. You don't give legal advice.
+1. Read `preset.md`, and ask what it lists under "Ask", all in one message. Leave out what the person has told you already.
+2. Copy everything except `preset.md` into the new folder. `entry.md` becomes `AGENTS.md` there.
+3. Make what "Sets up" lists. If that includes a listing, [layouts](references/layouts.md) shows what one looks like.
+4. Fill every line that starts with `Fill in:` from the answers, and leave none behind.
+5. Write every kind of protected file into the entry file: those the preset names, and those the person adds. Each gets its own line, which starts with the folder, the ending or the path in `code`. Take out a line about a folder that isn't there.
 
 ### 2b. Without a preset
 
@@ -83,7 +88,7 @@ Then build:
 2. Write one brief for each stage: [briefs](references/briefs.md).
 3. Write the entry file last, when you know what it leads to: [entry files](references/entry-files.md).
 
-Build the smallest workspace that does the job. Use one layout, and a second one only if the work needs it. Make no file that has nothing in it yet.
+Build the smallest workspace that does the job. Use one layout, and a second one only if the work needs it. Make no file that has nothing in it yet, but do make every folder that the entry file links to, such as `runs/`.
 
 ### 3. Check it and hand it over
 
@@ -91,7 +96,10 @@ Build the smallest workspace that does the job. Use one layout, and a second one
 2. Do the cold-start test. Read the entry file as if you'd never seen this folder, and answer from the files alone: What is this? What's next? What state is the work in? A new conversation or a second agent gives a better answer than you do. If you tested your own work, say so.
 3. Show the person what you made: the folders, one line about each, and what you assumed.
 4. Say which checks ran, and which didn't.
-5. End with the exact sentence they say next time. It's also in the entry file, under "Next time".
+5. If there's a preset, show what it lists under "Check first", each with its link, or say that there's nothing to check. You don't give legal advice.
+6. End with the exact sentence they say next time. It's also in the entry file, under "Next time".
+
+**They want to start the first run right away?** Ask first: "Is anything I assumed wrong? And have you looked at the rules to check, or shall we start without?" Begin when they've answered both.
 
 ## Run a flow
 
@@ -99,7 +107,7 @@ Read [runs](references/runs.md) first. In short:
 
 1. Make a run folder in `runs/`, and record what goes in.
 2. Do one stage at a time. Read its brief and what the brief names, and nothing else.
-3. Stop at its gate. If a person checks, say: "Here is the result of this stage. Shall I go on to the next one, or do you want changes?" Then wait.
+3. Stop at its gate. If a person checks, say: "Here is the result of this stage. Shall I go on to the next one, or do you want changes?" Then wait. After the last stage, ask: "Is it finished, or do you want changes?"
 4. Write down the verdict. After a `fail`, the run stops there until it's fixed.
 
 ## Bring in an existing folder
@@ -108,7 +116,7 @@ Read [adopt mode](references/adopt.md) first, all of it. Nothing changes until t
 
 ## Tools
 
-This version has one tool, the link checker. It needs Python 3.11 or later, uses no internet and changes nothing. Start it yourself, with the path to this skill's folder in front:
+This version has one tool, the link checker. It needs Python 3.11 or later, uses no internet and changes nothing in the folder it checks. Start it yourself, with the path to this skill's folder in front:
 
 ```text
 python3 scripts/check_links.py FOLDER

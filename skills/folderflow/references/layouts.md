@@ -1,6 +1,6 @@
 # Layouts
 
-There are three ways to arrange a workspace. Read this when you design one without a preset.
+There are three ways to arrange a workspace. Read this when you design one without a preset, or when you make [a listing](#the-listing).
 
 ## Which one?
 
@@ -89,4 +89,4 @@ Wants a new website before Easter. Prefers email.
 > [Lee interview, lines 3-4](../texts/lee-interview.txt#L3-L4)
 ```
 
-`[…]` marks a gap in a quote. Everything else is word for word, and that includes its mistakes.
+For a single line, the link ends in `#L3`. `[…]` marks a gap in a quote. Everything else is word for word, and that includes its mistakes.

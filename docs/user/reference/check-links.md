@@ -7,7 +7,7 @@ last-reviewed: 2026-12-24
 
 # Link checker
 
-`check_links.py` checks that every link in a folder of Markdown files leads somewhere. It changes nothing, and never uses the internet.
+`check_links.py` checks that every link in a folder of Markdown files leads somewhere. It changes nothing in that folder, and never uses the internet.
 
 > **Not released yet.** The first release is planned as milestone M6 in the [roadmap](../../product/roadmap.md). For now, you get it by [downloading this repository](https://github.com/archiom-io/folderflow).
 

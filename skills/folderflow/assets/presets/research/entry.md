@@ -14,6 +14,7 @@ Turns sources into a text whose every claim can be traced back. It invents no so
 
 ## Always
 
+- Each run has its own folder in `runs/`, and what the person brings goes into its `inputs/`. Each stage writes into its own folder there, and leaves a `verdict.md` after its gate. The first line is `pass`, or `fail: ` and the reason. The first stage without a `pass` is where the work stands.
 - Wait for a clear yes at every gate that says `Checker: person`.
 - A quote is word for word, with a link to its lines. Copy it from the text, never from memory.
 - When a note's fields change, update its listing too.

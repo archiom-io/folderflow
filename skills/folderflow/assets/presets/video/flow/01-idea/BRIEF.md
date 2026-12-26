@@ -7,9 +7,9 @@
 
 ## Does
 
-1. Write down up to three ideas for this video. For each: what it's about, who it's for, and what they take away.
+1. Write down up to three ideas for this video, or just the one if the person has chosen already. For each: what it's about, who it's for, and what they take away.
 2. For each idea, list the facts it needs, and where they come from. Mark the ones nobody has checked.
-3. Let the person choose one. Keep only that one in the file.
+3. If there's more than one, let the person choose. Keep only that one in the file.
 
 ## Writes
 

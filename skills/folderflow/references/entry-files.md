@@ -8,8 +8,8 @@
 |---|---|---|
 | Title and a sentence or two | Always | What the workspace is for, and what it doesn't do |
 | `## Where to go` | Always | A table with one line per kind of task, and a link to where that work starts |
-| `## Always` | If there are any | The few rules that hold for every task |
-| `## Protected files` | If there are any | What must never move: a folder such as `media/`, an ending such as `.pdf`, or a path, each in `code` at the start of its line |
+| `## Always` | Always | How a run is kept, so that an agent without this skill can go on with one, and the few rules that hold for every task |
+| `## Protected files` | If there are any | What must never move: a folder such as `media/`, an ending such as `.pdf`, or a path, each in `code` at the start of its line. For another drive, give its name and the folder, such as `STUDIO-DISK/footage/` |
 | `## Private data` | If it holds other people's personal data | What it holds, and how to keep it out of public places |
 | `## Next time` | Always | The exact sentence that starts the next run |
 

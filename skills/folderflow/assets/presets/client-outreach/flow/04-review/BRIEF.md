@@ -6,7 +6,7 @@
 
 ## Does
 
-1. Show the person each message. They approve it, change it or skip it.
+1. Show the person each message. They approve it, change it or skip it. Show what stands above it too.
 2. Save the approved ones with their changes, ready to copy.
 3. Write down what they decided for each.
 
@@ -18,6 +18,7 @@
 ## Gate
 
 - Checker: person
+- No approved message has a gap left in it, such as "[your name]".
 - Every draft has a decision. A yes to one message isn't a yes to the others, unless the person says so.
 
 After this gate the person sends the messages. This workspace never does.

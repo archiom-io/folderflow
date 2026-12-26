@@ -7,10 +7,11 @@
 
 ## Does
 
-1. For each clip, write its file name, what's said or shown, and the times where that starts and ends.
+1. For each clip, write its file name, what's said or shown, and the times where that starts and ends. If the transcript doesn't give a time, write "not known".
 2. Say which part of the script it belongs to, and where two clips show the same thing.
-3. List the parts of the script that no clip covers.
-4. If all you have is a file name, write "not known". Never guess what's in a clip.
+3. List the parts of the script that no clip covers, and ask whether more clips are coming.
+4. List where a clip says something else than the script.
+5. If all you have is a file name, write "not known". Never guess what's in a clip.
 
 ## Writes
 

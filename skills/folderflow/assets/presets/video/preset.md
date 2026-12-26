@@ -25,15 +25,15 @@ If the videos go somewhere else, ask the person to look up that platform's rules
 
 ## Ask
 
-1. What are your videos about, and who watches them?
+1. What are your videos about, who watches them, and what do they come for?
 2. How should they sound? Paste something you wrote and like.
 3. Where are your footage and your editing projects?
 4. How long is a video, usually, and where do you publish it?
-5. Do you have any rules for titles or captions?
+5. Do you have any rules for titles, or for how captions look?
 
 ## Sets up
 
-- `media/`, if there's no folder for footage in the workspace yet. If the person has one, name that folder in the entry file instead. If it's somewhere else on the computer, leave it there, and write its place into `kit/publishing.md`.
+- `media/`, if there's no folder for footage in the workspace yet. If the person has one, name that folder in the entry file instead. If it's somewhere else, such as on another drive, leave it there. Write its place into `kit/publishing.md`, and into the entry file instead of `media/`.
 - `runs/`
 
 ## Protected files
