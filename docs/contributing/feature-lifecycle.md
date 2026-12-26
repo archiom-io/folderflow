@@ -63,7 +63,7 @@ Your line in the changelog moves from `[Unreleased]` into the next version. [How
 
 ## Presets
 
-A preset takes the same path, but its "code" is a ready-made workspace. You don't have to be a developer: knowing the work matters more. A step-by-step guide follows with the first presets (M4).
+A preset takes the same path, but its "code" is a ready-made workspace. You don't have to be a developer: knowing the work matters more. Follow the [step-by-step guide](adding-a-preset.md).
 
 A preset is accepted when all of this is true (R10.11).
 

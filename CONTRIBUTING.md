@@ -2,7 +2,7 @@
 
 Thank you for helping. You don't need to write code: a clearer sentence, a bug report or an idea for a preset all count.
 
-> **Where things stand.** folderflow is pre-alpha. The plans and specs are written, and the code has only just started, so you can't use the skill yet. The most useful help right now is fixing docs, proposing presets and questioning the plan. What comes next is in the [roadmap](docs/product/roadmap.md).
+> **Where things stand.** folderflow is pre-alpha. Nothing is released yet, and hardly anyone has tried the skill. The most useful help right now is trying it on a copy of a folder, fixing docs, proposing presets and questioning the plan. What comes next is in the [roadmap](docs/product/roadmap.md).
 
 By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md).
 

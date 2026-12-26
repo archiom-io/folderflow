@@ -1,12 +1,13 @@
 # Checks the titles and sign-offs of a pull request.
 #
-# It isn't part of ci.yml, because it also runs when someone edits the
-# title or the text. That shouldn't start every test again.
+# It runs when commits arrive, and not when someone edits the text or
+# ticks a box. Don't add "edited" with a condition on the job: GitHub
+# counts a skipped job as passed, so an edit could hide a failure.
 name: Commits
 
 on:
   pull_request:
-    types: [opened, reopened, synchronize, edited]
+    types: [opened, reopened, synchronize]
 
 permissions:
   contents: read

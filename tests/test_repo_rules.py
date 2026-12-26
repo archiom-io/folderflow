@@ -368,9 +368,10 @@ class Workflows(unittest.TestCase):
         self.assertEqual(result.code, 0, f"\n{result.output}")
 
     def test_every_pull_request_has_its_commits_checked(self) -> None:
-        """R9.07: also when only its title changes."""
+        """R9.07: when commits arrive. No edit hides a result."""
         workflow = read(".github/workflows/commits.yml")
-        self.assertIn("types: [opened, reopened, synchronize, edited]", workflow)
+        self.assertIn("types: [opened, reopened, synchronize]\n", workflow)
+        self.assertNotIn("if:", workflow)
         self.assertIn('check_commits.py "HEAD^1..HEAD^2" --title="$TITLE"', workflow)
 
     def test_workflows_are_pinned_and_read_only(self) -> None:

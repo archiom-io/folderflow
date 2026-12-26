@@ -10,7 +10,7 @@ last-reviewed: 2026-12-24
 
 How we write Python for folderflow: the tools that come with the skill, the scripts that look after this repository, and the tests.
 
-> **The code has only just started.** So far there are the scripts in `tools/` that look after this repository, and the tests. The skill's own tools come with the alpha and the beta (M4 and M5 in the [roadmap](../product/roadmap.md)).
+> **Not every tool is built yet.** What's finished is in the [changelog](../../CHANGELOG.md), and the dates of the rest are in the [roadmap](../product/roadmap.md).
 
 ## What every tool promises
 

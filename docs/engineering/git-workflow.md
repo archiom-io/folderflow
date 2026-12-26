@@ -107,7 +107,7 @@ A script reads every commit on your branch, and says what's wrong with a title o
 python3 tools/check_commits.py
 ```
 
-On Windows, start the line with `py` instead of `python3`. The same check runs on every pull request, and looks at its title too.
+On Windows, start the line with `py` instead of `python3`. The same check runs on every pull request when commits arrive, and looks at its title too. If you change only the title, it doesn't start again, so a maintainer reads the title before merging.
 
 ## Pull requests
 
@@ -126,7 +126,7 @@ On Windows, start the line with `py` instead of `python3`. The same check runs o
 | Squash merge only | Yes |
 | No force-push and no deletion | Yes |
 | Merged branches are deleted | Yes, for branches in this repo |
-| Tests, style, commit titles and sign-offs pass | Not yet. They're checked on every pull request, and a maintainer looks at the result before merging |
+| Tests, style, commit titles and sign-offs pass | Yes, without exceptions |
 
 Anyone can [read the active rules](https://github.com/archiom-io/folderflow/rules) [[GitHub rulesets]](../research/citations.md#github-rulesets).
 
