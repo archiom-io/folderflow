@@ -23,9 +23,11 @@ What each batch brought is [below](#batches). Smaller changes happen between bat
 
 ## About the dates
 
-The dates are **targets, not promises**. They assume the owner reviews one batch a week from 2027-02-08, starting with the listing generator and the quote check (B7), and that each batch passes the first time. Two reviews a week would bring v0.1.0 to about 2027-02-19. Trials by people outside the project aren't included, because we can't predict how long those take.
+The dates are **targets, not promises**. They assume the owner reviews one batch a week from 2027-01-04, starting with the listing generator and the quote check (B7), and that each batch passes the first time. Two reviews a week would bring v0.1.0 to about 2027-01-15. Trials by people outside the project aren't included, because we can't predict how long those take.
 
-B3 to B6 were done weeks early. We kept the later dates anyway, so that people from outside the project have time to try the skill before v0.1.0.
+What's missing for the alpha (M4) is planned for the same week as B7.
+
+> **Changed on 2026-12-26.** Every date that was left moved: the alpha by four weeks, the others by five. v0.1.0 was planned for 2027-02-26. B2 to B6 were finished by 2026-12-26, so B7 can start in January instead of February. People outside the project now have less time to try the skill before v0.1.0. A preset that nobody from its field has tried says so.
 
 > **Changed on 2026-12-23.** The earlier dates (v0.1.0 on 2027-04-30) came from an estimate of writing hours that proved far too high. Reviews set the pace, so the dates now follow them. The scope also grew: see [issue #1](https://github.com/archiom-io/folderflow/issues/1). The same day, v0.3.0 and v0.4.0 joined the plan ([issue #3](https://github.com/archiom-io/folderflow/issues/3)), and the dates of v0.1.0 and v0.2.0 stayed the same.
 
@@ -36,13 +38,13 @@ B3 to B6 were done weeks early. We kept the later dates anyway, so that people f
 | **M1 Product defined** | Vision, PRD, personas, use cases, glossary, metrics, requirements and citations approved | Reached 2026-12-15. The wider scope was approved on 2026-12-23 |
 | **M2 Contribution-ready** | Contribution guide, code of conduct, security policy, issue forms, PR template, rules for AI agents and all engineering standards published | Reached 2026-12-23 |
 | **M3 Specs approved** | Architecture, file formats, CLI conventions, test plan, FSD-001 to FSD-007 and the first decision records approved | Reached 2026-12-23 |
-| **M4 Alpha** | The skill and its first three presets work end to end by hand; link checker in CI | 2027-02-05 |
-| **M5 Beta** | Rule validator, status and run folders working; listing generator and quote check done | 2027-02-19 |
-| **M6 v0.1.0** | First public release: every v0.1.0 requirement met, with a ZIP to upload | **2027-02-26** |
-| **M7 Evidence** | Evaluation against a single long prompt published, losses included | 2027-03-12 |
-| **M8 v0.2.0** | Six more presets; offline viewer; measured listing split | **2027-03-26** |
-| **M9 v0.3.0** | Six more presets, for creative work and planning | **2027-04-09** |
-| **M10 v0.4.0** | Six more presets, for numbers and private papers; number check | **2027-04-23** |
+| **M4 Alpha** | The skill and its first three presets work end to end by hand; link checker in CI | 2027-01-08 |
+| **M5 Beta** | Rule validator, status and run folders working; listing generator and quote check done | 2027-01-15 |
+| **M6 v0.1.0** | First public release: every v0.1.0 requirement met, with a ZIP to upload | **2027-01-22** |
+| **M7 Evidence** | Evaluation against a single long prompt published, losses included | 2027-02-05 |
+| **M8 v0.2.0** | Six more presets; offline viewer; measured listing split | **2027-02-19** |
+| **M9 v0.3.0** | Six more presets, for creative work and planning | **2027-03-05** |
+| **M10 v0.4.0** | Six more presets, for numbers and private papers; number check | **2027-03-19** |
 
 Work on M9 and M10 starts only if the evaluation (M7) shows that the first presets help people. [Why](prd.md#presets).
 
