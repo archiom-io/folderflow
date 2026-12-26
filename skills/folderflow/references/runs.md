@@ -18,10 +18,11 @@ One line for each of these:
 - everything in `inputs/`;
 - anything else the person names, such as a clip in `media/`.
 
-If you can work out a file's SHA-256 hash, write `sha256:` and its 64 characters. If you can't, give its size in bytes and its date in UTC. For a folder, count the files in it. `(no Python)` marks a line that was written without folderflow's own tool, so leave it there:
+If you can work out a file's SHA-256 hash, write `sha256:` and its 64 characters, with nothing after them. If you can't, give its size in bytes and its date in UTC. For a folder, count the files in it. Sizes and counts end with `(no Python)`, which says that folderflow's own tool didn't write them:
 
 | File | Recorded as |
 |---|---|
+| `kit/offer.md` | `sha256:3025495c2ffc3344683ed0fd4c5bd794986489d9837926c621d278d137f42e69` |
 | `kit/voice.md` | `size:412 modified:2027-01-10T14:03:22Z (no Python)` |
 | `clients/` | `files:40 (no Python)` |
 

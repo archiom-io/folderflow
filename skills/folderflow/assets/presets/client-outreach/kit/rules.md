@@ -5,7 +5,7 @@
 - It says who is writing.
 - Fill in: the name that goes under a message, from question 1. If there's none yet, a draft says "[your name]".
 - Fill in: what a message never says, from question 4.
-- Fill in: when to follow up and how often, from question 6.
+- Fill in: when to follow up and how often, from question 6. If the person doesn't know yet, write "Assumed: once, two weeks after the first message."
 
 ## At the end of every message
 

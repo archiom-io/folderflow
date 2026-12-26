@@ -31,8 +31,8 @@ For any other country, ask the person to look up its official page on marketing 
 2. How do you write to people? Paste a message that you like.
 3. How do you know that someone is a good fit? List what has to be true.
 4. What must a message never say?
-5. In which countries are the people you write to, and what postal address goes under your messages?
-6. How long do you wait before you follow up, and how often do you do it?
+5. In which countries are the people you write to, and what postal address goes under your messages? Some countries ask for one by law. The US does, for commercial email.
+6. How long do you wait before you follow up, and how often do you do it? If you don't know yet, we start with once, after two weeks.
 
 ## Sets up
 

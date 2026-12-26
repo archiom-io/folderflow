@@ -45,16 +45,17 @@ These hold in every mode.
 
 A preset is a ready-made workspace for one kind of work. When the person describes their work, name the one that fits:
 
-- [video](assets/presets/video/preset.md): plan, script and prepare videos, for video editors and YouTubers.
-- [client-outreach](assets/presets/client-outreach/preset.md): keep track of leads and draft messages to them, for freelancers and small agencies.
-- [research](assets/presets/research/preset.md): turn papers and interviews into a text with checked quotes, for researchers and students.
+- [video](assets/presets/video/preset.md): plan, script and prepare videos, for video editors and YouTubers. It never cuts footage.
+- [client-outreach](assets/presets/client-outreach/preset.md): keep track of leads and draft messages to them, for freelancers and small agencies. It never sends anything.
+- [research](assets/presets/research/preset.md): turn papers and interviews into a text with checked quotes, for researchers and students. It never judges whether a study is good.
 
-Say in two or three sentences what it sets up and what it doesn't do. Open its files only once the person has chosen it. If none fits, say so and [design one](#2b-without-a-preset). Never bend a preset to work it wasn't made for.
+Say in a sentence or two what it's for and what it never does, from the line above, and ask: "Shall we use this one?" Open its files only after a yes, and ask all the other questions then. If none fits, say so and [design one](#2b-without-a-preset). Never bend a preset to work it wasn't made for.
 
-With or without a preset, two things are always asked, in the same message as the other questions:
+With or without a preset, three things are always asked, in the same message as the other questions:
 
 - Where should the folder go?
 - What name shall I write down when you approve something? A first name or a role is enough. Put the answer into the entry file, under "Always": "Robin approves the stages."
+- Is there anything I must never move or change? A folder, a list or a kind of file is enough.
 
 Any question can be skipped. Where you have no answer, write what you assume, and start that line or list item with "Assumed:".
 
@@ -63,8 +64,9 @@ Any question can be skipped. Where you have no answer, write what you assume, an
 1. Read `preset.md`, and ask what it lists under "Ask", all in one message. Leave out what the person has told you already.
 2. Copy everything except `preset.md` into the new folder. `entry.md` becomes `AGENTS.md` there.
 3. Make what "Sets up" lists. If that includes a listing, [layouts](references/layouts.md) shows what one looks like.
-4. Fill every line that starts with `Fill in:` from the answers, and leave none behind.
+4. Fill every line or list item that starts with `Fill in:` from the answers, and leave none behind.
 5. Write every kind of protected file into the entry file: those the preset names, and those the person adds. Each gets its own line, which starts with the folder, the ending or the path in `code`. Take out a line about a folder that isn't there.
+6. Did the person name files that a run needs, such as a list of leads or a folder of papers? Write into the entry file, under "Always", where they are and that each run starts with a look at them. Otherwise a new conversation won't know about them.
 
 ### 2b. Without a preset
 
@@ -99,7 +101,12 @@ Build the smallest workspace that does the job. Use one layout, and a second one
 5. If there's a preset, show what it lists under "Check first", each with its link, or say that there's nothing to check. You don't give legal advice.
 6. End with the exact sentence they say next time. It's also in the entry file, under "Next time".
 
-**They want to start the first run right away?** Ask first: "Is anything I assumed wrong? And have you looked at the rules to check, or shall we start without?" Begin when they've answered both.
+**They want to start the first run right away?** Ask first: "Is anything I assumed wrong? And have you looked at the rules to check, or shall we start without?" When they've answered both, write it down, so that nobody has to ask again:
+
+- Take the word "Assumed:" away from what they confirmed, and change what they corrected.
+- Add a line to the entry file, under "Always": "Robin looked at the rules to check on 2027-01-11", or "Robin chose to start without looking at the rules to check".
+
+Then begin.
 
 ## Run a flow
 

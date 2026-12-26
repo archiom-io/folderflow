@@ -47,7 +47,7 @@ Open the files and look. Don't answer from memory, even if you wrote them a minu
 - [ ] Every gate says who checks, and then what has to be true.
 - [ ] What a stage writes is in its own folder of the run, or in its write scope.
 - [ ] No two names in a folder differ only in capital letters or accents.
-- [ ] No line outside `runs/` still starts with `Fill in:`, apart from template folders.
+- [ ] No line or list item outside `runs/` still starts with `Fill in:`, apart from template folders.
 - [ ] If there are runs: the first line of every verdict is `pass`, or `fail: ` and a reason, and no stage began before the one before it had passed.
 
 ### Listings
