@@ -8,6 +8,7 @@ Plans, scripts and prepares videos, with one run for each. It never cuts footage
 |---|---|
 | Make the next video | [The first stage](flow/01-idea/BRIEF.md) |
 | Go on with a video, or look at an earlier one | [Runs](runs/) |
+| See all the stages, in order | [Stages](flow/) |
 | Look up or change the voice, the titles or the captions | [Kit](kit/) |
 
 ## Always

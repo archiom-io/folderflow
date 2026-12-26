@@ -11,6 +11,7 @@ Turns sources into a text whose every claim can be traced back. It invents no so
 | Look up what we've learned | [Findings](findings/): start with `_listing.md` |
 | Look up or change the question, what's in or out, or the citation style | [Kit](kit/) |
 | Go on with a run, or look at an earlier one | [Runs](runs/) |
+| See all the stages, in order | [Stages](flow/) |
 
 ## Always
 

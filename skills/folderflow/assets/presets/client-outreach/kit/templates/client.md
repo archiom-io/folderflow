@@ -20,5 +20,6 @@ next: (date, such as 2027-01-12)
 <!--
 The stages: found, fits, approved, contacted, talking, client, not a fit, no contact
 approved: a message is ready, and the person hasn't sent it yet
-last-contact: the last day that either side wrote or spoke. Leave it empty if the day isn't known
+last-contact: the last day that either side wrote or spoke. Write "" if the day isn't known
+next: the day of the next step. Write "" if there's nothing left to do
 -->

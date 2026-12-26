@@ -22,6 +22,7 @@ Look at the folder first, then pick one row.
 | An `AGENTS.md` that leads to a flow or a collection | It's already set up. Read that file and follow it. Set nothing up again. To run its flow, read [runs](references/runs.md) |
 | Other files, and no such `AGENTS.md` | Ask: "Shall I bring this folder into folderflow, or start a new one beside it?" To bring it in, read [adopt mode](references/adopt.md) before you touch anything |
 | An empty folder, or none yet | Set up a new workspace, as below |
+| No folder, only a file that the person named, such as a list of leads | It's something the work needs, not a folder to bring in. Leave it where it is, and set up a new workspace, as below |
 
 **Is it worth it?** If the work is done once and never again, say that a workspace isn't worth it, and help with the work itself.
 
@@ -57,7 +58,7 @@ With or without a preset, three things are always asked, in the same message as 
 - What name shall I write down when you approve something? A first name or a role is enough. Put the answer into the entry file, under "Always": "Robin approves the stages."
 - Is there anything I must never move or change? A folder, a list or a kind of file is enough.
 
-Any question can be skipped. Where you have no answer, write what you assume, and start that line or list item with "Assumed:".
+Any question can be skipped. Where you have no answer, write what you assume, and start that line or list item with "Assumed:". Put a whole sentence after it, one that still makes sense when the word is taken away.
 
 ### 2a. With a preset
 
@@ -98,8 +99,9 @@ Build the smallest workspace that does the job. Use one layout, and a second one
 2. Do the cold-start test. Read the entry file as if you'd never seen this folder, and answer from the files alone: What is this? What's next? What state is the work in? A new conversation or a second agent gives a better answer than you do. If you tested your own work, say so.
 3. Show the person what you made: the folders, one line about each, and what you assumed.
 4. Say which checks ran, and which didn't.
-5. If there's a preset, show what it lists under "Check first", each with its link, or say that there's nothing to check. You don't give legal advice.
-6. End with the exact sentence they say next time. It's also in the entry file, under "Next time".
+5. Do you work as another user than the person, such as an administrator? Then make sure that they can open and change the new files. If you can't tell, ask them to change one and save it.
+6. If there's a preset, show what it lists under "Check first", each with its link, or say that there's nothing to check. You don't give legal advice.
+7. End with the exact sentence they say next time. It's also in the entry file, under "Next time".
 
 **They want to start the first run right away?** Ask first: "Is anything I assumed wrong? And have you looked at the rules to check, or shall we start without?" When they've answered both, write it down, so that nobody has to ask again:
 

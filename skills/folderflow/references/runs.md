@@ -11,7 +11,7 @@ A run is one trip through the stages, with everything it makes in one folder.
 
 ### What goes into `run.md`
 
-One line for each of these:
+At the top, `flow` is the folder that holds the stages, usually `flow`, and `started` is today's date. Then comes one line for each of these:
 
 - every brief of the flow;
 - every file or folder that a brief links to under "Reads";
