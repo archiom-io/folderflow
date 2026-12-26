@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-26
 ---
 
 # Contributing with an AI agent
@@ -24,7 +24,7 @@ Other projects have come to similar rules. The Linux kernel doesn't let agents a
 1. **Get the repo onto your computer** and start a branch: steps 1 to 3 of [your first contribution](first-contribution.md#on-your-computer).
 2. **Open the repo's top folder** in your agent, not a folder inside it. Then check that it has read our rules, as shown below.
 3. **Ask for a plan first.** "Read issue 12 and tell me what you'd change. Don't edit anything yet."
-4. **Let it work on one topic at a time.** Small changes are easier for you to read, too.
+4. **Let it work on one topic at a time**, and start a new conversation for the next one. Small changes are easier for you to read, too.
 5. **Have it commit its work**, without a sign-off. New files only show up in the next step once they're committed.
 6. **Read the result yourself**, line by line, with `git diff main`. Open every source it cites, and check that it says what's claimed.
 7. **Sign it off.** Once you've read everything, one command adds your sign-off to every commit on your branch:
@@ -65,6 +65,19 @@ Checked on 2026-12-23 in each maker's own documentation. The links are in [citat
 So the rules live in one file, and `CLAUDE.md` is a single line that points to it. If a tool you use needs a pointer of its own, tell us in an issue.
 
 We keep `AGENTS.md` short on purpose. In one study, agents followed the instructions in files like this. But an overview of the repo didn't help them find their way, and the files raised costs by over 20% [[5]](../research/citations.md#5). So ours has rules, and no tour of the folders.
+
+## What went wrong for us
+
+We build folderflow with an agent ourselves. These mistakes cost us the most in the first six rounds of work, so the rules in `AGENTS.md` cover them:
+
+| What happened | What helps |
+|---|---|
+| A commit was said to be signed off, and wasn't. Four times | Run `python3 tools/check_commits.py`, and believe only that |
+| A GitHub run failed because no Mac was free. We started a similar one the next day, and it failed the same way | Find the cause, and remove it before the next try. Test on your own computer |
+| One conversation went on for days, and the agent often had to take it all in again, for example after a long break | One conversation per topic. Leave notes in a file for the next one |
+| Whole files were printed to find one line | Search first |
+| Connectors for mail, shops and design were loaded all the time, and never used | Turn them off in your tool for this project. A rule asks an agent not to call them, but in Claude Code, for example, their names and instructions still take up room [[Claude Code costs]](../research/citations.md#claude-code-costs) |
+| Pages still said "not built yet" about things that were | Search the docs for what your change makes untrue |
 
 ## Your own preferences
 

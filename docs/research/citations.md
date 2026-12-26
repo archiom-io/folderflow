@@ -256,6 +256,10 @@ Which rules file each tool reads. All checked on 2026-12-23. These pages change 
 **[Claude Code]** Claude Code documentation. *How Claude remembers your project.* <https://code.claude.com/docs/en/memory>\
 *Used for:* it reads `CLAUDE.md`, which can import `AGENTS.md`; its advice is less than 200 lines per file; `CLAUDE.local.md` is for personal notes; `/context all` lists what was loaded.
 
+<a id="claude-code-costs"></a>
+**[Claude Code costs]** Claude Code documentation. *Manage costs effectively.* <https://code.claude.com/docs/en/costs>. Read on 2026-12-26.\
+*Used for:* the names of a connector's tools and its instructions are in the conversation, even when no tool is used.
+
 <a id="antigravity-rules"></a>
 **[Antigravity rules]** Google Antigravity documentation. *Rules.* <https://antigravity.google/docs/rules/>\
 *Used for:* it reads `AGENTS.md` from the project folder up to the top of the repo, and shows the rules under Customizations.
