@@ -493,6 +493,8 @@ class Documents(unittest.TestCase):
         """R9.14: CLAUDE.md only points to AGENTS.md."""
         self.assertTrue((ROOT / "AGENTS.md").is_file())
         self.assertEqual(read("CLAUDE.md").strip(), "@AGENTS.md")
+        # Our own limit for an entry file. Agents read it every time.
+        self.assertLessEqual((ROOT / "AGENTS.md").stat().st_size, 4096)
         self.assertIn("## AI tools used", read(".github/pull_request_template.md"))
 
     def test_nothing_is_hidden_in_the_text(self) -> None:
