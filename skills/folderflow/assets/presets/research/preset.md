@@ -2,8 +2,8 @@
 preset: research
 layout: sourcebook
 for: Researchers, students and other people who write from sources
-reviewed-by: nobody yet
-reviewed-on: not yet
+reviewed-by: Raju H
+reviewed-on: 2026-12-26
 tried-by: nobody yet
 personal-data: yes
 ---

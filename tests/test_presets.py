@@ -182,8 +182,8 @@ class Presets(unittest.TestCase):
             ("tried-by: nobody yet\n", "", "fields"),
             ("preset: video", "preset: films", "name"),
             ("layout: flow", "layout: list", "layout"),
-            ("reviewed-on: not yet", "reviewed-on: 2027-02-01", "review"),
-            ("reviewed-by: nobody yet", "reviewed-by: Alex Example", "review"),
+            ("reviewed-on: 2026-12-26", "reviewed-on: not yet", "review"),
+            ("reviewed-by: Raju H", "reviewed-by: nobody yet", "review"),
             ("personal-data: no", "personal-data: maybe", "personal data"),
             ("## Limits", "## Limit", "parts"),
             ("## Limits\n", "## Limits\n<!--", "empty part"),
@@ -202,14 +202,14 @@ class Presets(unittest.TestCase):
                 write_files(preset, {"notes.md": "Not part of a preset."})
                 self.assertEqual(find_format_problems(preset), [problem, "files"])
 
-    def test_a_reviewed_preset_is_accepted(self) -> None:
-        """FSD-001.23, R10.03: a name and a date go together."""
+    def test_a_preset_may_wait_for_its_review(self) -> None:
+        """FSD-001.23, R10.03: both fields say so."""
         with tempfile.TemporaryDirectory() as folder:
             preset = Path(folder) / "video"
             shutil.copytree(PRESETS / "video", preset)
             text = read(preset / "preset.md")
-            text = re.sub("(?m)^reviewed-by: .*$", "reviewed-by: Alex Example", text)
-            text = re.sub("(?m)^reviewed-on: .*$", "reviewed-on: 2027-02-01", text)
+            text = re.sub("(?m)^reviewed-by: .*$", "reviewed-by: nobody yet", text)
+            text = re.sub("(?m)^reviewed-on: .*$", "reviewed-on: not yet", text)
             write_files(preset, {"preset.md": text})
             self.assertEqual(find_format_problems(preset), [])
 
