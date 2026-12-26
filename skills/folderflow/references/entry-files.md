@@ -17,7 +17,7 @@
 
 **What doesn't belong in it:** facts, details about clients, and the steps of one task. Put those in the file it links to.
 
-**One step to everything.** Whatever someone needs is behind one link, or behind one listing and then a link. Never let one page of links lead to another.
+**One step to everything.** Whatever someone needs is behind one link, or behind one listing and then a link. A link to a folder, such as `flow/` or `kit/`, covers what's in it. Never let one page of links lead to another.
 
 **Private data.** If there are clients, leads, interviews or anyone else's details, say what's there and add these three points in your own words:
 

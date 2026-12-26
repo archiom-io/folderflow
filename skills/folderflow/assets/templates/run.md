@@ -1,5 +1,5 @@
 ---
-flow: flow
+flow: (the folder with the stages, usually flow)
 started: (date, such as 2027-01-11)
 ---
 

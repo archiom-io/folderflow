@@ -269,6 +269,16 @@ class Workspaces(unittest.TestCase):
                 for words in ("`runs/`", "`inputs/`", "`verdict.md`", "`pass`", "`fail: `"):
                     self.assertIn(words, always)
 
+    def test_the_entry_file_leads_to_everything(self) -> None:
+        """FSD-001.24: every folder it has is behind one link."""
+        for name in LAYOUTS:
+            with self.subTest(preset=name), workspace_from(name) as workspace:
+                parts = read_parts(read(workspace / "AGENTS.md"))
+                places = parts["Where to go"] + parts.get("Protected files", "")
+                for folder in [path.name for path in workspace.iterdir() if path.is_dir()]:
+                    self.assertRegex(places, rf"[(`]{folder}/[)`]")
+        self.assertIn("](flow/)", read(ASSETS / "templates/AGENTS.md"))
+
     def test_a_workspace_that_breaks_a_rule_is_noticed(self) -> None:
         """FSD-001.6, R1.01, R1.03: each rule fails on a sample."""
         brief = "flow/01-find/BRIEF.md"

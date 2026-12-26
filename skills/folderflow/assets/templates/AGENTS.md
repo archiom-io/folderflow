@@ -9,6 +9,7 @@ Fill in: what this workspace is for, and what it doesn't do. One or two sentence
 | (The main task) | [The first stage](flow/01-name/BRIEF.md) |
 | (Look up the rules) | [Kit](kit/) |
 | (See earlier work) | [Runs](runs/) |
+| (See all the stages, in order) | [Stages](flow/) |
 
 ## Always
 

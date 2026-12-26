@@ -10,6 +10,7 @@ Keeps track of leads and clients, and drafts messages to them. It never sends an
 | See who is due, or look someone up | [Clients](clients/): start with `_listing.md` |
 | Look up or change the offer, the voice or the rules | [Kit](kit/) |
 | Go on with a run, or look at an earlier one | [Runs](runs/) |
+| See all the stages, in order | [Stages](flow/) |
 
 ## Always
 
