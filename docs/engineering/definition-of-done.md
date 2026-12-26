@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-26
 ---
 
 # Definition of done
@@ -16,6 +16,7 @@ A change is done when everything on its list is true. The checklist in the pull 
 - [ ] The title follows the [commit format](git-workflow.md#commits).
 - [ ] The documents that describe what changed are updated in the same pull request.
 - [ ] If users will notice, [the changelog](versioning-and-release.md#changelog) has a line.
+- [ ] If it finishes a batch or reaches a milestone, [the roadmap](../product/roadmap.md#where-we-are) says so.
 - [ ] Everything in it is original, or allowed by its license and credited.
 - [ ] All checks pass, and a maintainer has approved it.
 
