@@ -36,7 +36,7 @@ folderflow's tools will make promises about your files. Breaking one of them is 
 - text we ship, such as the skill or a preset, makes an agent do something harmful;
 - there's a way into the project itself, through its workflows, releases or dependencies.
 
-The promises come from requirements R1.06, R2.08, R4.03 and R10.04 in [requirements](docs/requirements/requirements.md), and from [PRD § 7](docs/product/prd.md#7-non-functional-requirements). The tools aren't built yet, so this is the list we'll hold them to.
+The promises come from requirements R1.06, R2.08, R4.03 and R10.04 in [requirements](docs/requirements/requirements.md), and from [PRD § 7](docs/product/prd.md#7-non-functional-requirements). Not every tool is built yet. We'll hold the ones that follow to the same list.
 
 **Something else?** A wrong answer, a weak draft or a crash is a bug: use the [bug form](https://github.com/archiom-io/folderflow/issues/new/choose). A security problem in the AI agent itself goes to the company that makes it.
 

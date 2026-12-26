@@ -10,7 +10,7 @@ last-reviewed: 2026-12-24
 
 Every part of folderflow: where it lives, what its one job is, and which spec says how it behaves.
 
-> **The skill isn't built yet.** Its `SKILL.md` is a placeholder that says so. What looks after the project is there already. The dates of everything planned are in the [roadmap](../product/roadmap.md).
+> **Not every part is built yet.** What's finished is in the [changelog](../../CHANGELOG.md), and the dates of the rest are in the [roadmap](../product/roadmap.md).
 
 ## The skill
 
@@ -72,7 +72,7 @@ These stay in this repository and aren't part of the skill:
 | Part | Its job | There? |
 |---|---|---|
 | `tests/` | Prove what the specs say: [test plan](../specs/test-plan-v0.1.md) | Yes, and it grows with the code |
-| `tools/` | Check commits, and build the traceability table | Yes |
+| `tools/` | Check commits, build the traceability table, and run all checks in Docker | Yes |
 | `.github/` | Issue forms, the pull request template, and the checks that run on every pull request | Yes |
 | `evals/` | Measure whether folderflow helps | Planned for M7 |
 
