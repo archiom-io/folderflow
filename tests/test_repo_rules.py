@@ -139,6 +139,26 @@ def find_workflow_problems(workflow: str) -> list[str]:
     return problems
 
 
+def find_roadmap_problems(text: str) -> list[str]:
+    """Compare what the roadmap says about today with its batches."""
+    rows = re.findall(r"(?m)^\| B(\d+) \| .* \| ([^|]+) \|( M\d+)? \|$", text)
+    done = [int(batch) for batch, status, _ in rows if re.match(r"Done \d{4}-\d\d-\d\d", status)]
+    release = next(int(batch) for batch, _, milestone in rows if milestone == " M6")
+    problems = []
+    for goal, last in (("v0.1.0", release), ("everything", len(rows))):
+        count = sum(batch <= last for batch in done)
+        bar = f"`{'█' * count}{'░' * (last - count)}` | {count} of {last} |"
+        if not re.search(rf"(?mi)^\| {goal}.* \| {re.escape(bar)}$", text):
+            problems.append(goal)
+    after = max(done, default=0) + 1
+    if f"- **Next:** B{after}," not in text:
+        problems.append("next")
+    expected = ["Done"] * (after - 1) + ["Next"] + ["Planned"] * (len(rows) - after)
+    if [status.split()[0] for _, status, _ in rows] != expected or len(done) != after - 1:
+        problems.append("status")
+    return problems
+
+
 def read_scripts(workflow: str) -> list[str]:
     """Return the lines that a workflow gives to a shell."""
     lines = []
@@ -434,6 +454,25 @@ class Documents(unittest.TestCase):
         self.assertEqual(headings[0], "[Unreleased]")
         for heading in headings[1:]:
             self.assertRegex(heading, r"^\[\d+\.\d+\.\d+\] - \d{4}-\d{2}-\d{2}( \[YANKED\])?$")
+
+    def test_the_roadmap_says_where_we_are(self) -> None:
+        """R9.01: the bars and "Next" match the table of batches."""
+        self.assertEqual(find_roadmap_problems(read("docs/product/roadmap.md")), [])
+        sample = (
+            "| v0.1.0 | `█░` | 1 of 2 |\n| Everything | `█░░` | 1 of 3 |\n- **Next:** B2, more.\n"
+            "| B1 | One | Done 2026-01-02 | M1 |\n| B2 | Two | Next | M6 |\n"
+            "| B3 | Three | Planned | |\n"
+        )
+        self.assertEqual(find_roadmap_problems(sample), [])
+        for old, new, problem in (
+            ("`█░`", "`██`", "v0.1.0"),
+            ("1 of 3", "2 of 3", "everything"),
+            ("**Next:** B2", "**Next:** B3", "next"),
+            ("| Next |", "| Done 2026-01-09 |", "v0.1.0"),
+            ("Done 2026-01-02", "Done", "status"),
+        ):
+            with self.subTest(new=new):
+                self.assertIn(problem, find_roadmap_problems(sample.replace(old, new)))
 
     def test_every_standard_is_linked_from_contributing(self) -> None:
         """R9.09: all nine exist, and people can find them."""

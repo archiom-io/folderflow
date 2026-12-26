@@ -1,16 +1,31 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-24
+last-reviewed: 2026-12-26
 ---
 
 # Roadmap
 
 folderflow is built in batches. Each batch ends at a check that must pass before the next one starts; milestones mark the points that matter to users and contributors. What each release contains is defined in the [PRD § 5](prd.md#5-scope-per-release).
 
-The dates are **targets, not promises**. They assume the owner reviews one batch a week from 2027-01-25, starting with the shared tool layer and the link checker (B5), and that each batch passes the first time. Two reviews a week would bring v0.1.0 to about 2027-02-12. Trials by people outside the project aren't included, because we can't predict how long those take.
+## Where we are
 
-The specs (B3) and the repository skeleton (B4) were done three to four weeks early. We kept the later dates anyway: the skill itself comes next, and we don't know yet how long that takes.
+| Goal | Progress | Batches done |
+|---|---|---|
+| v0.1.0, the first release | `██████░░░` | 6 of 9 |
+| Everything planned, up to v0.4.0 | `██████░░░░░░░░░░░` | 6 of 17 |
+
+- **Done last:** B6, the skill with its first three presets.
+- **Next:** B7, the listing generator and the quote check.
+- **Still missing for the alpha (M4):** the `video` and `client-outreach` presets run through to their last stage, and install steps.
+
+What each batch brought is [below](#batches). Smaller changes happen between batches: here are [all finished pull requests](https://github.com/archiom-io/folderflow/pulls?q=is%3Apr+is%3Amerged).
+
+## About the dates
+
+The dates are **targets, not promises**. They assume the owner reviews one batch a week from 2027-02-08, starting with the listing generator and the quote check (B7), and that each batch passes the first time. Two reviews a week would bring v0.1.0 to about 2027-02-19. Trials by people outside the project aren't included, because we can't predict how long those take.
+
+B3 to B6 were done weeks early. We kept the later dates anyway, so that people from outside the project have time to try the skill before v0.1.0.
 
 > **Changed on 2026-12-23.** The earlier dates (v0.1.0 on 2027-04-30) came from an estimate of writing hours that proved far too high. Reviews set the pace, so the dates now follow them. The scope also grew: see [issue #1](https://github.com/archiom-io/folderflow/issues/1). The same day, v0.3.0 and v0.4.0 joined the plan ([issue #3](https://github.com/archiom-io/folderflow/issues/3)), and the dates of v0.1.0 and v0.2.0 stayed the same.
 
@@ -33,25 +48,25 @@ Work on M9 and M10 starts only if the evaluation (M7) shows that the first prese
 
 ## Batches
 
-| Batch | Work | Ends at |
-|---|---|---|
-| B1 | Product docs | M1 |
-| B2 | Contribution and engineering standards, including the form for proposing a preset and the rules for AI agents | M2 |
-| B3 | Specs and architecture | M3 |
-| B4 | Repository skeleton, toolchain, CI | |
-| B5 | Shared tool layer and link checker | |
-| B6 | The skill, version 1, with the `video`, `client-outreach` and `research` presets | M4 |
-| B7 | Listing generator and quote check | |
-| B8 | Rule validator, status, run folders | M5 |
-| B9 | Release v0.1.0 | M6 |
-| B10 | Offline viewer | |
-| B11 | Evaluation | M7 |
-| B12 | Six more presets: `podcast`, `writing`, `teaching`, `translation`, `family-history`, `job-search` | |
-| B13 | Release v0.2.0 | M8 |
-| B14 | Six more presets: `photography`, `music`, `design`, `marketing`, `events`, `grants` | |
-| B15 | Release v0.3.0 | M9 |
-| B16 | Number check, and six more presets: `data-analysis`, `records`, `support-answers`, `real-estate`, `document-review`, `household` | |
-| B17 | Release v0.4.0 | M10 |
+| Batch | Work | Status | Ends at |
+|---|---|---|---|
+| B1 | Product docs | Done 2026-12-15, wider scope 2026-12-23 ([#5](https://github.com/archiom-io/folderflow/pull/5)) | M1 |
+| B2 | Contribution and engineering standards, including the form for proposing a preset and the rules for AI agents | Done 2026-12-23 ([#4](https://github.com/archiom-io/folderflow/pull/4)) | M2 |
+| B3 | Specs and architecture | Done 2026-12-23 ([#6](https://github.com/archiom-io/folderflow/pull/6)) | M3 |
+| B4 | Repository skeleton, toolchain, CI | Done 2026-12-24 ([#8](https://github.com/archiom-io/folderflow/pull/8), [#9](https://github.com/archiom-io/folderflow/pull/9)) | |
+| B5 | Shared tool layer and link checker | Done 2026-12-24 ([#11](https://github.com/archiom-io/folderflow/pull/11)) | |
+| B6 | The skill, version 1, with the `video`, `client-outreach` and `research` presets | Done 2026-12-26 ([#12](https://github.com/archiom-io/folderflow/pull/12), [#16](https://github.com/archiom-io/folderflow/pull/16)) | M4 |
+| B7 | Listing generator and quote check | Next | |
+| B8 | Rule validator, status, run folders | Planned | M5 |
+| B9 | Release v0.1.0 | Planned | M6 |
+| B10 | Offline viewer | Planned | |
+| B11 | Evaluation | Planned | M7 |
+| B12 | Six more presets: `podcast`, `writing`, `teaching`, `translation`, `family-history`, `job-search` | Planned | |
+| B13 | Release v0.2.0 | Planned | M8 |
+| B14 | Six more presets: `photography`, `music`, `design`, `marketing`, `events`, `grants` | Planned | |
+| B15 | Release v0.3.0 | Planned | M9 |
+| B16 | Number check, and six more presets: `data-analysis`, `records`, `support-answers`, `real-estate`, `document-review`, `household` | Planned | |
+| B17 | Release v0.4.0 | Planned | M10 |
 
 ## Later
 
@@ -63,5 +78,7 @@ Candidates without a release. None is committed; each goes through the feature p
 - **Learnings step:** after a run, propose edits to a learnings file for a person to approve. Contexts that evolve from execution feedback have beaten strong baselines in research (+10.6% on agent benchmarks) [[4]](../research/citations.md#4). It would be tested as an evaluation arm first.
 
 ## How the dates are kept honest
+
+The pull request that finishes a batch also updates this page: the batch's status with its date and its issue or pull request, the progress bars, what was done last and what's next. A test compares the bars with the table.
 
 At each milestone we record when the review happened and update what's left. If v0.1.0 moves by more than two weeks, should-have work is cut before tests are.

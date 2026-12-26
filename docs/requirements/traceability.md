@@ -74,7 +74,7 @@ A planned test may wait, but not for ever. It counts as missing once its version
 | R8.04 | M | none | a person | v0.1.0 |
 | R8.05 | M | none | a person | v0.1.0 |
 | R8.06 | S | none | planned | v0.2.0 |
-| R9.01 | M | none | a person | v0.1.0 |
+| R9.01 | M | none | [test_repo_rules.py](../../tests/test_repo_rules.py), a person | v0.1.0 |
 | R9.02 | M | none | a person | v0.1.0 |
 | R9.03 | M | none | [test_repo_rules.py](../../tests/test_repo_rules.py), [test_tools.py](../../tests/test_tools.py) | v0.1.0 |
 | R9.04 | M | none | [test_repo_rules.py](../../tests/test_repo_rules.py) | v0.1.0 |
