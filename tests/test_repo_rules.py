@@ -78,6 +78,25 @@ def find_reference_problems(skill: Path) -> list[str]:
     return problems
 
 
+def find_unordered(text: str, phrases: tuple[str, ...]) -> list[str]:
+    """Return the phrases that are missing, or come too early."""
+    problems, place = [], 0
+    for phrase in phrases:
+        found = text.find(phrase, place)
+        if found < 0:
+            problems.append(phrase)
+        else:
+            place = found
+    return problems
+
+
+def read_rows(text: str, heading: str) -> dict[str, list[str]]:
+    """Return the table under a heading, by its first column."""
+    part = re.split(r"\n#+ ", text.partition(f"{heading}\n")[2])[0]
+    rows = [line.strip("|").split("|") for line in part.splitlines() if line.startswith("|")]
+    return {row[0].strip(): [cell.strip() for cell in row[1:]] for row in rows[2:]}
+
+
 def find_hidden_characters(text: str) -> list[str]:
     """Return the characters that nobody can see, with their lines."""
     return [
@@ -238,10 +257,80 @@ class Skill(unittest.TestCase):
     def test_agent_names_are_noticed(self) -> None:
         """FSD-001.37: a preset may link to a source, and no more."""
         text = "Steps from [OpenAI](https://example.com). Ask Claude, or write CLAUDE.md."
-        preset = find_agent_names("skills/folderflow/assets/presets/video/PRESET.md", text)
+        preset = find_agent_names("skills/folderflow/assets/presets/video/preset.md", text)
         self.assertEqual(preset, ["Claude", "CLAUDE"])
         other = find_agent_names("skills/folderflow/SKILL.md", text)
         self.assertEqual(other, ["OpenAI", "Claude", "CLAUDE"])
+
+    def test_skill_names_each_preset_in_one_line(self) -> None:
+        """FSD-001.22, R10.02: with a link, so none is opened early."""
+        lines = read("skills/folderflow/SKILL.md").splitlines()
+        presets = sorted(path.name for path in (SKILL / "assets/presets").iterdir())
+        self.assertTrue(presets)
+        for preset in presets:
+            with self.subTest(preset=preset):
+                named = [line for line in lines if f"assets/presets/{preset}" in line]
+                self.assertEqual(len(named), 1)
+                link = re.escape(f"[{preset}](assets/presets/{preset}/preset.md)")
+                self.assertRegex(named[0], rf"^- {link}: .+\.$")
+
+    def test_skill_links_lead_somewhere(self) -> None:
+        """FSD-001.39: also into folders that the link checker skips."""
+        for page in [SKILL / "SKILL.md", *(SKILL / "references").glob("*.md")]:
+            text = re.sub(r"(?s)```.*?```|`[^`\n]*`", "", page.read_text(encoding="utf-8"))
+            for target in re.findall(r"\]\((?!https?:)([^)#]+)", text):
+                with self.subTest(page=page.name, target=target):
+                    place = (page.parent / target).resolve()
+                    self.assertTrue(place.is_file())
+                    self.assertTrue(place.is_relative_to(SKILL))
+
+    def test_adopt_guide_starts_with_the_backup(self) -> None:
+        """FSD-001.14, R1.06: the first step, and it stops there."""
+        steps = re.split(r"\n## ", read("skills/folderflow/references/adopt.md"))
+        self.assertTrue(steps[1].startswith("1. Ask for the backup\n"))
+        self.assertIn("Before I change anything: where is your backup?", steps[1])
+        self.assertIn("Then stop until they name one.", steps[1])
+
+    def test_adopt_guide_keeps_its_order(self) -> None:
+        """FSD-001.15, FSD-001.16, R1.06, R1.11: look, ask, move."""
+        guide = read("skills/folderflow/references/adopt.md")
+        order = (
+            "where is your backup?",
+            "--graph FOLDER/_adopt/links-before.json",
+            "## Name clashes",
+            "## How to go back",
+            "Nothing has moved yet. Shall I go ahead?",
+            "Then wait for a clear yes.",
+            "**Copy** it",
+            "**Compare** the copy",
+            "**Remove** the original",
+            "--graph FOLDER/_adopt/links-after.json",
+            "Here is how to get the old folder back:",
+        )
+        self.assertEqual(find_unordered(guide, order), [])
+        self.assertEqual(find_unordered("move, ask", ("ask", "move", "check")), ["move", "check"])
+
+    def test_adopt_guide_names_every_protected_kind(self) -> None:
+        """FSD-001.17, R10.04: the same ones as the format."""
+        guide = read("skills/folderflow/references/adopt.md")
+        spec = read("docs/specs/formats/move-list.md")
+        kinds = r"^\| (?:Video|Sound|Pictures|Editing projects) \| .*$"
+        rows = re.findall(kinds, spec, re.MULTILINE)
+        self.assertEqual(len(rows), 4)
+        self.assertEqual(re.findall(kinds, guide, re.MULTILINE), rows)
+
+    def test_every_unchecked_rule_has_a_reason(self) -> None:
+        """FSD-001.38, R1.10: the skill gives those of ADR-0006."""
+        guide = read("skills/folderflow/references/enforcement.md")
+        rules = read_rows(guide, "# Rules that no tool checks")
+        decision = read("docs/decisions/0006-enforce-in-code.md")
+        decision = read_rows(decision, "### Not checked by a tool")
+        self.assertTrue(rules)
+        self.assertEqual([re.sub(r" \(.*\)$", "", rule) for rule in decision], list(rules))
+        for rule, cells in rules.items():
+            with self.subTest(rule=rule):
+                self.assertEqual(len(cells), 2)
+                self.assertTrue(all(cells))
 
 
 class Workflows(unittest.TestCase):
