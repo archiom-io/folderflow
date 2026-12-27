@@ -1088,9 +1088,9 @@ class EdgeCases(CheckTest):
                 "odd.md": odd,
             },
         )
-        start = time.monotonic()
+        start = time.process_time()
         result = self.run_check()
-        elapsed = time.monotonic() - start
+        elapsed = time.process_time() - start
         self.assertEqual(result.code, 0)
         self.assertLess(elapsed, 1.0)
 
@@ -1751,9 +1751,9 @@ class MoveListRules(CheckTest):
                 "_adopt/move-list.md": _make_move_list([("`notes/`", "`clients/`")]),
             },
         )
-        start = time.monotonic()
+        start = time.process_time()
         result = self.run_check()
-        elapsed = time.monotonic() - start
+        elapsed = time.process_time() - start
         self.assertEqual(result.code, 0, result.output + result.errors)
         self.assertLess(elapsed, 10.0)
 

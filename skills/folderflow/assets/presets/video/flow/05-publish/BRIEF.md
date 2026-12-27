@@ -14,6 +14,7 @@
 1. Write three titles and one description.
 2. From the final transcript, write captions, and chapters if the video is long enough for them. A caption ends where the next one starts, unless the transcript says otherwise. For the last one, ask how long the video is. Every caption needs both times as numbers, or the file doesn't work.
 3. Copy the checklist from the publishing page, and fill in what you can know. Leave the rest open for the person.
+4. Ask which title they choose. Then ask whether the video really shows what that title and the text promise, because a transcript can't tell.
 
 ## Writes
 

@@ -6,7 +6,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
-The test version `v0.1.0-alpha.1` has all of this.
+The test version `v0.1.0-alpha.1` has all of this, except what's under "Fixed".
 
 ### Added
 
@@ -22,5 +22,9 @@ The test version `v0.1.0-alpha.1` has all of this.
 - The skill itself. It sets up a workspace from a preset or from your own description, runs the work stage by stage, and brings in an old folder without losing files. Tools check links, quotes and the rules, make listings, and keep track of runs. Without Python, the agent checks by hand what it can, and says what it couldn't check.
 - The first three presets: `video`, `client-outreach` and `research`. What each one does: [presets](docs/user/reference/presets.md). Nobody from these fields has tried them yet.
 - Automatic checks on every pull request: the tests, the code's style, the skill's format, and the titles and sign-offs of all commits. One command runs them all on your own computer, in Docker, with Python 3.11 to 3.15 ([#7](https://github.com/archiom-io/folderflow/issues/7)).
+
+### Fixed
+
+- At a gate, the agent asks again about a line that your answer left open, and the stage waits instead of failing. The `video` preset now asks whether the video shows what its title promises.
 
 [Unreleased]: https://github.com/archiom-io/folderflow/commits/main
