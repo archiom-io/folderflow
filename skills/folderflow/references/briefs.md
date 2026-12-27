@@ -10,7 +10,7 @@ The part names stay in English, so that the tools find them. The rest can be in 
 |---|---|
 | `## Reads` | Each file or folder the stage needs, one per line, and nothing it doesn't |
 | `## Does` | The steps |
-| `## Writes` | Each file or folder it makes, one per line |
+| `## Writes` | Each file or folder it makes, one per line. List only what every run makes: once the stage has passed, a tool looks for all of it. Mention anything else in the text of a line, without `code` |
 | `## Gate` | First who checks, then what has to be true |
 
 A fifth part, `## Write scope`, is only for a stage that writes outside its own folder of the run. It's a list of links to those places. It's never the whole workspace, `runs/` or the flow.

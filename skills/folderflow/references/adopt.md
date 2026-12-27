@@ -100,6 +100,8 @@ Move as little as you can. Files that aren't on the list stay where they are. Th
 
 ## 5. Show it, and wait for a yes
 
+Run `check.py` first. It checks the list against the rules above, and nothing has to have moved for that. Fix what it finds.
+
 Show the list in your message, not only as a file. Name the protected files and the clashes, and read out the steps to go back. Say:
 
 > "This is what I would move. Nothing has moved yet. Shall I go ahead?"
@@ -130,6 +132,14 @@ python3 scripts/check_links.py FOLDER --include-templates --include-ignored --gr
 Compare the two lists, link by link. Every old link has to lead to the same file as before, at its new place. It isn't enough that it leads somewhere: a link that opens another client's note is worse than a broken one. Links in the files under "Rewritten" don't count here.
 
 ## 8. Check, and hand over
+
+`check.py` compares the folder with the move list and with `links-before.json`. It finds lost files, and links that lead to the wrong item:
+
+```text
+python3 scripts/check.py FOLDER
+```
+
+Then go through this list, with the tool or by hand:
 
 - [ ] Every file from step 2 is at its old place or its new one, and none is gone.
 - [ ] Files whose text you didn't change still have the size they had.

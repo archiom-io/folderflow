@@ -7,20 +7,21 @@ What to check in a workspace, and how. Do this after setting one up, after adopt
 | Check | In this version |
 |---|---|
 | Every link leads somewhere, and every stage reads only what will be there | `check_links.py`, or by hand |
-| The rules of the workspace | By hand |
+| The rules of the workspace, its runs and a move list | `check.py`, or by hand |
 | Listings match their notes | `build_listing.py` with `--check`, or by hand |
 | Quotes are exact | `verify_quotes.py`, or by hand |
-| Where every run stands | By hand, from the verdicts |
+| Where every run stands | `status.py`, or by hand, from the verdicts |
 
 Run them like this, with the path to this skill's folder in front:
 
 ```text
 python3 scripts/check_links.py FOLDER
+python3 scripts/check.py FOLDER
 python3 scripts/build_listing.py FOLDER --check
 python3 scripts/verify_quotes.py FOLDER
 ```
 
-The last two are for workspaces with listings or quotes. To check one draft, in which every block quote needs a source, add `--file` and its path from the top of the workspace.
+The first two are for every workspace, the last two for one with listings or quotes. To check one draft, in which every block quote needs a source, add `--file` and its path from the top of the workspace.
 
 On Windows it's `py` instead of `python3`.
 
@@ -41,7 +42,7 @@ Open the files and look. Don't answer from memory, even if you wrote them a minu
 - [ ] Every link in every Markdown file leads to a file or folder that exists, with the same capital letters.
 - [ ] Every path in `code` under a brief's "Reads" is in `inputs/`, or an earlier stage writes it under exactly that name.
 
-### The rules
+### The rules, if the tool can't run
 
 - [ ] There's an `AGENTS.md` at the top. It leads into the workspace, and says what to say next time.
 - [ ] The entry file and each brief are 4 KB (4,096 bytes) at most.

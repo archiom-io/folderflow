@@ -7,18 +7,24 @@ A run is one trip through the stages, with everything it makes in one folder.
 1. **Is one still open?** Look in `runs/` for a run whose last stage hasn't passed. If there is one, ask whether to go on with it.
 2. **Make the folder:** `runs/2027-01-studio-tour/`. The person may choose the name. Suggest the year, the month and a word or two, or the week, such as `runs/2027-w02/`. Leave out `: ? * < > | "`, because Windows doesn't allow them.
 3. **Put what the person brought into `inputs/`.** Copy it, and leave the original where it is. Large files such as footage stay in their place, and the record names them.
-4. **Write `run.md`** from the [template](../assets/templates/run.md), before the first stage.
+4. **Record what goes in,** before the first stage. This tool makes the folder and its `run.md`, and says which brief comes first:
 
-### What goes into `run.md`
+   ```text
+   python3 scripts/new_run.py FOLDER 2027-01-studio-tour
+   ```
 
-At the top, `flow` is the folder that holds the stages, usually `flow`, and `started` is today's date. Then comes one line for each of these:
+   Large files that stay in their place go behind `--input`, such as `--input media/tour.mp4`. If the workspace has several flows, `--flow` says which one.
+
+### Without the tool
+
+If it can't run, make the folder, and write `run.md` by hand from the [template](../assets/templates/run.md). At the top, `flow` is the folder that holds the stages, usually `flow`, and `started` is today's date. Then comes one line for each of these:
 
 - every brief of the flow;
 - every file or folder that a brief links to under "Reads";
 - everything in `inputs/`;
 - anything else the person names, such as a clip in `media/`.
 
-If you can work out a file's SHA-256 hash, write `sha256:` and its 64 characters, with nothing after them. If you can't, give its size in bytes and its date in UTC. For a folder, count the files in it. Sizes and counts end with `(no Python)`, which says that folderflow's own tool didn't write them:
+If you can work out a file's SHA-256 hash, write `sha256:` and its 64 characters, with nothing after them. If you can't, give its size in bytes and its date in UTC. For a folder, count the files in it. After a size or a count, write `(no Python)`. It's a fixed mark, and it only means that you wrote the line by hand. Write it even if Python is there:
 
 | File | Recorded as |
 |---|---|
@@ -30,12 +36,12 @@ Never make up a value. If you can't see a size or a date, write `not recorded`, 
 
 In the real record, the file's name is a link from the run folder.
 
-**Does something arrive later,** such as clips after filming? Put it into `inputs/` and add a line for it. The lines that are there stay as they are.
+**Does something arrive later,** such as clips after filming? Put it into `inputs/`, and add it with `new_run.py`, the name of the run and `--input` with its path from the top of the workspace, or add a line by hand. The lines that are there stay as they are.
 
 ## Do one stage
 
 1. Read its `BRIEF.md`, then what the brief names, and nothing else. If something's missing, stop and say what.
-2. Do what it says.
+2. Do what it says. Does a folder it asks for stay empty this time, such as one for approved messages? Make it anyway, with a file in it that says why it's empty.
 3. Write only into this stage's folder of the run, and into the places its write scope lists. Never write into another run.
 4. Stop at the gate. The next stage begins only after a `pass`.
 
@@ -72,7 +78,8 @@ When a person decides, you write the file after their answer, with the name that
 
 1. Say which later stages have to be done again.
 2. Delete the verdict of the stage you go back to, and of every stage after it. They were about something else.
-3. Do the stage again, and go on from there.
+3. Put `old-` in front of the folder of every later stage that has files, such as `old-03-clip-notes/`. Is there one with that name already? Then use `old2-`. Nothing gets lost, and nobody takes the old results for new ones.
+4. Do the stage again, and go on from there. Look into an old folder only if the person asks you to use something from it.
 
 This goes for small mistakes too. Never change a result that has passed without saying so.
 
@@ -82,7 +89,13 @@ Say which stages have passed, what's next, and what to say to go on: "Let's go o
 
 ## Go on another day
 
-Find the first stage without a `pass`:
+`status.py` shows where every run stands, and what has changed since it began:
+
+```text
+python3 scripts/status.py FOLDER
+```
+
+It can't tell an unfinished stage from one that waits for its gate. So open the first stage without a `pass`, with or without the tool:
 
 | What you find | Where it stands |
 |---|---|

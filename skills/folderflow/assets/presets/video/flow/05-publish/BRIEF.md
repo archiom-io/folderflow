@@ -17,8 +17,7 @@
 
 ## Writes
 
-- `05-publish/text.md`: titles, description and chapters.
-- `05-publish/captions.srt`: the captions, if there's a final transcript.
+- `05-publish/text.md`: titles, description and chapters. If there's a final transcript, the captions go beside it, into a file called captions.srt.
 - `05-publish/checklist.md`: what to look at before it goes online.
 
 ## Gate

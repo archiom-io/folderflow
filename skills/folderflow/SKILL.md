@@ -115,7 +115,7 @@ Then begin.
 
 Read [runs](references/runs.md) first. In short:
 
-1. Make a run folder in `runs/`, and record what goes in.
+1. Start with `new_run.py`. It makes a run folder in `runs/`, and records what goes in.
 2. Do one stage at a time. Read its brief and what the brief names, and nothing else.
 3. Stop at its gate. If a person checks, say: "Here is the result of this stage. Shall I go on to the next one, or do you want changes?" Then wait. After the last stage, ask: "Is it finished, or do you want changes?"
 4. Write down the verdict. After a `fail`, the run stops there until it's fixed.
@@ -126,12 +126,15 @@ Read [adopt mode](references/adopt.md) first, all of it. Nothing changes until t
 
 ## Tools
 
-Three tools check links and quotes, and make listings. They need Python 3.11 or later and no internet. Start them yourself, with the path to this skill's folder in front:
+Six tools check the workspace, make listings and keep track of runs. They need Python 3.11 or later and no internet. Start them yourself, with the path to this skill's folder in front:
 
 ```text
 python3 scripts/check_links.py FOLDER
+python3 scripts/check.py FOLDER
 python3 scripts/verify_quotes.py FOLDER
 python3 scripts/build_listing.py FOLDER
+python3 scripts/new_run.py FOLDER NAME
+python3 scripts/status.py FOLDER
 ```
 
 On Windows it's `py` instead of `python3`. They stop with 0 if all is fine, 1 if they found something and 2 if they couldn't work.
