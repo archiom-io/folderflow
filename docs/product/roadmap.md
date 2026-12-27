@@ -16,8 +16,8 @@ folderflow is built in batches. Each batch ends at a check that must pass before
 | Everything planned, up to v0.4.0 | `████████░░░░░░░░░` | 8 of 17 |
 
 - **Done last:** B8, the rule check, the run status and the run folders. Everything for milestone M5 is built. It counts as reached when M4 is.
-- **Next:** B9, the release of v0.1.0.
-- **Still missing for the alpha (M4):** the `video` and `client-outreach` presets run through to their last stage, and install steps.
+- **Next:** B9, the release of v0.1.0, and part of it is done. On 2026-12-27 an AI agent led the `video` and `client-outreach` presets to their last stage with made-up material, and `research` got there before. The ZIP and the install steps are ready.
+- **Still missing for the alpha (M4):** publishing the test version.
 
 What each batch brought is [below](#batches). Smaller changes happen between batches: here are [all finished pull requests](https://github.com/archiom-io/folderflow/pulls?q=is%3Apr+is%3Amerged).
 
@@ -25,7 +25,7 @@ What each batch brought is [below](#batches). Smaller changes happen between bat
 
 The dates are **targets, not promises**. They assume the owner reviews one batch a week from 2027-01-04, starting with the listing generator and the quote check (B7), and that each batch passes the first time. B7 and B8 were done before that week began, and the dates stay as they are. Two reviews a week would bring v0.1.0 to about 2027-01-15. Trials by people outside the project aren't included, because we can't predict how long those take.
 
-What's missing for the alpha (M4) is planned for the week of 2027-01-04.
+The test version (M4) is planned for 2027-01-08 at the latest.
 
 > **Changed on 2026-12-26.** Every date that was left moved: the alpha by four weeks, the others by five. v0.1.0 was planned for 2027-02-26. B2 to B6 were finished by 2026-12-26, so B7 can start in January instead of February. People outside the project now have less time to try the skill before v0.1.0. A preset that nobody from its field has tried says so.
 

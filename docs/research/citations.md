@@ -60,7 +60,7 @@ Every outside source a folderflow document relies on. Documents link to an entry
 
 <a id="antigravity-skills"></a>
 **[Antigravity]** Google Antigravity documentation, Agent skills. <https://antigravity.google/docs/skills>\
-*Used for:* Antigravity supports skills as folders with a `SKILL.md`, loaded from `.agents/skills/` in the workspace or a global folder (checked 2026-12-15).
+*Used for:* Antigravity supports skills as folders with a `SKILL.md`, loaded from `.agents/skills/` in the workspace or a global folder (checked 2026-12-27). In your home folder, the app reads `.agents/skills/` for all projects.
 
 <a id="agents-md"></a>
 **[AGENTS.md]** AGENTS.md, an open format for guiding coding agents. <https://agents.md/>\
@@ -138,6 +138,10 @@ Every outside source a folderflow document relies on. Documents link to an entry
 **[Scorecard]** OpenSSF Scorecard. *Checks.* <https://github.com/ossf/scorecard/blob/main/docs/checks.md>\
 *Used for:* the names and meaning of the security checks in our security practices.
 
+<a id="immutable-releases"></a>
+**[Immutable releases]** GitHub Docs. *Immutable releases.* <https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases>. Read on 2026-12-27.\
+*Used for:* the files and the tag of an immutable release are locked once it's published, and GitHub makes a record of them that can be verified. GitHub's advice is to make a draft, add all files and then publish.
+
 <a id="github-aup"></a>
 **[GitHub AUP]** GitHub Acceptable Use Policies. <https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies>\
 *Used for:* promotion in a repository is allowed when it relates to the project; advertising in issues or in other people's repositories is not.
@@ -206,14 +210,14 @@ Every outside source a folderflow document relies on. Documents link to an entry
 
 ## Agent apps and platforms
 
-Checked 2026-12-23. These pages change often, so we re-read them before each release.
+Checked 2026-12-23, unless it says otherwise. These pages change often, so we re-read them before each release.
 
 <a id="claude-skills"></a>
-**[Claude skills]** Claude Help Center. *Use skills in Claude.* <https://support.claude.com/en/articles/12512180-use-skills-in-claude>\
-*Used for:* skills are available on every Claude plan, including Free, once code execution is switched on.
+**[Claude skills]** Claude Help Center. *Use skills in Claude.* <https://support.claude.com/en/articles/12512180-use-skills-in-claude>. Read on 2026-12-27.\
+*Used for:* skills are available on every Claude plan, including Free, once code execution is switched on. It also names the steps to upload a ZIP.
 
 <a id="claude-skill-zip"></a>
-**[Claude skill ZIP]** Claude Help Center. *How to create custom skills.* <https://support.claude.com/en/articles/12512198-how-to-create-custom-skills>\
+**[Claude skill ZIP]** Claude Help Center. *How to create custom skills.* <https://support.claude.com/en/articles/12512198-how-to-create-custom-skills>. Read on 2026-12-27.\
 *Used for:* a skill is packaged as a ZIP with the skill folder at its root.
 
 <a id="cowork"></a>
@@ -221,8 +225,8 @@ Checked 2026-12-23. These pages change often, so we re-read them before each rel
 *Used for:* available on paid plans; on desktop it can read and write local files; the page doesn't say it reads `AGENTS.md`.
 
 <a id="chatgpt-skills"></a>
-**[ChatGPT skills]** OpenAI Help Center. *Skills in ChatGPT.* <https://help.openai.com/en/articles/20001066-skills-in-chatgpt>\
-*Used for:* skills are listed for Business, Enterprise, Healthcare and Edu users. Personal plans aren't listed.
+**[ChatGPT skills]** OpenAI Help Center. *Skills in ChatGPT.* <https://help.openai.com/en/articles/20001066-skills-in-chatgpt>. Read on 2026-12-27.\
+*Used for:* skills are listed for Business, Enterprise, Healthcare and Edu users. Personal plans aren't listed. A skill is uploaded from your computer and scanned first.
 
 <a id="chatgpt-folders"></a>
 **[ChatGPT folders]** OpenAI Help Center. *Agentic tools in ChatGPT.* <https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt>\
@@ -250,11 +254,15 @@ Checked 2026-12-23. These pages change often, so we re-read them before each rel
 
 ## AI coding tools
 
-Which rules file each tool reads. All checked on 2026-12-23. These pages change often, so we read them again before each release.
+Which rules file each tool reads, and where it looks for skills. All checked on 2026-12-23, unless it says otherwise. These pages change often, so we read them again before each release.
 
 <a id="claude-code-memory"></a>
 **[Claude Code]** Claude Code documentation. *How Claude remembers your project.* <https://code.claude.com/docs/en/memory>\
 *Used for:* it reads `CLAUDE.md`, which can import `AGENTS.md`; its advice is less than 200 lines per file; `CLAUDE.local.md` is for personal notes; `/context all` lists what was loaded.
+
+<a id="claude-code-skills"></a>
+**[Claude Code skills]** Claude Code documentation. *Skills.* <https://code.claude.com/docs/en/skills>. Read on 2026-12-27.\
+*Used for:* personal skills are in `~/.claude/skills/`, one folder for each, and work in all projects on that computer.
 
 <a id="claude-code-costs"></a>
 **[Claude Code costs]** Claude Code documentation. *Manage costs effectively.* <https://code.claude.com/docs/en/costs>. Read on 2026-12-26.\
@@ -267,6 +275,10 @@ Which rules file each tool reads. All checked on 2026-12-23. These pages change 
 <a id="codex-agents"></a>
 **[Codex]** Codex documentation. *Custom instructions with AGENTS.md.* <https://learn.chatgpt.com/docs/agent-configuration/agents-md>\
 *Used for:* it reads one file per folder, up to 32 KiB in total unless you change that; `AGENTS.override.md` replaces `AGENTS.md`; personal rules go in `~/.codex`.
+
+<a id="codex-skills"></a>
+**[Codex skills]** Codex documentation. *Build skills.* <https://learn.chatgpt.com/docs/build-skills>. Read on 2026-12-27.\
+*Used for:* personal skills are in `$HOME/.agents/skills`.
 
 <a id="grok-build-rules"></a>
 **[Grok Build]** Grok Build documentation. *Rules.* <https://docs.grok.com/build/agents-window/rules>\

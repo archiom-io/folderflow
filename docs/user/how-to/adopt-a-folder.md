@@ -9,7 +9,7 @@ last-reviewed: 2026-12-25
 
 Do this when you have a folder full of files that you want to keep, and want it in order.
 
-> **Not released yet.** The skill is written but hardly tried, and install steps come with the first alpha, milestone M4 in the [roadmap](../../product/roadmap.md). Until then, this page shows what to expect.
+> **Test version.** Few people have tried the skill yet, so work on a copy, and [tell us](../../../SUPPORT.md) what went wrong.
 
 **Before you start:** make a copy of the whole folder. In your file manager, copy it and paste it beside the old one, for example as `my-clients-copy`. The agent asks for it, and doesn't start without one.
 

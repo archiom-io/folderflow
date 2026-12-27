@@ -4,7 +4,7 @@
 
 For people who make videos, find clients, do research, or just have a folder that got out of hand. Developers too. No code needed.
 
-> **Status: pre-alpha.** Nothing is released yet. This page describes what we're building, and the public interface may change until 1.0.0. See the [roadmap](docs/product/roadmap.md).
+> **Status: alpha.** There's a [test version](#install) for people who want to help us find mistakes. Few people have tried it, and things may change until 1.0.0. What comes when: [roadmap](docs/product/roadmap.md).
 
 folderflow is an [Agent Skill](https://agentskills.io/specification) plus a few small tools. It turns a messy folder, or a process that lives in your head, into numbered stages with a short brief and a check at each one. Then you open the folder in your AI agent and say what you want done.
 
@@ -89,7 +89,7 @@ Why this approach, and where it stops: [vision](docs/product/vision.md).
 
 ## Install
 
-Not available yet. The first alpha (milestone M4) brings install steps, and every release will include a ZIP you can upload.
+Download one ZIP and add it to your agent's app: [how to install folderflow](docs/user/how-to/install.md). It's a test version, so work on a copy of your folder.
 
 ## Documentation
 

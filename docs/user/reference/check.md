@@ -9,7 +9,7 @@ last-reviewed: 2026-12-27
 
 `check.py` compares a workspace with folderflow's rules: is there an entry file, does every stage have a brief, did a run go on after a failed check? While you bring in an old folder, it checks the move list too. It changes nothing, and never uses the internet.
 
-> **Not released yet.** The first release is planned as milestone M6 in the [roadmap](../../product/roadmap.md). For now, you get it by [downloading this repository](https://github.com/archiom-io/folderflow).
+> **Test version.** This tool comes with [the skill](../how-to/install.md), in its folder `scripts`. If you have the ZIP, start the paths below with `folderflow/` instead of `skills/folderflow/`.
 
 **Don't use a terminal?** Ask your agent: "Check this folder with folderflow's rules, and explain what you find."
 

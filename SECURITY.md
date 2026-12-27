@@ -23,7 +23,7 @@ Please give us time to fix it before you publish it.
 
 ## Which versions get fixes
 
-Nothing has been released yet. From v0.1.0 on, fixes go into the newest version only.
+Only the newest version gets fixes. Until v0.1.0, that's the newest test version.
 
 ## What counts as a security problem
 

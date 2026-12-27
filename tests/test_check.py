@@ -1147,7 +1147,7 @@ None.
 
 ## How to go back
 
-1. Delete this folder.
+1. Rename this folder to `my-clients-new`.
 2. Rename the copy `my-clients-copy` to `my-clients`.
 """
 
