@@ -26,4 +26,4 @@ If a script can judge a rule, a script should check it. These are the rules that
 
 Some rules never bend, whoever asks: a backup before anything moves, protected files stay where they are, a clear yes at a person's gate, no judging of people, and nothing gets sent, posted or paid.
 
-Some rules wait for a tool that isn't in this version yet. You check those by hand until then.
+Every other rule is checked by a tool. The skill's page on checks says which one.

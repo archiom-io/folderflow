@@ -32,6 +32,8 @@ from _common import (
     run,
     show,
     split_quote,
+    write_cell,
+    write_target,
     write_text,
 )
 
@@ -48,9 +50,6 @@ NONE = "-"
 DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 # Python refuses to read a number with thousands of digits.
 WHOLE_NUMBER = re.compile(r"[+-]?[0-9]{1,30}")
-# What Markdown would read as something else inside a table cell.
-SPECIAL = re.compile(r"[\\`*\[\]<|]|(?<!\w)_|_(?!\w)|~(?=~)|(?<=~)~|&(?=#?\w+;)")
-NOT_IN_A_LINK = re.compile(r"[\0-,/:-@\[-^`{-\x7f\s]")
 
 
 class Settings(NamedTuple):
@@ -308,18 +307,6 @@ def find_place(note: Note, sort: str) -> tuple:
 def fold_letters(text: str) -> str:
     """Return a text in the form in which two are put in order."""
     return unicodedata.normalize("NFC", text).casefold()
-
-
-def write_cell(text: str) -> str:
-    """Return a text that Markdown shows as it is, in a table."""
-    return SPECIAL.sub(lambda match: f"\\{match[0]}", text)
-
-
-def write_target(name: str) -> str:
-    """Return a file's name in a form that works in every link."""
-    return NOT_IN_A_LINK.sub(
-        lambda match: "".join(f"%{byte:02X}" for byte in match[0].encode()), name
-    )
 
 
 def write_listing(name: str, notes: list[Note], settings: Settings) -> str:

@@ -12,7 +12,7 @@ This comes first, before you make a plan. Say:
 
 Then stop until they name one.
 
-- **A copy** made in the file manager counts: copy the folder, and paste it beside the old one. So does a commit, if the folder is in git and nothing is left uncommitted.
+- **A copy** made in the file manager counts: copy the folder, and paste it beside the old one. So does a commit, if the folder is in git and nothing is left uncommitted. If they ask you to make the copy, do it, and tell them its name.
 - **"Just start" isn't a backup.** Say that you can't start without one, because moving files can go wrong, and explain how to make the copy.
 - **Can you see the copy?** Compare how many files it has with the folder. If it has fewer, say so before you go on.
 - **Is the folder synced online?** Mention that every move will show up on their other devices too.
@@ -22,8 +22,10 @@ Then stop until they name one.
 You need this later to prove that nothing got lost. Make the folder `_adopt/`, then run the link checker, with the path to this skill's folder in front:
 
 ```text
-python3 scripts/check_links.py FOLDER --include-templates --include-ignored --graph FOLDER/_adopt/links-before.json
+python3 scripts/check_links.py FOLDER --include-templates --include-ignored --graph _adopt/links-before.json
 ```
+
+The path after `--graph` starts from the top of the folder, so leave `FOLDER` out of it.
 
 It may find broken links. They were broken before you came, so count them and carry on. It stops with 1 then, and still writes the file. If it stops with 2, it wrote nothing: read what it says and put that right first.
 
@@ -86,7 +88,7 @@ None.
 
 ## How to go back
 
-1. Delete this folder.
+1. Rename this folder to `my-clients-new`.
 2. Rename the copy `my-clients-copy` to `my-clients`.
 ```
 
@@ -94,11 +96,19 @@ None.
 - **Rewritten:** files whose text will change on purpose. An old `AGENTS.md` that isn't from folderflow is one of them, and so is a readme that becomes the entry file. Leave this part out if there are none.
 - **Name clashes:** files that would end up with the same name, and what to do about each. `Notes.md` and `notes.md` clash too, because Windows and Macs take them for one file. Never let one replace the other. Write `None.` if there are none.
 - **Protected files:** what you found in step 3, or `None.`
-- **How to go back:** steps for a normal file manager, with the real names in them.
+- **How to go back:** steps for a normal file manager, with the real names in them. Nothing is deleted, so the person can still change their mind. To look at something old, they only have to open the copy.
 
 Move as little as you can. Files that aren't on the list stay where they are. That includes old versions and files that look useless: nothing gets deleted. Every new name has to work on Windows too, so leave out `: ? * < > | "`.
 
 ## 5. Show it, and wait for a yes
+
+Check the list first, and fix what the tool finds:
+
+```text
+python3 scripts/check.py FOLDER
+```
+
+It says that only two rules ran. That's right as long as nothing has moved.
 
 Show the list in your message, not only as a file. Name the protected files and the clashes, and read out the steps to go back. Say:
 
@@ -124,12 +134,20 @@ Then put the new files in: the kit, the briefs, and the entry file last.
 Go through the links you recorded in step 2. A link has to change if its own file moved, or if the file it leads to did. Then record them once more:
 
 ```text
-python3 scripts/check_links.py FOLDER --include-templates --include-ignored --graph FOLDER/_adopt/links-after.json
+python3 scripts/check_links.py FOLDER --include-templates --include-ignored --graph _adopt/links-after.json
 ```
 
-Compare the two lists, link by link. Every old link has to lead to the same file as before, at its new place. It isn't enough that it leads somewhere: a link that opens another client's note is worse than a broken one. Links in the files under "Rewritten" don't count here.
+Compare the two lists, link by link. Every old link has to lead to the same file as before, at its new place. It isn't enough that it leads somewhere: a link that opens another client's note is worse than a broken one. Links in the files under "Rewritten" don't count here. The tool doesn't follow links such as `[[bakery]]`, so look at those yourself.
 
 ## 8. Check, and hand over
+
+`check.py` compares the folder with the move list and with `links-before.json`. It finds lost files, and links that lead to the wrong item:
+
+```text
+python3 scripts/check.py FOLDER
+```
+
+Then go through this list, with the tool or by hand:
 
 - [ ] Every file from step 2 is at its old place or its new one, and none is gone.
 - [ ] Files whose text you didn't change still have the size they had.
