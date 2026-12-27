@@ -588,6 +588,41 @@ class Flows(ToolTest):
             with self.subTest(text):
                 self.assertEqual(common.read_verdict(text), verdict)
 
+    def test_shared_block_kinds_and_list_ranges(self) -> None:
+        """FSD-006.5, FSD-006.7: block kinds and list ranges match."""
+        text = "# Title\n\n| A |\n|---|\n| b |\n\n## Reads\n\n- one\n  two\n"
+        page = common.read_page(text)
+        kinds = [(block.line, block.kind) for block in common.split_blocks(page.lines)]
+        self.assertIn((1, "heading"), kinds)
+        self.assertIn((3, "table-head"), kinds)
+        self.assertIn((4, "table-rule"), kinds)
+        self.assertIn((5, "table-row"), kinds)
+        self.assertEqual(common.read_list_ranges(page, "Reads"), [(9, 10, "one\ntwo")])
+        self.assertEqual(common.read_list_ranges(page, "Missing"), [])
+
+    def test_shared_find_runs_and_choose_flow(self) -> None:
+        """FSD-006.13, FSD-007.9: Both tools see the same runs."""
+        write_files(
+            self.folder,
+            {
+                "flow/01-a/BRIEF.md": "# A\n",
+                "runs/r1/01-a/out.md": "x\n",
+                "runs/r2/inputs/in.md": "y\n",
+            },
+        )
+        ws = common.Workspace(str(self.folder))
+        runs = common.find_runs(ws)
+        self.assertEqual(runs.begun, ["runs/r1"])
+        self.assertEqual(runs.not_begun, ["runs/r2"])
+        self.assertEqual(runs.stages, {"runs/r1": ["01-a"]})
+        self.assertEqual(runs.with_files, {("runs/r1", "01-a"), ("runs/r2", "inputs")})
+        flows = common.find_flows(ws)
+        self.assertEqual(common.choose_flow(None, flows), ("flow", ""))
+        missing = common.RunRecord("nope", [], [])
+        self.assertEqual(common.choose_flow(missing, flows), (None, "missing"))
+        two_flows = {"a": ["01-x"], "b": ["01-y"]}
+        self.assertEqual(common.choose_flow(None, two_flows), (None, "unclear"))
+
 
 class Headers(unittest.TestCase):
     """The header at the top of a file."""

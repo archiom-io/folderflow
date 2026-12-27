@@ -20,6 +20,7 @@ from helpers import (
 
 SCRIPTS = "skills/folderflow/scripts"
 check = load_script(f"{SCRIPTS}/check.py")
+check_links = load_script(f"{SCRIPTS}/check_links.py")
 new_run = load_script(f"{SCRIPTS}/new_run.py")
 PRESETS = ROOT / "skills/folderflow/assets/presets"
 LAYOUTS = ("video", "client-outreach", "research")
@@ -418,7 +419,11 @@ class DepthRule(CheckTest):
         )
         result = self.run_check()
         self.assertEqual(result.code, 1)
-        self.assertIn("AGENTS.md:3: this file only leads to other files", result.output)
+        expected = (
+            "AGENTS.md:3: more.md only leads to other files."
+            " Link to those files from here instead."
+        )
+        self.assertIn(expected, result.output)
 
     def test_listing_to_listing_fails(self) -> None:
         """FSD-006.5: listing linking to another listing fails."""
@@ -693,6 +698,29 @@ class BriefAndWriteScopeRules(CheckTest):
                 )
                 self.assertIn(expected, result.output)
 
+    def test_wide_scope_reports_once_for_covered_write_link(self) -> None:
+        """FSD-006.11: wide scope gives one finding, not two."""
+        brief = (
+            "# Draft\n\n## Reads\n\n- `inputs/`\n\n## Does\n\n- Draft.\n\n"
+            "## Writes\n\n- [All](../../)\n\n## Gate\n\n"
+            "- Checker: person\n- Good.\n\n## Write scope\n\n- [All](../../)\n"
+        )
+        write_files(
+            self.folder,
+            {
+                "AGENTS.md": GOOD_ENTRY,
+                "kit/voice.md": "Plain.\n",
+                "flow/01-draft/BRIEF.md": brief,
+            },
+        )
+        result = self.run_check("--json")
+        self.assertEqual(result.code, 1)
+        findings = [
+            item for item in json.loads(result.output)["findings"] if item["rule"] == "write-scope"
+        ]
+        self.assertEqual(len(findings), 1)
+        self.assertIn("is too wide", findings[0]["message"])
+
     def test_nested_flow_parent_scope_fails(self) -> None:
         """FSD-006.11: folder holding a nested flow is too wide."""
         brief = GOOD_BRIEF.replace("../../kit/", "../../../kit/")
@@ -758,6 +786,29 @@ class VerdictRules(CheckTest):
                     " and the reason, and nothing else."
                 )
                 self.assertIn(expected, result.output)
+
+    def test_wide_scope_reports_once_for_covered_write_link(self) -> None:
+        """FSD-006.11: wide scope gives one finding, not two."""
+        brief = (
+            "# Draft\n\n## Reads\n\n- `inputs/`\n\n## Does\n\n- Draft.\n\n"
+            "## Writes\n\n- [All](../../)\n\n## Gate\n\n"
+            "- Checker: person\n- Good.\n\n## Write scope\n\n- [All](../../)\n"
+        )
+        write_files(
+            self.folder,
+            {
+                "AGENTS.md": GOOD_ENTRY,
+                "kit/voice.md": "Plain.\n",
+                "flow/01-draft/BRIEF.md": brief,
+            },
+        )
+        result = self.run_check("--json")
+        self.assertEqual(result.code, 1)
+        findings = [
+            item for item in json.loads(result.output)["findings"] if item["rule"] == "write-scope"
+        ]
+        self.assertEqual(len(findings), 1)
+        self.assertIn("is too wide", findings[0]["message"])
 
     def test_a_stage_after_a_fail_is_a_finding(self) -> None:
         """FSD-006.13: files after failed or unclear stage fail."""
@@ -1067,5 +1118,883 @@ class EdgeCases(CheckTest):
         self.assertEqual(after, before)
 
 
+MOVE_LIST_EXAMPLE = """---
+backup: my-clients-copy, next to this folder
+approved: no
+---
+
+# Move list
+
+## Moves
+
+| From | To | Linked from |
+|---|---|---|
+| `readme.md` | `AGENTS.md` | |
+| `notes/` | `clients/` | `readme.md` |
+| `final v2.docx` | `kit/offer.docx` | |
+
+## Rewritten
+
+- `readme.md`: becomes the entry file.
+
+## Name clashes
+
+None.
+
+## Protected files
+
+- `receipts/`: the bookkeeper's.
+
+## How to go back
+
+1. Delete this folder.
+2. Rename the copy `my-clients-copy` to `my-clients`.
+"""
+
+
+def _record_links(workspace: Path) -> None:
+    """Create _adopt/links-before.json using check_links.py."""
+    adopt = workspace / "_adopt"
+    adopt.mkdir(exist_ok=True)
+    result = run_main(
+        check_links,
+        workspace,
+        "--include-templates",
+        "--include-ignored",
+        "--graph",
+        adopt / "links-before.json",
+    )
+    if result.code == 2:
+        raise AssertionError(result.errors)
+
+
+def _make_move_list(
+    rows: list[tuple[str, str]],
+    *,
+    backup: str = "backup-copy",
+    approved: str = "no",
+    finished: str | None = None,
+    rewritten: list[str] | None = None,
+    protected: list[str] | None = None,
+) -> str:
+    """Build a move-list.md string for tests."""
+    header = ["---"]
+    if backup is not None:
+        header.append(f"backup: {backup}" if backup else "backup:")
+    if approved is not None:
+        header.append(f"approved: {approved}")
+    if finished is not None:
+        header.append(f"finished: {finished}")
+    header.append("---")
+    lines = [*header, "", "# Move list", "", "## Moves", "", "| From | To |", "|---|---|"]
+    for src, dst in rows:
+        lines.append(f"| {src} | {dst} |")
+    if rewritten is not None:
+        lines.extend(["", "## Rewritten", ""])
+        for item in rewritten:
+            lines.append(f"- `{item}`: rewritten.")
+    lines.extend(["", "## Name clashes", "", "None.", "", "## Protected files", ""])
+    if protected:
+        for item in protected:
+            lines.append(f"- {item}")
+    else:
+        lines.append("None.")
+    lines.extend(["", "## How to go back", "", "1. Restore backup.", ""])
+    return "\n".join(lines)
+
+
+class MoveListRules(CheckTest):
+    """Rule move-list (FSD-006.16, .17, .18, .21)."""
+
+    def test_a_good_move_list_passes(self) -> None:
+        """FSD-006.16: valid unapproved move list passes."""
+        write_files(
+            self.folder,
+            {
+                "readme.md": "# Top\n\n- [Bakery](notes/bakery.md)\n- [Cafe](notes/cafe.md)\n",
+                "notes/bakery.md": "Bakery.\n",
+                "notes/cafe.md": "Cafe.\n",
+                "final v2.docx": "docx-bytes",
+                "receipts/a.pdf": "pdf",
+            },
+        )
+        _record_links(self.folder)
+        write_files(self.folder, {"_adopt/move-list.md": MOVE_LIST_EXAMPLE})
+        result = self.run_check("--json")
+        self.assertEqual(result.code, 0, result.output + result.errors)
+        data = json.loads(result.output)
+        self.assertEqual(data["findings"], [])
+        self.assertIn(
+            "nothing on the move list has moved yet, so only the rules"
+            " move-list and collision ran",
+            data["notices"],
+        )
+
+    def test_before_the_moves_only_the_rules_about_moving_run(self) -> None:
+        """FSD-006.21: only move-list and collision run before moves."""
+        write_files(
+            self.folder,
+            {
+                "readme.md": "Fill in: open gap.\n",
+                "notes/Voice.md": "A.\n",
+                "notes/voice.md": "B.\n",
+                "flow/01-draft/BRIEF.md": "# Bad brief\n",
+            },
+        )
+        has_case_clash = len(list((self.folder / "notes").iterdir())) == 2
+        _record_links(self.folder)
+        write_files(
+            self.folder,
+            {"_adopt/move-list.md": _make_move_list([("`readme.md`", "`AGENTS.md`")])},
+        )
+        result = self.run_check("--json")
+        data = json.loads(result.output)
+        rules = {item["rule"] for item in data["findings"]}
+        expected_rules = {"collision"} if has_case_clash else set()
+        self.assertEqual(rules, expected_rules)
+        self.assertIn(
+            "nothing on the move list has moved yet, so only the rules"
+            " move-list and collision ran",
+            data["notices"],
+        )
+
+    def test_each_broken_move_list_fails(self) -> None:
+        """FSD-006.16: each pre-move violation reports a finding."""
+        # No backup, and an unclear approval. Capitals count here.
+        write_files(self.folder, {"a.md": "A.\n"})
+        _record_links(self.folder)
+        write_files(
+            self.folder,
+            {
+                "_adopt/move-list.md": (
+                    "---\nBackup: copy\nApproved: no\nFinished: 2027-01-04\n---\n\n"
+                    "## Moves\n\n| From | To |\n|---|---|\n| `a.md` | `b.md` |\n"
+                )
+            },
+        )
+        result = self.run_check()
+        self.assertEqual(result.code, 1)
+        self.assertIn(
+            "_adopt/move-list.md: no backup is named. Stop here until `backup:` says where it is.",
+            result.output,
+        )
+        self.assertIn(
+            "_adopt/move-list.md: it isn't clear whether this list is approved."
+            " Write `approved: no`, or `approved: yes, ` and the date.",
+            result.output,
+        )
+
+        # Empty backup and invalid finished value.
+        write_files(
+            self.folder,
+            {
+                "_adopt/move-list.md": _make_move_list(
+                    [("`a.md`", "`b.md`")],
+                    backup="",
+                    approved="yes, 2027-99-99",
+                    finished="soon",
+                )
+            },
+        )
+        result = self.run_check()
+        self.assertIn("no backup is named", result.output)
+        self.assertIn("it isn't clear whether this list is approved", result.output)
+        self.assertIn("the value of `finished` isn't a date", result.output)
+
+        # Rule 2: source missing from links-before.json.
+        write_files(
+            self.folder,
+            {
+                "_adopt/move-list.md": _make_move_list(
+                    [("`notes/x.md`", "`clients/x.md`")],
+                )
+            },
+        )
+        result = self.run_check()
+        self.assertIn("`notes/x.md` wasn't there when the links were recorded.", result.output)
+
+        # Rule 3: media and editing project folder.
+        write_files(
+            self.folder,
+            {
+                "photo.JPG": "img",
+                "film/Film.fcpbundle/info.plist": "xml",
+                "film/notes.txt": "txt",
+            },
+        )
+        _record_links(self.folder)
+        write_files(
+            self.folder,
+            {
+                "_adopt/move-list.md": _make_move_list(
+                    [
+                        ("`photo.JPG`", "`pics/photo.JPG`"),
+                        ("`film/notes.txt`", "`docs/notes.txt`"),
+                        ("`film/`", "`movies/`"),
+                    ]
+                )
+            },
+        )
+        result = self.run_check()
+        self.assertIn(
+            "`photo.JPG` is protected: it's media. It has to stay where it is.",
+            result.output,
+        )
+        self.assertIn(
+            "`film/notes.txt` is protected: it belongs to an editing project."
+            " It has to stay where it is.",
+            result.output,
+        )
+        self.assertIn(
+            "`film/Film.fcpbundle/info.plist` is protected: it belongs to an editing project.",
+            result.output,
+        )
+
+        # Rule 4: wikilinks prevent rename, allow move under same name.
+        write_files(
+            self.folder,
+            {
+                "readme.md": "See [[BAKERY]], [[notes/cafe|Cafe]], [[pie#top]].\n",
+                "notes/bakery.md": "B.\n",
+                "notes/cafe.md": "C.\n",
+                "notes/pie.md": "P.\n",
+            },
+        )
+        _record_links(self.folder)
+        write_files(
+            self.folder,
+            {
+                "_adopt/move-list.md": _make_move_list(
+                    [
+                        ("`notes/bakery.md`", "`clients/bread.md`"),
+                        ("`notes/cafe.md`", "`clients/cafe.md`"),
+                        ("`notes/pie.md`", "`clients/cake.md`"),
+                    ]
+                )
+            },
+        )
+        result = self.run_check()
+        self.assertIn(
+            "`notes/bakery.md` can't get a new name: readme.md finds it with [[BAKERY]].",
+            result.output,
+        )
+        self.assertIn(
+            "`notes/pie.md` can't get a new name: readme.md finds it with [[pie#top]].",
+            result.output,
+        )
+        self.assertNotIn("`notes/cafe.md` can't get a new name", result.output)
+
+        # Rule 5: collision including staying file and case-folding.
+        write_files(
+            self.folder,
+            {
+                "readme.md": "R.\n",
+                "notes/bakery.md": "B.\n",
+                "clients/Bakery.md": "Old.\n",
+            },
+        )
+        _record_links(self.folder)
+        write_files(
+            self.folder,
+            {
+                "_adopt/move-list.md": _make_move_list(
+                    [
+                        ("`readme.md`", "`clients/bakery.md`"),
+                        ("`notes/bakery.md`", "`clients/bakery.md`"),
+                    ]
+                )
+            },
+        )
+        result = self.run_check()
+        self.assertIn("would both end up as `clients/bakery.md`.", result.output)
+
+        # Rule 6, and rows that contradict themselves or each other.
+        write_files(self.folder, {"a.md": "A.\n", "b.md": "B.\n", "dir/c.md": "C.\n"})
+        _record_links(self.folder)
+        write_files(
+            self.folder,
+            {
+                "_adopt/move-list.md": _make_move_list(
+                    [
+                        ("`a.md`", "`CON/note.md`"),
+                        ("`b.md`", "`.git/x.md`"),
+                        ("`b.md`", "`_adopt/x.md`"),
+                        ("`dir/`", "`file.md`"),
+                    ]
+                )
+            },
+        )
+        result = self.run_check()
+        self.assertIn("won't work on Windows (CON)", result.output)
+        self.assertIn("is inside `.git`", result.output)
+        self.assertIn('appears more than once in "Moves"', result.output)
+        self.assertIn(
+            "one of these is a folder and the other isn't. A folder ends with a slash.",
+            result.output,
+        )
+
+        # Rule 6: _adopt destination.
+        write_files(
+            self.folder,
+            {"_adopt/move-list.md": _make_move_list([("`b.md`", "`_adopt/x.md`")])},
+        )
+        self.assertIn("is inside `_adopt/`", self.run_check().output)
+
+        # Rule 7: moved before approval.
+        (self.folder / "a.md").rename(self.folder / "moved-a.md")
+        write_files(
+            self.folder,
+            {
+                "AGENTS.md": "# Top\n\n- [B](b.md)\n",
+                "_adopt/move-list.md": _make_move_list([("`a.md`", "`moved-a.md`")]),
+            },
+        )
+        result = self.run_check()
+        self.assertIn("`a.md` has moved, but the list isn't approved.", result.output)
+
+    def test_kinds_a_preset_adds_are_protected(self) -> None:
+        """FSD-006.16: Both lists of protected files count."""
+        write_files(
+            self.folder,
+            {
+                "AGENTS.md": "# Top\n\n## Protected files\n\n- `.PDF`: signed.\n",
+                "receipts/tax.txt": "tax",
+                "contract.PDF": "pdf",
+                "keep.txt": "keep",
+            },
+        )
+        _record_links(self.folder)
+        write_files(
+            self.folder,
+            {
+                "_adopt/move-list.md": _make_move_list(
+                    [
+                        ("`receipts/`", "`archive/`"),
+                        ("`contract.PDF`", "`docs/contract.PDF`"),
+                        ("`keep.txt`", "`docs/keep.txt`"),
+                    ],
+                    protected=["`receipts/`: bookkeeper.", "`keep.txt`: stay."],
+                )
+            },
+        )
+        result = self.run_check()
+        self.assertEqual(result.code, 1)
+        for name in ("receipts/tax.txt", "contract.PDF", "keep.txt"):
+            expected = (
+                f"`{name}` is protected: it's on the list of protected files."
+                " It has to stay where it is."
+            )
+            self.assertIn(expected, result.output)
+
+    def test_moved_links_lead_to_the_same_item(self) -> None:
+        """FSD-006.17: valid post-move workspace and links pass."""
+        write_files(
+            self.folder,
+            {
+                "readme.md": (
+                    "# Directory\n\nThis directory lists old notes.\n\n"
+                    "- [Bakery](notes/bakery.md)\n- [Cafe](notes/cafe.md)\n"
+                    "- [Notes](notes/)\n"
+                ),
+                "notes/bakery.md": "Bakery.\n",
+                "notes/cafe.md": "Cafe.\n",
+                "kit/offer.docx": "hello",
+                "kit/templates/t.md": "- [Bakery](../../notes/bakery.md)\n",
+            },
+        )
+        _record_links(self.folder)
+        (self.folder / "clients").mkdir()
+        (self.folder / "notes/bakery.md").rename(self.folder / "clients/bakery.md")
+        (self.folder / "notes/cafe.md").rename(self.folder / "clients/cafe.md")
+        (self.folder / "notes").rmdir()
+        write_files(
+            self.folder,
+            {
+                "AGENTS.md": "# Top\n\n- [Clients](clients/)\n",
+                "readme.md": (
+                    "# Directory\n\nThis directory lists old notes.\n\n"
+                    "- [Bakery](clients/bakery.md)\n- [Cafe](clients/cafe.md)\n"
+                    "- [Clients](clients/)\n"
+                ),
+                "kit/templates/t.md": "- [Bakery](../../clients/bakery.md)\n",
+                "_adopt/move-list.md": _make_move_list(
+                    [("`notes/`", "`clients/`")],
+                    approved="yes, 2027-01-04",
+                ),
+            },
+        )
+        result = self.run_check("--json")
+        self.assertEqual(result.code, 0, result.output + result.errors)
+
+    def test_swapped_links_fail(self) -> None:
+        """FSD-006.17: swapped, broken, and count-changed links fail."""
+        write_files(
+            self.folder,
+            {
+                "readme.md": "# Top\n\n- [B](notes/bakery.md) [C](notes/cafe.md)\n",
+                "other.md": "- [B](notes/bakery.md) [C](notes/cafe.md) [D](notes/bakery.md)\n",
+                "gone_link.md": "- [B](notes/bakery.md)\n",
+                "notes/bakery.md": "Bakery.\n",
+                "notes/cafe.md": "Cafe.\n",
+            },
+        )
+        _record_links(self.folder)
+        (self.folder / "clients").mkdir()
+        (self.folder / "notes/bakery.md").rename(self.folder / "clients/bakery.md")
+        (self.folder / "notes/cafe.md").rename(self.folder / "clients/cafe.md")
+        (self.folder / "notes").rmdir()
+        write_files(
+            self.folder,
+            {
+                "AGENTS.md": "# Top\n\n- [Clients](clients/)\n",
+                "readme.md": "# Top\n\n- [B](clients/cafe.md) [C](clients/bakery.md)\n",
+                "other.md": "- [B](clients/bakery.md) [C](clients/cafe.md)\n",
+                "gone_link.md": "- [B](clients/missing.md)\n",
+                "_adopt/move-list.md": _make_move_list(
+                    [("`notes/`", "`clients/`")],
+                    approved="yes, 2027-01-04",
+                ),
+            },
+        )
+        result = self.run_check()
+        self.assertEqual(result.code, 1)
+        self.assertIn(
+            "readme.md:3: this link led to notes/bakery.md,"
+            " so it should lead to clients/bakery.md now. It leads to clients/cafe.md.",
+            result.output,
+        )
+        self.assertIn(
+            "other.md: this file had 3 links before the moves, and now it has 2."
+            " Compare it with the backup.",
+            result.output,
+        )
+        self.assertIn(
+            "gone_link.md:1: this link led to notes/bakery.md,"
+            " so it should lead to clients/bakery.md now. It leads nowhere.",
+            result.output,
+        )
+
+    def test_a_lost_file_fails(self) -> None:
+        """FSD-006.17: lost file and changed non-Markdown size fail."""
+        write_files(
+            self.folder,
+            {
+                "AGENTS.md": "# Top\n\n- [Kit](kit/)\n",
+                "kit/offer.docx": "x" * 4_096,
+                "receipts/a.pdf": "pdf",
+                "copied.md": "copied\n",
+            },
+        )
+        _record_links(self.folder)
+        (self.folder / "receipts/a.pdf").unlink()
+        (self.folder / "kit/offer.docx").write_text("y" * 4_000, encoding="utf-8")
+        write_files(self.folder, {"copied-new.md": "copied\n"})
+        write_files(
+            self.folder,
+            {
+                "_adopt/move-list.md": _make_move_list(
+                    [("`copied.md`", "`copied-new.md`")],
+                    approved="yes, 2027-01-04",
+                )
+            },
+        )
+        result = self.run_check()
+        self.assertEqual(result.code, 1)
+        self.assertIn(
+            "receipts/a.pdf: this file is gone: it isn't at its old place or at its new one.",
+            result.output,
+        )
+        self.assertIn(
+            "kit/offer.docx: this file was 4,096 bytes before the moves,"
+            " and now it's 4,000. Compare it with the backup.",
+            result.output,
+        )
+        self.assertNotIn("copied.md: this file is gone", result.output)
+
+    def test_a_finished_move_list_is_left_alone(self) -> None:
+        """FSD-006.18: A finished list is history."""
+        write_files(
+            self.folder,
+            {
+                "AGENTS.md": "# Top\n\n- [Note](note.md)\n",
+                "note.md": "Fill in: gap.\n",
+                "_adopt/move-list.md": "---\nfinished: 2027-01-04\n---\n\nBroken.\n",
+            },
+        )
+        result = self.run_check("--json")
+        self.assertEqual(result.code, 1)
+        rules = {item["rule"] for item in json.loads(result.output)["findings"]}
+        self.assertEqual(rules, {"gap"})
+
+    def test_missing_and_hand_recorded_links_before(self) -> None:
+        """FSD-006.16: Something has to say what there was."""
+        write_files(
+            self.folder,
+            {
+                "a.md": "A.\n",
+                "_adopt/move-list.md": _make_move_list([("`a.md`", "`b.md`")]),
+            },
+        )
+        result = self.run_check()
+        self.assertEqual(result.code, 1)
+        self.assertIn(
+            "_adopt/links-before.json: nothing says which files and links there were."
+            " Make it with check_links.py and --graph.",
+            result.output,
+        )
+        write_files(self.folder, {"_adopt/links-before.md": "# By hand\n"})
+        hand = self.run_check("--json")
+        self.assertEqual(hand.code, 0, hand.output)
+        self.assertIn(
+            "the links weren't compared, because they were recorded by hand",
+            json.loads(hand.output)["notices"],
+        )
+
+    def test_missing_moves_section_and_empty_moves_table(self) -> None:
+        """FSD-006.16: missing Moves fails; empty Moves table passes."""
+        write_files(self.folder, {"a.md": "A.\n"})
+        _record_links(self.folder)
+        write_files(
+            self.folder,
+            {"_adopt/move-list.md": "---\nbackup: copy\napproved: no\n---\n\n# Move list\n"},
+        )
+        result = self.run_check()
+        self.assertEqual(result.code, 1)
+        self.assertIn(
+            '_adopt/move-list.md: nothing says what moves. Add a "Moves" section with a table.',
+            result.output,
+        )
+        write_files(self.folder, {"_adopt/move-list.md": _make_move_list([])})
+        self.assertEqual(self.run_check().code, 0)
+
+    def test_unsafe_json_and_shortcut_are_never_opened(self) -> None:
+        """FSD-006.16: unsafe paths in JSON and list report findings."""
+        with tempfile.TemporaryDirectory() as outside:
+            secret = Path(outside) / "secret.md"
+            secret.write_text("secret\n", encoding="utf-8")
+            write_files(self.folder, {"a.md": "A.\n"})
+            make_shortcut(self.folder / "link.md", secret)
+            bad_json = {
+                "tool": "check_links",
+                "format": 1,
+                "files": [
+                    {"path": "/etc/passwd", "bytes": 1},
+                    {"path": "../secret.md", "bytes": 1},
+                    {"path": "link.md", "bytes": 1},
+                    {"path": "a.md", "bytes": "bad"},
+                ],
+                "links": ["not-an-object"],
+            }
+            write_files(
+                self.folder,
+                {
+                    "_adopt/links-before.json": json.dumps(bad_json),
+                    "_adopt/move-list.md": _make_move_list(
+                        [
+                            ("`/etc/passwd`", "`x.md`"),
+                            ("`../secret.md`", "`y.md`"),
+                            ("`link.md`", "`z.md`"),
+                        ]
+                    ),
+                },
+            )
+            result = self.run_check()
+            self.assertEqual(result.code, 1)
+            self.assertIn("absolute", result.output)
+            self.assertIn("`..`", result.output)
+            self.assertIn("shortcut", result.output)
+            self.assertIn("invalid size", result.output)
+            self.assertIn("isn't an object", result.output)
+
+    def test_swap_folder_into_self_and_special_names(self) -> None:
+        """FSD-006.16: Odd but valid lists pass."""
+        write_files(
+            self.folder,
+            {
+                "a.md": "A.\n",
+                "b.md": "B.\n",
+                "notes/n.md": "N.\n",
+                "odd`name.txt": "O.\n",
+                "a|b.txt": "P.\n",
+                "日本語 space.md": "J.\n",
+            },
+        )
+        _record_links(self.folder)
+        move_list = _make_move_list(
+            [
+                ("`a.md`", "`b.md`"),
+                ("`b.md`", "`a.md`"),
+                ("`notes/`", "`notes/old/`"),
+                ("``odd`name.txt``", "`odd-name.txt`"),
+                ("`a\\|b.txt`", "`ab.txt`"),
+                ("`日本語 space.md`", "`moved space.md`"),
+            ]
+        ).replace("\n", "\r\n")
+        (self.folder / "_adopt/move-list.md").write_bytes(move_list.encode("utf-8"))
+        result = self.run_check()
+        self.assertEqual(result.code, 0, result.output + result.errors)
+
+    def test_five_thousand_files_are_fast(self) -> None:
+        """FSD-006.16: 5,000 files in JSON run well under 30 seconds."""
+        notes = self.folder / "notes"
+        notes.mkdir()
+        files = []
+        for i in range(5_000):
+            name = f"f{i:04d}.md"
+            (notes / name).write_text("x\n", encoding="utf-8")
+            files.append({"path": f"notes/{name}", "bytes": 2})
+        graph = {"tool": "check_links", "format": 1, "files": files, "links": []}
+        write_files(
+            self.folder,
+            {
+                "_adopt/links-before.json": json.dumps(graph),
+                "_adopt/move-list.md": _make_move_list([("`notes/`", "`clients/`")]),
+            },
+        )
+        start = time.monotonic()
+        result = self.run_check()
+        elapsed = time.monotonic() - start
+        self.assertEqual(result.code, 0, result.output + result.errors)
+        self.assertLess(elapsed, 10.0)
+
+    def test_post_move_edge_cases(self) -> None:
+        """FSD-006.17: Fine links give no finding."""
+        write_files(
+            self.folder,
+            {
+                "readme.md": (
+                    "# Old\n\n- [Copied](notes/a.md)\n- [Folder](notes/)\n- [Broken](missing.md)\n"
+                ),
+                "rewrite.md": "- [Old](notes/a.md)\n",
+                "notes/a.md": "A.\n",
+            },
+        )
+        _record_links(self.folder)
+        (self.folder / "clients").mkdir()
+        (self.folder / "clients/a.md").write_text("A.\n", encoding="utf-8")
+        (self.folder / "notes/a.md").unlink()
+        (self.folder / "notes").rmdir()
+        write_files(
+            self.folder,
+            {
+                "AGENTS.md": "# Top\n\n- [Clients](clients/)\n",
+                "notes/a.md": "A.\n",
+                "readme.md": (
+                    "# Directory\n\nDetails about this folder.\n\n"
+                    "- [Copied](notes/a.md)\n- [Folder](missing-dir/)\n"
+                    "- [Broken](still-missing.md)\n"
+                ),
+                "rewrite.md": "- [Changed](clients/a.md)\n- [Extra](clients/a.md)\n",
+                "_adopt/move-list.md": _make_move_list(
+                    [("`notes/a.md`", "`clients/a.md`")],
+                    approved="yes, 2027-01-04",
+                    rewritten=["rewrite.md"],
+                ),
+            },
+        )
+        # Remove notes/ for the "folder without a row is gone" case.
+        (self.folder / "notes/a.md").unlink()
+        (self.folder / "notes").rmdir()
+        write_files(
+            self.folder,
+            {
+                "readme.md": (
+                    "# Directory\n\nDetails about this folder.\n\n"
+                    "- [Copied](clients/a.md)\n- [Folder](missing-dir/)\n"
+                    "- [Broken](still-missing.md)\n"
+                ),
+            },
+        )
+        result = self.run_check("--json")
+        self.assertEqual(result.code, 0, result.output + result.errors)
+
+    def test_copied_target_accepts_old_and_new_link(self) -> None:
+        """FSD-006.17: target at both places accepts old or new link."""
+        write_files(
+            self.folder,
+            {
+                "old_link.md": "- [A](notes/a.md)\n",
+                "new_link.md": "- [A](notes/a.md)\n",
+                "notes/a.md": "A.\n",
+            },
+        )
+        _record_links(self.folder)
+        write_files(
+            self.folder,
+            {
+                "AGENTS.md": "# Top\n\n- [Clients](clients/)\n",
+                "clients/a.md": "A.\n",
+                "new_link.md": "- [A](clients/a.md)\n",
+                "_adopt/move-list.md": _make_move_list(
+                    [("`notes/a.md`", "`clients/a.md`")],
+                    approved="yes, 2027-01-04",
+                ),
+            },
+        )
+        result = self.run_check("--json")
+        self.assertEqual(result.code, 0, result.output + result.errors)
+
+    def test_bad_json_and_unreadable_move_list_never_crash(self) -> None:
+        """FSD-006.16: Bad files give a message."""
+        write_files(
+            self.folder,
+            {
+                "a.md": "A.\n",
+                "_adopt/links-before.json": "{not json",
+                "_adopt/move-list.md": _make_move_list([("`a.md`", "`b.md`")]),
+            },
+        )
+        bad_json = self.run_check()
+        self.assertEqual(bad_json.code, 1)
+        self.assertIn("Make it with check_links.py and --graph.", bad_json.output)
+
+        (self.folder / "_adopt/move-list.md").write_bytes(b"\xff\xfe\x00")
+        unreadable = self.run_check("--json")
+        self.assertEqual(unreadable.code, 1)
+        rules = {item["rule"] for item in json.loads(unreadable.output)["findings"]}
+        self.assertIn("read", rules)
+
+    def test_wikilink_in_code_is_ignored_and_variants_match(self) -> None:
+        """FSD-006.16: Links by name are found."""
+        write_files(
+            self.folder,
+            {
+                "readme.md": (
+                    "Ignore `[[safe]]`.\n"
+                    "```\n[[also_safe]]\n```\n"
+                    "Match [[alpha.md]] and [[notes/beta]].\n"
+                ),
+                "safe.md": "S.\n",
+                "also_safe.md": "A.\n",
+                "alpha.md": "Alpha.\n",
+                "notes/beta.md": "Beta.\n",
+            },
+        )
+        _record_links(self.folder)
+        write_files(
+            self.folder,
+            {
+                "_adopt/move-list.md": _make_move_list(
+                    [
+                        ("`safe.md`", "`safe2.md`"),
+                        ("`also_safe.md`", "`also_safe2.md`"),
+                        ("`alpha.md`", "`alpha2.md`"),
+                        ("`notes/beta.md`", "`clients/beta2.md`"),
+                    ]
+                )
+            },
+        )
+        result = self.run_check()
+        self.assertEqual(result.code, 1)
+        self.assertNotIn("`safe.md`", result.output)
+        self.assertNotIn("`also_safe.md`", result.output)
+        self.assertIn(
+            "`alpha.md` can't get a new name: readme.md finds it with [[alpha.md]].",
+            result.output,
+        )
+        self.assertIn(
+            "`notes/beta.md` can't get a new name: readme.md finds it with [[notes/beta]].",
+            result.output,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class MoveListSafety(CheckTest):
+    """Cases in which a file could get lost, or moved by mistake."""
+
+    def adopt(self, files: dict[str, str], *rows: tuple[str, str], **parts: object) -> None:
+        """Record the files that are there, and write a move list."""
+        write_files(self.folder, files)
+        _record_links(self.folder)
+        table = [(f"`{old}`", f"`{new}`") for old, new in rows]
+        write_files(self.folder, {"_adopt/move-list.md": _make_move_list(table, **parts)})
+
+    def test_a_lost_file_is_seen_behind_the_one_that_replaced_it(self) -> None:
+        """FSD-006.17, R1.11: Another file at the old place isn't it."""
+        rows = (("a.md", "b.md"), ("b.md", "c.md"))
+        self.adopt({"a.md": "A\n", "b.md": "B\n"}, *rows, approved="yes, 2027-01-04")
+        (self.folder / "a.md").replace(self.folder / "b.md")
+        result = self.run_check()
+        self.assertIn("b.md: this file is gone", result.output)
+        self.assertNotIn("a.md: this file is gone", result.output)
+
+    def test_links_follow_files_that_swap_their_names(self) -> None:
+        """FSD-006.17, R1.11: The old place may hold another file."""
+        page = "[A](a.md)\n"
+        rows = (("a.md", "b.md"), ("b.md", "a.md"))
+        files = {"page.md": page, "a.md": "A\n", "b.md": "B\n"}
+        self.adopt(files, *rows, ("page.md", "p.md"), approved="yes, 2027-01-04")
+        (self.folder / "page.md").unlink()
+        write_files(self.folder, {"p.md": page, "a.md": "B\n", "b.md": "A\n"})
+        expected = (
+            "p.md:1: this link led to a.md, so it should lead to b.md now. It leads to a.md."
+        )
+        self.assertIn(expected, self.run_check().output)
+
+    def test_links_follow_folders_that_take_another_ones_name(self) -> None:
+        """FSD-006.17, R1.11: The same goes for folders."""
+        files = {"page.md": "[N](notes/)\n", "notes/a.md": "A\n", "clients/b.md": "B\n"}
+        rows = (("notes/", "archive/"), ("clients/", "notes/"))
+        self.adopt(files, *rows, approved="yes, 2027-01-04")
+        (self.folder / "notes").rename(self.folder / "archive")
+        (self.folder / "clients").rename(self.folder / "notes")
+        self.assertIn("so it should lead to archive now", self.run_check().output)
+
+    def test_a_file_that_nobody_recorded_is_protected_too(self) -> None:
+        """FSD-006.16, R10.04: What git ignores still counts."""
+        self.adopt({"notes/a.md": "A\n"}, ("notes/", "clients/"))
+        write_files(self.folder, {"notes/tour.mp4": "film"})
+        self.assertIn("`notes/tour.mp4` is protected: it's media.", self.run_check().output)
+
+    def test_protected_lines_are_read_generously(self) -> None:
+        """FSD-006.16, R10.04: A small slip doesn't unprotect files."""
+        for entry in ("`receipts`", "`receipts/`", "`*.PDF`", "`.pdf`"):
+            with self.subTest(entry):
+                files = {"receipts/a.pdf": "x"}
+                self.adopt(files, ("receipts/", "kit/"), protected=[f"{entry}: kept."])
+                expected = "`receipts/a.pdf` is protected: it's on the list of protected files."
+                self.assertIn(expected, self.run_check().output)
+
+    def test_a_protected_line_that_says_nothing_is_named(self) -> None:
+        """FSD-006.16, R10.04: Nobody thinks a file is safe if not."""
+        for entry in ("receipts/: the bookkeeper's.", "`clients/*/photos/`: photos."):
+            with self.subTest(entry):
+                self.adopt({"a.md": "A\n"}, ("a.md", "b.md"), protected=[entry])
+                result = self.run_check()
+                self.assertEqual(result.code, 1)
+                self.assertIn("this line protects nothing yet.", result.output)
+
+    def test_rows_below_an_empty_line_count(self) -> None:
+        """FSD-006.16, R10.04: No row goes unchecked."""
+        self.adopt({"a.md": "A\n", "b.jpg": "b"}, ("a.md", "c.md"))
+        page = self.folder / "_adopt/move-list.md"
+        text = page.read_text(encoding="utf-8")
+        text = text.replace("`c.md` |\n", "`c.md` |\n\n| `b.jpg` | `d.jpg` |\n")
+        page.write_text(text, encoding="utf-8", newline="\n")
+        self.assertIn("`b.jpg` is protected: it's media.", self.run_check().output)
+
+    def test_an_empty_folder_is_no_move(self) -> None:
+        """FSD-006.21: The new place may be there already."""
+        self.adopt({"notes/a.md": "A\n"}, ("notes/", "clients/"))
+        (self.folder / "clients").mkdir()
+        result = self.run_check()
+        self.assertEqual(result.code, 0, result.output)
+        self.assertIn("nothing on the move list has moved yet", result.output)
+
+    def test_only_the_capitals_can_change(self) -> None:
+        """FSD-006.16: On some systems both names open the same file."""
+        self.adopt({"readme.md": "A\n"}, ("readme.md", "README.md"))
+        result = self.run_check()
+        self.assertEqual(result.code, 0, result.output)
+        (self.folder / "readme.md").rename(self.folder / "README.md")
+        self.assertIn("`readme.md` has moved, but", self.run_check().output)
+
+    def test_a_move_list_that_git_ignores_is_checked(self) -> None:
+        """FSD-006.16: A private folder isn't a way around the rules."""
+        with git_repository() as folder:
+            self.folder = folder
+            self.adopt({"a.jpg": "A", ".gitignore": "_adopt/\n"}, ("a.jpg", "b.jpg"))
+            self.assertIn("`a.jpg` is protected: it's media.", self.run_check().output)

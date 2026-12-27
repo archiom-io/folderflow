@@ -517,6 +517,7 @@ class Block(NamedTuple):
     line: int
     text: str
     is_paragraph: bool = True
+    kind: str = "paragraph"
 
 
 class Hidden(NamedTuple):
@@ -699,6 +700,7 @@ def split_blocks(lines: list[str]) -> Iterator[Block]:
     first = 0
     previous_quotes = 0
     in_table = False
+    table_rule_line = 0
     for number, line in enumerate(lines, start=1):
         quotes, body = split_quote(line)
         heading = read_heading(without_list_marks(body))
@@ -715,11 +717,18 @@ def split_blocks(lines: list[str]) -> Iterator[Block]:
             paragraph = []
         previous_quotes = quotes
         if in_table or starts_table:
-            in_table = True
+            if starts_table:
+                in_table = True
+                table_rule_line = number + 1
+                kind = "table-head"
+            elif number == table_rule_line:
+                kind = "table-rule"
+            else:
+                kind = "table-row"
             for cell in split_cells(body):
-                yield Block(number, cell, is_paragraph=False)
+                yield Block(number, cell, is_paragraph=False, kind=kind)
         elif heading:
-            yield Block(number, heading[1], is_paragraph=False)
+            yield Block(number, heading[1], is_paragraph=False, kind="heading")
         elif not is_line and without_list_marks(body).strip():
             first = first if paragraph else number
             paragraph.append(without_list_marks(body) if is_item else body)
@@ -727,10 +736,10 @@ def split_blocks(lines: list[str]) -> Iterator[Block]:
         yield Block(first, "\n".join(paragraph))
 
 
-def read_list(page: Page, title: str) -> list[tuple[int, str]]:
-    """Return the items of the lists under "## title", with lines."""
+def read_list_ranges(page: Page, title: str) -> list[tuple[int, int, str]]:
+    """Return (start, end, text) for list items under "## title"."""
     levels = {heading.line: heading for heading in page.headings}
-    items: list[tuple[int, str]] = []
+    items: list[tuple[int, int, str]] = []
     is_inside = is_item = after_gap = False
     for number, line in enumerate(page.lines, start=1):
         if heading := levels.get(number):
@@ -739,15 +748,21 @@ def read_list(page: Page, title: str) -> list[tuple[int, str]]:
                 name = read_words(heading.text).strip().lower()
                 is_inside = heading.level == 2 and name == title.lower()
         elif is_inside and line[:2].strip() and LIST_MARK.match(line):
-            items.append((number, without_list_marks(line)))
+            items.append((number, number, without_list_marks(line)))
             is_item = True
         elif line.strip():
             # After an empty line, only indented text is still the item.
             is_item = is_item and (line[0] in " \t" or not after_gap)
             if is_item:
-                items[-1] = (items[-1][0], f"{items[-1][1]}\n{line.strip()}")
+                first, _, text = items[-1]
+                items[-1] = (first, number, f"{text}\n{line.strip()}")
         after_gap = not line.strip()
     return items
+
+
+def read_list(page: Page, title: str) -> list[tuple[int, str]]:
+    """Return the items of the lists under "## title", with lines."""
+    return [(start, text) for start, _, text in read_list_ranges(page, title)]
 
 
 # Markdown, inside a line
@@ -1360,6 +1375,54 @@ def find_flows(workspace: Workspace) -> dict[str, list[str]]:
     }
 
 
+class Runs(NamedTuple):
+    """The runs of a workspace, their stages, and which have files."""
+
+    begun: list[str]
+    not_begun: list[str]
+    stages: dict[str, list[str]]
+    with_files: set[tuple[str, str]]
+
+
+def find_runs(workspace: Workspace) -> Runs:
+    """Find every run, and which of its stages have files."""
+    run_folders = sorted(
+        folder for folder in workspace.folders if posixpath.dirname(folder) == "runs"
+    )
+    run_set = set(run_folders)
+    children: dict[str, set[str]] = {folder: set() for folder in run_folders}
+    folder_set = set(workspace.folders)
+    file_set = set(workspace.files)
+    with_files: set[tuple[str, str]] = set()
+    for path in (*workspace.files, *workspace.folders):
+        if not path.startswith("runs/"):
+            continue
+        parts = path.split("/", 3)
+        if len(parts) < 3:
+            continue
+        run_folder = f"{parts[0]}/{parts[1]}"
+        if run_folder not in run_set:
+            continue
+        children[run_folder].add(parts[2])
+        if len(parts) == 4 and path in file_set:
+            with_files.add((run_folder, parts[2]))
+    begun: list[str] = []
+    not_begun: list[str] = []
+    stages: dict[str, list[str]] = {}
+    for folder in run_folders:
+        direct = children[folder]
+        if not direct:
+            continue
+        if direct == {"inputs"} and f"{folder}/inputs" in folder_set:
+            not_begun.append(folder)
+            continue
+        begun.append(folder)
+        stages[folder] = sorted(
+            name for name in direct if STAGE.fullmatch(name) and f"{folder}/{name}" in folder_set
+        )
+    return Runs(begun, not_begun, stages, with_files)
+
+
 class Verdict(NamedTuple):
     """What a gate decided: "pass", "fail" or "unclear"."""
 
@@ -1651,7 +1714,7 @@ def compare_input(workspace: Workspace, path: str, recorded: str) -> str:
         return "unknown"
 
 
-def _strip_outer_pipes(row: str) -> str:
+def strip_outer_pipes(row: str) -> str:
     """Return a Markdown table row without its outer pipes."""
     stripped = row.strip()
     if stripped.startswith("|"):
@@ -1665,7 +1728,7 @@ def _strip_outer_pipes(row: str) -> str:
 
 def _table_cells(row: str) -> list[str]:
     """Return the trimmed cells of a Markdown table row."""
-    return [cell.strip() for cell in split_cells(_strip_outer_pipes(row))]
+    return [cell.strip() for cell in split_cells(strip_outer_pipes(row))]
 
 
 def find_inputs_table(
@@ -1775,6 +1838,21 @@ def read_record(text: str, path: str = "run.md") -> RunRecord:
             problems.append(Finding("run", path, line_number, BAD_RECORD_MESSAGE))
         inputs.append(RecordedInput(line_number, input_path, recorded))
     return RunRecord(flow, inputs, problems)
+
+
+def choose_flow(record: RunRecord | None, flows: dict[str, list[str]]) -> tuple[str | None, str]:
+    """Return the flow a run belongs to, or why nobody knows it.
+
+    The reason is "", "missing" when run.md names an absent flow, or
+    "unclear" when run.md names none and there isn't just one flow.
+    """
+    if record is not None and record.flow is not None:
+        if record.flow in flows:
+            return record.flow, ""
+        return None, "missing"
+    if len(flows) == 1:
+        return next(iter(flows)), ""
+    return None, "unclear"
 
 
 # Reporting

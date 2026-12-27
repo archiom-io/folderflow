@@ -17,10 +17,12 @@ from _common import (
     UnreadableError,
     Workspace,
     build_parser,
+    choose_flow,
     compare_input,
     find_flows,
     find_links,
     find_place,
+    find_runs,
     open_workspace,
     print_report,
     read_checker,
@@ -59,29 +61,6 @@ class RunStatus(NamedTuple):
     changes: list[tuple[str, str]] | None
     missing_record_reason: str
     change_lines: list[str]
-
-
-def find_runs(workspace: Workspace) -> tuple[list[str], list[str]]:
-    """Return begun runs and runs that only hold inputs/."""
-    run_folders = sorted(
-        folder for folder in workspace.folders if posixpath.dirname(folder) == "runs"
-    )
-    begun: list[str] = []
-    not_begun: list[str] = []
-    entries = (*workspace.files, *workspace.folders)
-    folder_set = set(workspace.folders)
-    for folder in run_folders:
-        prefix = f"{folder}/"
-        children = {
-            path[len(prefix) :].split("/", 1)[0] for path in entries if path.startswith(prefix)
-        }
-        if not children:
-            continue
-        if children == {"inputs"} and f"{folder}/inputs" in folder_set:
-            not_begun.append(folder)
-        else:
-            begun.append(folder)
-    return begun, not_begun
 
 
 def is_in_write_scope(path: str, write_places: list[str]) -> bool:
@@ -150,15 +129,14 @@ class StatusReader:
         return record, ""
 
     def _choose_flow(self, run_folder: str, record: RunRecord | None) -> str | None:
-        if record is not None and record.flow is not None:
-            if record.flow in self._flows:
-                return record.flow
+        flow, reason = choose_flow(record, self._flows)
+        if flow is not None:
+            return flow
+        if reason == "missing" and record is not None:
             shown = record.flow or "."
             message = f"this run belongs to {shown}, and there is no such flow."
             self.findings.append(Finding("run", f"{run_folder}/run.md", None, message))
             return None
-        if len(self._flows) == 1:
-            return next(iter(self._flows))
         message = "nothing says which flow this run belongs to. Add `flow:` to its run.md."
         self.findings.append(Finding("run", run_folder, None, message))
         return None
@@ -319,13 +297,13 @@ def main(argv: list[str] | None = None) -> int:
     workspace = open_workspace(parser, arguments)
     workspace.skip_inner_workspaces()
 
-    begun, not_begun = find_runs(workspace)
+    runs = find_runs(workspace)
     reader = StatusReader(workspace)
-    statuses = [reader.read_run(run_folder) for run_folder in begun]
+    statuses = [reader.read_run(run_folder) for run_folder in runs.begun]
     if statuses and not arguments.json:
         for status in statuses:
             print(*format_run_status(status), sep="\n", end="\n\n")
-    notes = [f"Not begun yet: {', '.join(not_begun)}."] if not_begun else []
+    notes = [f"Not begun yet: {', '.join(runs.not_begun)}."] if runs.not_begun else []
     report = Report(
         tool="status",
         checked={"run": len(statuses)},

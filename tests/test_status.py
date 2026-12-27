@@ -456,6 +456,23 @@ class ErrorsAndEdgeCases(StatusTest):
         self.assertEqual(result.code, 0, result.output + result.errors)
         self.assertIn("0 findings. Checked 1 run.", result.output)
 
+    def test_uses_shared_find_runs_and_choose_flow(self) -> None:
+        """FSD-007.9, R6.02: status uses shared run and flow helpers."""
+        write_files(
+            self.folder,
+            {
+                "flow/01-a/BRIEF.md": "# A\n",
+                "runs/r1/01-a/verdict.md": "pass\n",
+                "runs/r2/inputs/in.md": "x\n",
+            },
+        )
+        result = self.check()
+        self.assertEqual(result.code, 0, result.output + result.errors)
+        self.assertIn("runs/r1: finished", result.output)
+        self.assertIn("Not begun yet: runs/r2.", result.output)
+        self.assertEqual(status.find_runs.__module__, "_common")
+        self.assertEqual(status.choose_flow.__module__, "_common")
+
 
 if __name__ == "__main__":
     unittest.main()
