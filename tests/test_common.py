@@ -67,7 +67,8 @@ class Arguments(ToolTest):
         for name, tool in TOOLS.items():
             with self.subTest(name):
                 self.assertEqual(run_main(tool).code, 2)
-                result = run_main(tool, self.folder / "my-clients")
+                extra = ("run-1",) if name == "new_run" else ()
+                result = run_main(tool, self.folder / "my-clients", *extra)
                 self.assertEqual((result.code, result.output), (2, ""))
                 self.assertIn(f"{name}.py: error: ", result.errors)
                 self.assertIn("my-clients: there is no folder with this name", result.errors)
@@ -78,7 +79,8 @@ class Arguments(ToolTest):
         write_files(self.folder, {"notes.md": "# Notes\n"})
         for name, tool in TOOLS.items():
             with self.subTest(name):
-                result = run_main(tool, self.folder / "notes.md")
+                extra = ("run-1",) if name == "new_run" else ()
+                result = run_main(tool, self.folder / "notes.md", *extra)
                 self.assertEqual((result.code, result.output), (2, ""))
                 self.assertIn("notes.md: this is a file, not a folder", result.errors)
 
@@ -86,9 +88,10 @@ class Arguments(ToolTest):
         """FSD-002.2, R2.01: Flags are known and written in full."""
         write_files(self.folder, GOOD)
         for name, tool in TOOLS.items():
+            extra = ("run-1",) if name == "new_run" else ()
             for wrong in (["--quick"], ["--allow"], ["another-folder"]):
                 with self.subTest(name, wrong=wrong):
-                    result = run_main(tool, self.folder, *wrong)
+                    result = run_main(tool, self.folder, *extra, *wrong)
                     self.assertEqual((result.code, result.output), (2, ""))
                     self.assertIn(f"unrecognized arguments: {wrong[0]}", result.errors)
         self.assertEqual(self.check("--graph").code, 2)
@@ -96,6 +99,8 @@ class Arguments(ToolTest):
     def test_nothing_to_check_is_a_failure(self) -> None:
         """FSD-002.3, R2.02: An empty check isn't a good one."""
         for name, tool in TOOLS.items():
+            if name == "new_run":
+                continue
             with self.subTest(name):
                 result = run_main(tool, self.folder)
                 self.assertEqual(result.code, 1)
@@ -107,6 +112,8 @@ class Arguments(ToolTest):
     def test_empty_can_be_allowed(self) -> None:
         """FSD-002.3, R2.02: A flag makes that fine."""
         for name, tool in TOOLS.items():
+            if name == "new_run":
+                continue
             with self.subTest(name):
                 result = run_main(tool, self.folder, "--allow-empty")
                 self.assertEqual((result.code, result.errors), (0, ""))
@@ -427,14 +434,23 @@ class Output(ToolTest):
         run_main(TOOLS["build_listing"], everything, "--collection", ".")
         for name, tool in TOOLS.items():
             with self.subTest(name):
-                result = run_main(tool, everything, "--json")
+                if name == "new_run":
+                    target = self.folder / "for-new-run"
+                    write_files(target, {"flow/01-a/BRIEF.md": "# A\n", "kit/templates/a.md": ""})
+                    result = run_main(tool, target, "run-1", "--json")
+                    expected_skipped = []
+                elif name == "status":
+                    result = run_main(tool, everything, "--allow-empty", "--json")
+                    expected_skipped = [{"path": "kit/templates", "reason": "a template folder"}]
+                else:
+                    result = run_main(tool, everything, "--json")
+                    expected_skipped = [{"path": "kit/templates", "reason": "a template folder"}]
                 self.assertEqual(result.errors, "")
                 found = json.loads(result.output)
                 self.assertEqual((found["tool"], found["format"]), (name, 1))
                 self.assertIs(found["ok"], result.code == 0)
                 self.assertTrue(all(type(number) is int for number in found["checked"].values()))
-                skipped = [{"path": "kit/templates", "reason": "a template folder"}]
-                self.assertEqual((found["skipped"], found["notices"]), (skipped, []))
+                self.assertEqual((found["skipped"], found["notices"]), (expected_skipped, []))
         finding = {
             "rule": "link",
             "path": "a.md",
@@ -475,6 +491,8 @@ class Output(ToolTest):
         pieces = ["<a ", "<!--", "<a b='", "[", "![", "[a](", "[a](<", "`a``", "> ", "- "]
         pieces += ["|a", "# [", "[a]: b\n", "a\n=\n", "\\", "*a _b ", "(", "[a][", "&"]
         for name, tool in TOOLS.items():
+            if name == "new_run":
+                continue
             for piece in pieces:
                 write_files(self.folder, {"odd.md": (piece * 60_000)[:60_000]})
                 with self.subTest(name, piece=piece):

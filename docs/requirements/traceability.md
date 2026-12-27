@@ -48,9 +48,9 @@ A planned test may wait, but not for ever. It counts as missing once its version
 | R2.03 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 6 | [test_common.py](../../tests/test_common.py), [test_repo_rules.py](../../tests/test_repo_rules.py), [test_tools.py](../../tests/test_tools.py) | v0.1.0 |
 | R2.04 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 7–8 | [test_common.py](../../tests/test_common.py) | v0.1.0 |
 | R2.05 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 10 | [test_common.py](../../tests/test_common.py), [test_repo_rules.py](../../tests/test_repo_rules.py) | v0.1.0 |
-| R2.06 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 14, 17; [FSD-004](../specs/fsd/FSD-004-build-listing.md): 14; [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 7 | [test_build_listing.py](../../tests/test_build_listing.py), [test_check_links.py](../../tests/test_check_links.py), [test_common.py](../../tests/test_common.py), more planned | v0.1.0 |
+| R2.06 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 14, 17; [FSD-004](../specs/fsd/FSD-004-build-listing.md): 14; [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 7 | [test_build_listing.py](../../tests/test_build_listing.py), [test_check_links.py](../../tests/test_check_links.py), [test_common.py](../../tests/test_common.py), [test_new_run.py](../../tests/test_new_run.py), [test_status.py](../../tests/test_status.py) | v0.1.0 |
 | R2.07 | S | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 15–16 | [test_common.py](../../tests/test_common.py) | v0.1.0 |
-| R2.08 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 9, 11–13, 19; [FSD-003](../specs/fsd/FSD-003-check-links.md): 8; [FSD-006](../specs/fsd/FSD-006-check.md): 20; [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 15 | [test_check_links.py](../../tests/test_check_links.py), [test_common.py](../../tests/test_common.py), [test_verify_quotes.py](../../tests/test_verify_quotes.py), more planned | v0.1.0 |
+| R2.08 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 9, 11–13, 19; [FSD-003](../specs/fsd/FSD-003-check-links.md): 8; [FSD-006](../specs/fsd/FSD-006-check.md): 20; [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 15 | [test_check_links.py](../../tests/test_check_links.py), [test_common.py](../../tests/test_common.py), [test_new_run.py](../../tests/test_new_run.py), [test_status.py](../../tests/test_status.py), [test_verify_quotes.py](../../tests/test_verify_quotes.py), more planned | v0.1.0 |
 | R3.01 | M | [FSD-003](../specs/fsd/FSD-003-check-links.md): 1, 5–7, 9–11, 13 | [test_check_links.py](../../tests/test_check_links.py) | v0.1.0 |
 | R3.02 | M | [FSD-003](../specs/fsd/FSD-003-check-links.md): 2–4 | [test_check_links.py](../../tests/test_check_links.py) | v0.1.0 |
 | R3.03 | S | [FSD-003](../specs/fsd/FSD-003-check-links.md): 14 | [test_check_links.py](../../tests/test_check_links.py) | v0.1.0 |
@@ -63,8 +63,8 @@ A planned test may wait, but not for ever. It counts as missing once its version
 | R5.03 | M | [FSD-005](../specs/fsd/FSD-005-verify-quotes.md): 4, 8 | [test_verify_quotes.py](../../tests/test_verify_quotes.py) | v0.1.0 |
 | R5.04 | L | none | planned | v0.4.0 |
 | R6.01 | M | [FSD-006](../specs/fsd/FSD-006-check.md): 1 | planned | v0.1.0 |
-| R6.02 | M | [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 9–11, 13–14 | planned | v0.1.0 |
-| R6.03 | S | [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 1–6, 8, 12 | [test_common.py](../../tests/test_common.py), more planned | v0.1.0 |
+| R6.02 | M | [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 9–11, 13–14 | [test_status.py](../../tests/test_status.py) | v0.1.0 |
+| R6.03 | S | [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 1–6, 8, 12 | [test_common.py](../../tests/test_common.py), [test_new_run.py](../../tests/test_new_run.py), [test_status.py](../../tests/test_status.py) | v0.1.0 |
 | R6.04 | L | none | planned | later |
 | R7.01 | S | none | planned | v0.2.0 |
 | R7.02 | S | none | planned | v0.2.0 |
@@ -98,7 +98,7 @@ A planned test may wait, but not for ever. It counts as missing once its version
 | R10.07 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 27 | a person | v0.1.0 |
 | R10.08 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 28 | [test_presets.py](../../tests/test_presets.py) | v0.1.0 |
 | R10.09 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 35–36 | WT-07 | v0.1.0 |
-| R10.10 | S | [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 3 | planned | v0.1.0 |
+| R10.10 | S | [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 3 | [test_new_run.py](../../tests/test_new_run.py) | v0.1.0 |
 | R10.11 | S | none | [test_repo_rules.py](../../tests/test_repo_rules.py) | v0.1.0 |
 | R10.12 | S | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 30 | planned | v0.2.0 |
 | R10.13 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 23, 26 | [test_presets.py](../../tests/test_presets.py), WT-02 | v0.1.0 |
@@ -108,7 +108,7 @@ A planned test may wait, but not for ever. It counts as missing once its version
 
 **73 requirements:** 63 for v0.1.0, 5 for v0.2.0, 1 for v0.3.0, 3 for v0.4.0, 1 for later.
 
-**139 statements in the specs:** 74 tested, 23 for people to check, 42 with tests still planned.
+**139 statements in the specs:** 89 tested, 23 for people to check, 27 with tests still planned.
 
 <!-- Table: end. -->
 

@@ -4,6 +4,7 @@ How it behaves is written down in FSD-002. It isn't a tool itself.
 """
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -16,6 +17,7 @@ import sys
 import unicodedata
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterable, Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import unquote
@@ -45,6 +47,11 @@ NAMES_SHOWN = 10
 class UnreadableError(Exception):
     """A file that can't be read as text. The message says why."""
 
+    def __init__(self, message: str, path: str = "") -> None:
+        """Keep the message and, if known, the path that failed."""
+        super().__init__(message)
+        self.path = path
+
 
 class Finding(NamedTuple):
     """One thing that needs attention."""
@@ -65,19 +72,27 @@ class Skipped(NamedTuple):
 # Starting a tool
 
 
-def build_parser(tool: str, description: str) -> argparse.ArgumentParser:
+def build_parser(
+    tool: str,
+    description: str,
+    *,
+    allow_empty: bool = True,
+    include_templates: bool = True,
+) -> argparse.ArgumentParser:
     """Return a parser with the arguments that every check has."""
     parser = argparse.ArgumentParser(
         prog=f"{tool}.py", description=description, allow_abbrev=False
     )
     parser.add_argument("folder", help="the workspace folder")
     parser.add_argument("--json", action="store_true", help="print the result as JSON")
-    parser.add_argument(
-        "--allow-empty", action="store_true", help="finding nothing to check is fine"
-    )
-    parser.add_argument(
-        "--include-templates", action="store_true", help="check template folders too"
-    )
+    if allow_empty:
+        parser.add_argument(
+            "--allow-empty", action="store_true", help="finding nothing to check is fine"
+        )
+    if include_templates:
+        parser.add_argument(
+            "--include-templates", action="store_true", help="check template folders too"
+        )
     parser.add_argument(
         "--include-ignored", action="store_true", help="read the files that git ignores too"
     )
@@ -314,7 +329,9 @@ def open_workspace(parser: argparse.ArgumentParser, arguments: argparse.Namespac
     if not Path(folder).is_dir():
         parser.error(f"{folder}: this is a file, not a folder")
     return Workspace(
-        folder, templates=arguments.include_templates, ignored=arguments.include_ignored
+        folder,
+        templates=getattr(arguments, "include_templates", False),
+        ignored=arguments.include_ignored,
     )
 
 
@@ -1360,6 +1377,406 @@ def read_verdict(text: str) -> Verdict:
     return Verdict("unclear")
 
 
+# Run records and names
+
+BIGGEST_INPUT = 16 * 1024 * 1024
+HASH_CHUNK = 1024 * 1024
+DATE_SLOP = 2
+BAD_NAME_CHARS = {
+    "<": "a less-than sign",
+    ">": "a greater-than sign",
+    ":": "a colon",
+    '"': "a quotation mark",
+    "/": "a slash",
+    "\\": "a backslash",
+    "|": "a vertical bar",
+    "?": "a question mark",
+    "*": "an asterisk",
+}
+RESERVED_NAMES = frozenset(
+    {
+        "CON",
+        "PRN",
+        "AUX",
+        "NUL",
+        *(f"COM{number}" for number in range(1, 10)),
+        *(f"LPT{number}" for number in range(1, 10)),
+    }
+)
+ISO_UTC = r"([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)"
+HASH_RECORD = re.compile(r"sha256:([0-9a-f]{64})")
+LARGE_RECORD = re.compile(rf"size:([0-9]+) modified:{ISO_UTC} \(over 16 MB\)")
+FOLDER_RECORD = re.compile(r"files:([0-9]+) sha256:([0-9a-f]{64})")
+HAND_FILE_RECORD = re.compile(rf"size:([0-9]+) modified:{ISO_UTC} \(no Python\)")
+HAND_FOLDER_RECORD = re.compile(r"files:([0-9]+) \(no Python\)")
+BAD_RECORD_MESSAGE = (
+    'this doesn\'t say how the file was recorded. Write it as the format says, or "not recorded".'
+)
+
+
+class RecordedInput(NamedTuple):
+    """One line of the Inputs table in a run record."""
+
+    line: int
+    path: str
+    recorded: str
+
+
+class RunRecord(NamedTuple):
+    """What a run record holds, and any problems found reading it."""
+
+    flow: str | None
+    inputs: list[RecordedInput]
+    problems: list[Finding]
+
+
+def find_name_problem(name: str) -> str:
+    """Say what Windows rejects in a name, or return empty text."""
+    hint = "Pick one like 2027-01-studio-tour"
+    if not name:
+        return f"this name is empty. {hint}"
+    if name in (".", ".."):
+        return f"this name is reserved. {hint}"
+    for character in name:
+        if character in BAD_NAME_CHARS:
+            return f"this name contains {BAD_NAME_CHARS[character]}. {hint}"
+        if unicodedata.category(character) == "Cc":
+            return f"this name contains a control character. {hint}"
+    if name.endswith("."):
+        return f"this name ends in a dot. {hint}"
+    if name.endswith(" "):
+        return f"this name ends in a space. {hint}"
+    stem = name.split(".", 1)[0].rstrip(" ").upper()
+    if stem in RESERVED_NAMES:
+        return f"this name is reserved on Windows. {hint}"
+    return ""
+
+
+def resolve_disk_path(workspace: Workspace, path: str) -> tuple[str, Path | None]:
+    """Walk a relative path on disk without following shortcuts.
+
+    The state is "file", "dir", "missing", "shortcut", "other" or
+    "error".
+    """
+    cleaned = path.rstrip("/")
+    if not cleaned or cleaned == ".":
+        return "dir", workspace.root
+    normalized = posixpath.normpath(cleaned)
+    if normalized == ".." or normalized.startswith("../") or cleaned.startswith("/"):
+        return "missing", None
+    current = workspace.root
+    for part in normalized.split("/"):
+        current /= part
+        try:
+            if not os.path.lexists(current):
+                return "missing", None
+            if is_shortcut(current):
+                return "shortcut", current
+        except OSError:
+            return "error", None
+    try:
+        details = current.lstat()
+    except OSError:
+        return "error", None
+    if stat.S_ISDIR(details.st_mode):
+        return "dir", current
+    if stat.S_ISREG(details.st_mode):
+        return "file", current
+    return "other", current
+
+
+def _format_mtime(mtime: float) -> str:
+    """Return a file's modification time in UTC ISO format."""
+    return datetime.fromtimestamp(int(mtime), tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _parse_mtime(stamp: str) -> int | None:
+    """Return the whole-second timestamp for a UTC ISO date, or None."""
+    try:
+        return int(datetime.fromisoformat(stamp).timestamp())
+    except ValueError:
+        return None
+
+
+def _hash_file(path: Path) -> str:
+    """Return the SHA-256 hex digest of a file, read in pieces."""
+    digest = hashlib.sha256()
+    with path.open("rb") as file:
+        while chunk := file.read(HASH_CHUNK):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def walk_ordinary_files(folder: Path) -> list[tuple[str, Path, os.stat_result]]:
+    """Return ordinary files below a folder, sorted by path."""
+    found: list[tuple[str, Path, os.stat_result]] = []
+    pending = [""]
+    while pending:
+        relative = pending.pop()
+        with os.scandir(folder / relative) as entries:
+            items = list(entries)
+        for entry in items:
+            entry_path = Path(entry.path)
+            if is_shortcut(entry_path):
+                continue
+            child = f"{relative}{entry.name}"
+            if entry.is_dir(follow_symlinks=False):
+                if entry.name != ".git":
+                    pending.append(f"{child}/")
+            else:
+                details = entry.stat(follow_symlinks=False)
+                if stat.S_ISREG(details.st_mode):
+                    found.append((child, entry_path, details))
+    found.sort(key=lambda item: item[0])
+    return found
+
+
+def _failing_path(folder: Path, prefix: str, error: OSError) -> str:
+    """Return the workspace path that failed during a folder walk."""
+    if error.filename is not None:
+        try:
+            rel = Path(os.fsdecode(error.filename)).relative_to(folder).as_posix()
+        except ValueError:
+            pass
+        else:
+            if rel == ".":
+                return prefix or "."
+            return f"{prefix}/{rel}" if prefix else rel
+    return prefix or "."
+
+
+def _hash_folder(folder: Path, prefix: str) -> tuple[int, str]:
+    """Return the file count and folder fingerprint of a folder."""
+    try:
+        files = walk_ordinary_files(folder)
+    except OSError as error:
+        rel = _failing_path(folder, prefix, error)
+        message = f"this folder can't be opened: {error.strerror}."
+        raise UnreadableError(message, rel) from error
+    lines: list[str] = []
+    for relative, path, details in files:
+        if details.st_size > BIGGEST_INPUT:
+            lines.append(f"{relative}\tsize:{details.st_size}\n")
+        else:
+            try:
+                lines.append(f"{relative}\t{_hash_file(path)}\n")
+            except OSError as error:
+                full_rel = f"{prefix}/{relative}" if prefix else relative
+                message = f"this file can't be opened: {error.strerror}."
+                raise UnreadableError(message, full_rel) from error
+    digest = hashlib.sha256("".join(lines).encode(errors="surrogateescape")).hexdigest()
+    return len(files), digest
+
+
+def _parse_recorded(recorded: str) -> tuple[str, tuple] | None:
+    """Parse a Recorded as cell, or return None if it isn't valid."""
+    if match := HASH_RECORD.fullmatch(recorded):
+        return "hash", (match[1],)
+    if match := FOLDER_RECORD.fullmatch(recorded):
+        return "folder", (int(match[1]), match[2])
+    if match := HAND_FOLDER_RECORD.fullmatch(recorded):
+        return "hand_folder", (int(match[1]),)
+    if match := LARGE_RECORD.fullmatch(recorded):
+        stamp = _parse_mtime(match[2])
+        return None if stamp is None else ("file_meta", (int(match[1]), stamp))
+    if match := HAND_FILE_RECORD.fullmatch(recorded):
+        stamp = _parse_mtime(match[2])
+        return None if stamp is None else ("file_meta", (int(match[1]), stamp))
+    return None
+
+
+def record_input(workspace: Workspace, path: str) -> str:
+    """Return the Recorded as text for a file or folder on disk."""
+    state, full = resolve_disk_path(workspace, path)
+    if state == "missing":
+        raise UnreadableError("this file or folder isn't there.", path)
+    if state == "shortcut":
+        raise UnreadableError("this is a shortcut, so it wasn't read.", path)
+    if state == "error" or full is None:
+        raise UnreadableError("this file or folder can't be opened.", path)
+    if state == "other":
+        raise UnreadableError("this isn't an ordinary file or folder.", path)
+    if state == "dir":
+        number, digest = _hash_folder(full, path.rstrip("/"))
+        return f"files:{number} sha256:{digest}"
+    try:
+        details = full.lstat()
+        if details.st_size > BIGGEST_INPUT:
+            stamp = _format_mtime(details.st_mtime)
+            return f"size:{details.st_size} modified:{stamp} (over 16 MB)"
+        return f"sha256:{_hash_file(full)}"
+    except OSError as error:
+        message = f"this file can't be opened: {error.strerror}."
+        raise UnreadableError(message, path) from error
+
+
+def compare_input(workspace: Workspace, path: str, recorded: str) -> str:
+    """Compare a recorded input with what's on disk right now.
+
+    Returns "same", "changed", "gone", "date" or "unknown".
+    """
+    text = recorded.strip()
+    if text == "not recorded":
+        return "unknown"
+    parsed = _parse_recorded(text)
+    if parsed is None:
+        return "unknown"
+    kind, values = parsed
+    state, full = resolve_disk_path(workspace, path)
+    if state == "missing":
+        return "gone"
+    if state in ("shortcut", "error", "other") or full is None:
+        return "unknown"
+    try:
+        if kind in ("folder", "hand_folder"):
+            if state != "dir":
+                return "changed"
+            if kind == "hand_folder":
+                return "same" if len(walk_ordinary_files(full)) == values[0] else "changed"
+            number, digest = _hash_folder(full, path.rstrip("/"))
+            return "same" if (number, digest) == values else "changed"
+        if state != "file":
+            return "changed"
+        if kind == "hash":
+            return "same" if _hash_file(full) == values[0] else "changed"
+        details = full.lstat()
+        size, recorded_time = values
+        if details.st_size != size:
+            return "changed"
+        # Some disks, such as USB sticks, round dates to two seconds.
+        if abs(int(details.st_mtime) - recorded_time) > DATE_SLOP:
+            return "date"
+        return "same"
+    except (OSError, UnreadableError):
+        return "unknown"
+
+
+def _strip_outer_pipes(row: str) -> str:
+    """Return a Markdown table row without its outer pipes."""
+    stripped = row.strip()
+    if stripped.startswith("|"):
+        stripped = stripped[1:]
+    if stripped.endswith("|"):
+        slashes = len(stripped) - 1 - len(stripped[:-1].rstrip("\\"))
+        if slashes % 2 == 0:
+            stripped = stripped[:-1]
+    return stripped
+
+
+def _table_cells(row: str) -> list[str]:
+    """Return the trimmed cells of a Markdown table row."""
+    return [cell.strip() for cell in split_cells(_strip_outer_pipes(row))]
+
+
+def find_inputs_table(
+    lines: list[str], headings: list[Heading]
+) -> tuple[int, int, list[tuple[int, str]], tuple[int, str] | None]:
+    """Locate the table under "## Inputs".
+
+    Returns (start_line, last_line, data_rows, problem).
+    """
+    start, end = 0, 0
+    for heading in headings:
+        if start and not end and heading.level <= 2:
+            end = heading.line
+        elif not start and heading.level == 2:
+            name = read_words(heading.text).strip().lower()
+            start = heading.line if name == "inputs" else 0
+    if not start:
+        return 0, 0, [], (1, "there is no Inputs section here. Add `## Inputs` with a table.")
+    end = end or len(lines) + 1
+    header_line = 0
+    number = start + 1
+    while number < end:
+        line = lines[number - 1]
+        below = lines[number] if number < end - 1 else ""
+        if not line.strip():
+            number += 1
+            continue
+        if is_table_start(line, below):
+            header_line = number
+            last_line = number + 1
+            rows: list[tuple[int, str]] = []
+            row_number = number + 2
+            while row_number < end:
+                row = lines[row_number - 1]
+                if not row.strip() or read_heading(row) or LIST_MARK.match(row):
+                    break
+                if is_dividing_line(row):
+                    break
+                rows.append((row_number, row))
+                last_line = row_number
+                row_number += 1
+            return header_line, last_line, rows, None
+        if line.lstrip().startswith("|"):
+            problem = (
+                number,
+                "this table of inputs is broken. Start it with `| File | Recorded as |`"
+                " and `|---|---|`.",
+            )
+            return 0, 0, [], problem
+        number += 1
+    problem = (start, "there is no table of inputs here. Add a table with File and Recorded as.")
+    return 0, 0, [], problem
+
+
+def _read_input_path(record_path: str, line: int, cell: str) -> tuple[str, str]:
+    """Extract the workspace path from a table's File cell.
+
+    Returns (path, problem).
+    """
+    reader = LinkReader(Block(line, cell, is_paragraph=False), {})
+    reader.read()
+    if reader.links:
+        link = reader.links[0]
+        place = find_place(record_path, link)
+        if not place:
+            return "", "this link doesn't lead to a file or folder in the workspace."
+        return place, ""
+    raw = cell.strip()
+    if raw.startswith("`") and raw.endswith("`") and len(raw) >= 2:
+        raw = raw[1:-1].strip()
+    if not raw or raw.startswith("/") or ONE_COMPUTER.match(raw):
+        return "", "this doesn't name a file or folder in the workspace."
+    joined = join_path("", raw)
+    if not joined:
+        return "", "this leads outside the workspace."
+    return (f"{joined}/" if raw.endswith("/") else joined), ""
+
+
+def read_record(text: str, path: str = "run.md") -> RunRecord:
+    """Return the flow, recorded inputs and problems of a run record."""
+    normalized = text.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    header = read_header(normalized)
+    problems = [Finding("header", path, line, message) for line, message in header.problems]
+    raw_flow = header.fields.get("flow")
+    if isinstance(raw_flow, str) and raw_flow.strip():
+        flow: str | None = "" if raw_flow.strip() == "." else raw_flow.strip().strip("/")
+    else:
+        flow = None
+    page = read_page(normalized)
+    _, _, rows, table_problem = find_inputs_table(page.lines, page.headings)
+    if table_problem:
+        problems.append(Finding("run", path, table_problem[0], table_problem[1]))
+        return RunRecord(flow, [], problems)
+    inputs: list[RecordedInput] = []
+    for line_number, row in rows:
+        cells = _table_cells(row)
+        if len(cells) != 2:
+            message = "this row of the Inputs table is broken. Use `| File | Recorded as |`."
+            problems.append(Finding("run", path, line_number, message))
+            continue
+        input_path, path_problem = _read_input_path(path, line_number, cells[0])
+        if path_problem:
+            problems.append(Finding("run", path, line_number, path_problem))
+            continue
+        recorded = cells[1].strip()
+        if recorded != "not recorded" and _parse_recorded(recorded) is None:
+            problems.append(Finding("run", path, line_number, BAD_RECORD_MESSAGE))
+        inputs.append(RecordedInput(line_number, input_path, recorded))
+    return RunRecord(flow, inputs, problems)
+
+
 # Reporting
 
 
@@ -1397,7 +1814,7 @@ def print_report(report: Report, workspace: Workspace, arguments: argparse.Names
         {*workspace.findings, *report.findings},
         key=lambda finding: (finding.path, finding.line or 0, finding.rule, finding.message),
     )
-    is_failure = bool(report.empty) and not arguments.allow_empty
+    is_failure = bool(report.empty) and not getattr(arguments, "allow_empty", False)
     code = 1 if findings or is_failure else 0
     if arguments.json:
         result = {

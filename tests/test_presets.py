@@ -257,13 +257,14 @@ class Workspaces(unittest.TestCase):
     def test_workspaces_from_presets_pass_every_tool(self) -> None:
         """FSD-001.6, FSD-001.24, R10.01: set up, then checked."""
         # A new tool belongs in this test too.
-        self.assertEqual(sorted(TOOLS), ["build_listing", "check_links", "verify_quotes"])
+        extra = {"check_links": [], "new_run": ["2027-01-first-run"]}
+        known = ["build_listing", "check_links", "new_run", "status", "verify_quotes"]
+        self.assertEqual(sorted(TOOLS), known)
         for name in LAYOUTS:
             with self.subTest(preset=name), workspace_from(name) as workspace:
                 self.assertNotIn("preset.md", list_names(workspace))
                 for tool, script in TOOLS.items():
-                    empty = [] if tool == "check_links" else ["--allow-empty"]
-                    result = run_main(script, workspace, *empty)
+                    result = run_main(script, workspace, *extra.get(tool, ["--allow-empty"]))
                     self.assertEqual(result.code, 0, f"\n{tool}: {result.output}")
                 self.assertEqual(find_workspace_problems(workspace), [])
 
