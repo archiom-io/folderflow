@@ -11,6 +11,7 @@ from helpers import (
     Result,
     git_repository,
     load_script,
+    make_shortcut,
     run_main,
     write_files,
 )
@@ -202,6 +203,29 @@ class States(StatusTest):
         }
         self.assertEqual(after, before)
 
+    def test_next_stage_after_pass_and_nested_folder(self) -> None:
+        """FSD-007.9, R6.02: Pass sets next; skip subfolders."""
+        write_files(
+            self.folder,
+            {
+                "flow/01-a/BRIEF.md": "# A\n",
+                "flow/02-b/BRIEF.md": "# B\n",
+                "runs/r1/01-a/verdict.md": "pass\n",
+                "runs/r1/01-a/notes/draft.md": "hi\n",
+            },
+        )
+        result = self.check()
+        self.assertEqual(result.code, 0)
+        expected = (
+            "runs/r1: next is 02-b\n"
+            "  01-a: passed\n"
+            "  02-b: next\n"
+            "  Its inputs are unknown, because it has no run.md.\n"
+            "\n"
+            "0 findings. Checked 1 run.\n"
+        )
+        self.assertEqual(result.output, expected)
+
 
 class InputChanges(StatusTest):
     """Detecting changed, gone, dated and unknown inputs."""
@@ -316,6 +340,123 @@ class InputChanges(StatusTest):
         self.assertIn("    kit/voice.md has changed.\n", out)
         self.assertNotIn("clients", out)
         self.assertNotIn("log.md", out)
+
+    def test_write_scope_keeps_root_and_brief(self) -> None:
+        """FSD-007.12, R6.03: Root and brief stay checked."""
+        write_files(
+            self.folder,
+            {
+                "flow/01-a/BRIEF.md": (
+                    "# A\n\n## Writes\n\n- [This brief](BRIEF.md)\n\n"
+                    "## Write scope\n\n- [Root](../../)\n"
+                ),
+            },
+        )
+        result = run_main(new_run, self.folder, "r1")
+        self.assertEqual(result.code, 0, result.errors)
+        record = self.folder / "runs/r1/run.md"
+        record.write_text(
+            record.read_text(encoding="utf-8") + "| [.](../../) | not recorded |\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        brief = self.folder / "flow/01-a/BRIEF.md"
+        brief.write_text(
+            brief.read_text(encoding="utf-8") + "\nNote.\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        checked = self.check()
+        self.assertEqual(checked.code, 0)
+        self.assertIn("    ./: nothing was recorded to compare it with.\n", checked.output)
+        self.assertIn("    flow/01-a/BRIEF.md has changed.\n", checked.output)
+        data = json.loads(self.check("--json").output)
+        self.assertEqual(
+            data["runs"][0]["changes"],
+            [
+                {"path": "./", "change": "unknown"},
+                {"path": "flow/01-a/BRIEF.md", "change": "changed"},
+            ],
+        )
+
+    def test_changes_order_duplicates_and_bad_rows(self) -> None:
+        """FSD-007.12, R6.03: Changes sorted, single, valid."""
+        write_files(
+            self.folder,
+            {
+                "flow/01-a/BRIEF.md": "# A\n",
+                "kit/z.md": "old\n",
+                "kit/a.md": "gone\n",
+                "kit/u.md": "x\n",
+                "kit/bad.md": "x\n",
+            },
+        )
+        hash_z = hashlib.sha256(b"old\n").hexdigest()
+        hash_a = hashlib.sha256(b"gone\n").hexdigest()
+        write_files(
+            self.folder,
+            {
+                "runs/r1/run.md": (
+                    "---\nflow: flow\nstarted: 2027-01-11\n---\n\n# r1\n\n"
+                    "## Inputs\n\n| File | Recorded as |\n|---|---|\n"
+                    f"| [kit/z.md](../../kit/z.md) | sha256:{hash_z} |\n"
+                    f"| [kit/a.md](../../kit/a.md) | sha256:{hash_a} |\n"
+                    "| [kit/u.md](../../kit/u.md) | not recorded |\n"
+                    "| [kit/bad.md](../../kit/bad.md) | maybe |\n"
+                ),
+            },
+        )
+        write_files(self.folder, {"kit/z.md": "new\n"})
+        (self.folder / "kit/a.md").unlink()
+        result = self.check()
+        self.assertEqual(result.code, 1)
+        expected = (
+            "  Since this run began:\n"
+            "    kit/a.md is gone.\n"
+            "    kit/u.md: nothing was recorded to compare it with.\n"
+            "    kit/z.md has changed.\n"
+            "\n"
+            "runs/r1/run.md:15:"
+        )
+        self.assertIn(expected, result.output)
+        self.assertNotIn("couldn't be compared", result.output)
+        data = json.loads(self.check("--json").output)
+        self.assertEqual(
+            data["runs"][0]["changes"],
+            [
+                {"path": "kit/a.md", "change": "gone"},
+                {"path": "kit/u.md", "change": "unknown"},
+                {"path": "kit/z.md", "change": "changed"},
+            ],
+        )
+
+    def test_recorded_shortcut_says_cannot_compare(self) -> None:
+        """FSD-007.12, R6.03: Shortcut cannot be compared."""
+        write_files(
+            self.folder,
+            {
+                "flow/01-a/BRIEF.md": "# A\n",
+                "kit/target.md": "hello\n",
+                "kit/file.md": "hello\n",
+            },
+        )
+        digest = hashlib.sha256(b"hello\n").hexdigest()
+        write_files(
+            self.folder,
+            {
+                "runs/r1/run.md": (
+                    "---\nflow: flow\nstarted: 2027-01-11\n---\n\n# r1\n\n"
+                    "## Inputs\n\n| File | Recorded as |\n|---|---|\n"
+                    f"| [kit/file.md](../../kit/file.md) | sha256:{digest} |\n"
+                ),
+            },
+        )
+        (self.folder / "kit/file.md").unlink()
+        make_shortcut(self.folder / "kit/file.md", self.folder / "kit/target.md")
+        result = self.check()
+        self.assertEqual(result.code, 0)
+        self.assertIn("    kit/file.md couldn't be compared.\n", result.output)
+        self.assertNotIn("nothing was recorded", result.output)
 
 
 class ErrorsAndEdgeCases(StatusTest):
@@ -472,6 +613,80 @@ class ErrorsAndEdgeCases(StatusTest):
         self.assertIn("Not begun yet: runs/r2.", result.output)
         self.assertEqual(status.find_runs.__module__, "_common")
         self.assertEqual(status.choose_flow.__module__, "_common")
+
+    def test_unreadable_record_verdict_and_brief_fail(self) -> None:
+        """FSD-007.13, R6.02: Unreadable files exit 1."""
+        cases = (
+            ("verdict", "runs/r1/01-a/verdict.md", "  01-a: unclear\n"),
+            ("record", "runs/r1/run.md", "its run.md can't be read"),
+            ("brief", "flow/01-a/BRIEF.md", "runs/r1: waiting at 01-a\n"),
+        )
+        for label, bad_path, snippet in cases:
+            with self.subTest(label=label):
+                workspace = self.folder / label
+                write_files(
+                    workspace,
+                    {
+                        "flow/01-a/BRIEF.md": "# A\n",
+                        "runs/r1/01-a/out.md": "x\n",
+                    },
+                )
+                if label == "record":
+                    write_files(workspace, {"runs/r1/run.md": "---\nflow: flow\n---\n"})
+                target = workspace / bad_path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"\xff\xfe")
+                result = run_main(status, workspace)
+                self.assertEqual(result.code, 1)
+                self.assertIn(
+                    f"{bad_path}: this file isn't UTF-8 text. Save it again as UTF-8.",
+                    result.output,
+                )
+                self.assertIn(snippet, result.output)
+                as_json = json.loads(run_main(status, workspace, "--json").output)
+                self.assertEqual({item["rule"] for item in as_json["findings"]}, {"read"})
+
+    def test_missing_brief_and_blank_flow_in_record(self) -> None:
+        """FSD-007.13, FSD-007.14, R6.02: Missing brief/flow."""
+        missing_brief = self.folder / "missing-brief"
+        write_files(
+            missing_brief,
+            {
+                "flow/01-a/BRIEF.md": "# A\n",
+                "runs/r1/01-a/verdict.md": "pass\n",
+                "runs/r1/02-b/out.md": "x\n",
+                "runs/r1/run.md": (
+                    "---\nflow: flow\n---\n\n## Inputs\n\n| File | Recorded as |\n|---|---|\n"
+                ),
+            },
+        )
+        (missing_brief / "flow/02-b").mkdir(parents=True)
+        result = run_main(status, missing_brief)
+        self.assertEqual(result.code, 0)
+        self.assertIn("  02-b: waiting for its check\n", result.output)
+        self.assertIn("0 findings. Checked 1 run.\n", result.output)
+
+        blank_flow = self.folder / "blank-flow"
+        write_files(
+            blank_flow,
+            {
+                "alpha/01-a/BRIEF.md": "# A\n",
+                "beta/01-b/BRIEF.md": "# B\n",
+                "runs/r1/01-x/out.md": "x\n",
+                "runs/r1/run.md": (
+                    "---\nstarted: 2027-01-11\n---\n\n"
+                    "## Inputs\n\n| File | Recorded as |\n|---|---|\n"
+                ),
+            },
+        )
+        result = run_main(status, blank_flow)
+        self.assertEqual(result.code, 1)
+        self.assertIn(
+            "runs/r1: nothing says which flow this run belongs to. Add `flow:` to its run.md.",
+            result.output,
+        )
+        self.assertIn("  01-x: waiting for its check\n", result.output)
+        self.assertNotIn("and there is no such flow", result.output)
 
 
 if __name__ == "__main__":

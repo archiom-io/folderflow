@@ -150,7 +150,7 @@ class StatusReader:
             try:
                 text = self._workspace.read(verdict_path)
             except UnreadableError as error:
-                self.findings.append(Finding("verdict", verdict_path, None, str(error)))
+                self.findings.append(Finding("read", verdict_path, None, str(error)))
                 return StageStatus(stage, "unclear", None, None)
             verdict = read_verdict(text)
             if verdict.state == "pass":
