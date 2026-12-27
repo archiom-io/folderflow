@@ -8,19 +8,23 @@ What to check in a workspace, and how. Do this after setting one up, after adopt
 |---|---|
 | Every link leads somewhere, and every stage reads only what will be there | `check_links.py`, or by hand |
 | The rules of the workspace | By hand |
-| Listings match their notes | By hand |
-| Quotes are exact | By hand |
+| Listings match their notes | `build_listing.py` with `--check`, or by hand |
+| Quotes are exact | `verify_quotes.py`, or by hand |
 | Where every run stands | By hand, from the verdicts |
 
-Run the link checker like this, with the path to this skill's folder in front:
+Run them like this, with the path to this skill's folder in front:
 
 ```text
 python3 scripts/check_links.py FOLDER
+python3 scripts/build_listing.py FOLDER --check
+python3 scripts/verify_quotes.py FOLDER
 ```
+
+The last two are for workspaces with listings or quotes. To check one draft, in which every block quote needs a source, add `--file` and its path from the top of the workspace.
 
 On Windows it's `py` instead of `python3`.
 
-| It stops with | That means |
+| A tool stops with | That means |
 |---|---|
 | 0 | It found nothing wrong |
 | 1 | It found something, or there was nothing to check. That's not a pass. Fix what it lists and run it again |
@@ -50,12 +54,12 @@ Open the files and look. Don't answer from memory, even if you wrote them a minu
 - [ ] No line or list item outside `runs/` still starts with `Fill in:`, apart from template folders.
 - [ ] If there are runs: the first line of every verdict is `pass`, or `fail: ` and a reason, and no stage began before the one before it had passed.
 
-### Listings
+### Listings, if the tool can't run
 
 - [ ] Every note in the collection has its line, and every line leads to a note.
 - [ ] The fields in the table are the ones in the notes.
 
-### Quotes
+### Quotes, if the tool can't run
 
 For each quote, open the text it links to and compare it word by word:
 
@@ -63,7 +67,7 @@ For each quote, open the text it links to and compare it word by word:
 - [ ] Capital letters, accents and numbers are the same. Line breaks and the shape of quotation marks don't matter.
 - [ ] Every gap is marked with `[…]`, and what's left still means the same.
 
-Never correct a quote from memory. Copy it from the source again.
+The tool can't tell whether a quote is fair. So with or without it, check that every gap leaves the meaning as it was. Never correct a quote from memory. Copy it from the source again.
 
 ## Say what you did
 

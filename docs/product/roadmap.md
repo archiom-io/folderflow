@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-26
+last-reviewed: 2026-12-27
 ---
 
 # Roadmap
@@ -12,20 +12,20 @@ folderflow is built in batches. Each batch ends at a check that must pass before
 
 | Goal | Progress | Batches done |
 |---|---|---|
-| v0.1.0, the first release | `██████░░░` | 6 of 9 |
-| Everything planned, up to v0.4.0 | `██████░░░░░░░░░░░` | 6 of 17 |
+| v0.1.0, the first release | `███████░░` | 7 of 9 |
+| Everything planned, up to v0.4.0 | `███████░░░░░░░░░░` | 7 of 17 |
 
-- **Done last:** B6, the skill with its first three presets.
-- **Next:** B7, the listing generator and the quote check.
+- **Done last:** B7, the listing generator and the quote check.
+- **Next:** B8, the rule validator, the status tool and run folders.
 - **Still missing for the alpha (M4):** the `video` and `client-outreach` presets run through to their last stage, and install steps.
 
 What each batch brought is [below](#batches). Smaller changes happen between batches: here are [all finished pull requests](https://github.com/archiom-io/folderflow/pulls?q=is%3Apr+is%3Amerged).
 
 ## About the dates
 
-The dates are **targets, not promises**. They assume the owner reviews one batch a week from 2027-01-04, starting with the listing generator and the quote check (B7), and that each batch passes the first time. Two reviews a week would bring v0.1.0 to about 2027-01-15. Trials by people outside the project aren't included, because we can't predict how long those take.
+The dates are **targets, not promises**. They assume the owner reviews one batch a week from 2027-01-04, starting with the listing generator and the quote check (B7), and that each batch passes the first time. B7 was done a week earlier than that, and the dates stay as they are. Two reviews a week would bring v0.1.0 to about 2027-01-15. Trials by people outside the project aren't included, because we can't predict how long those take.
 
-What's missing for the alpha (M4) is planned for the same week as B7.
+What's missing for the alpha (M4) is planned for the week of 2027-01-04.
 
 > **Changed on 2026-12-26.** Every date that was left moved: the alpha by four weeks, the others by five. v0.1.0 was planned for 2027-02-26. B2 to B6 were finished by 2026-12-26, so B7 can start in January instead of February. People outside the project now have less time to try the skill before v0.1.0. A preset that nobody from its field has tried says so.
 
@@ -58,8 +58,8 @@ Work on M9 and M10 starts only if the evaluation (M7) shows that the first prese
 | B4 | Repository skeleton, toolchain, CI | Done 2026-12-24 ([#8](https://github.com/archiom-io/folderflow/pull/8), [#9](https://github.com/archiom-io/folderflow/pull/9)) | |
 | B5 | Shared tool layer and link checker | Done 2026-12-24 ([#11](https://github.com/archiom-io/folderflow/pull/11)) | |
 | B6 | The skill, version 1, with the `video`, `client-outreach` and `research` presets | Done 2026-12-26 ([#12](https://github.com/archiom-io/folderflow/pull/12), [#16](https://github.com/archiom-io/folderflow/pull/16)) | M4 |
-| B7 | Listing generator and quote check | Next | |
-| B8 | Rule validator, status, run folders | Planned | M5 |
+| B7 | Listing generator and quote check | Done 2026-12-27 ([#19](https://github.com/archiom-io/folderflow/pull/19)) | |
+| B8 | Rule validator, status, run folders | Next | M5 |
 | B9 | Release v0.1.0 | Planned | M6 |
 | B10 | Offline viewer | Planned | |
 | B11 | Evaluation | Planned | M7 |

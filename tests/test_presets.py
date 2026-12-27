@@ -17,7 +17,14 @@ from helpers import ROOT, list_names, load_script, run_main, write_files
 ASSETS = ROOT / "skills/folderflow/assets"
 PRESETS = ASSETS / "presets"
 LAYOUTS = {"video": "flow", "client-outreach": "registry", "research": "sourcebook"}
-LINK_CHECKER = "skills/folderflow/scripts/check_links.py"
+TOOLS = {
+    path.stem: load_script(f"skills/folderflow/scripts/{path.name}")
+    for path in (ROOT / "skills/folderflow/scripts").glob("[!_]*.py")
+}
+CODE = re.compile(r"`([^`]+)`")
+LISTING = re.compile(
+    r"make the listing `(\w+)/_listing\.md` with the fields? (.+?), sorted by (\S+)\."
+)
 PRESET_BUDGET = 32_768
 FILE_BUDGET = 4_096
 
@@ -249,16 +256,39 @@ class Presets(unittest.TestCase):
 class Workspaces(unittest.TestCase):
     def test_workspaces_from_presets_pass_every_tool(self) -> None:
         """FSD-001.6, FSD-001.24, R10.01: set up, then checked."""
-        scripts = ROOT / "skills/folderflow/scripts"
-        tools = sorted(path.name for path in scripts.glob("[!_]*.py"))
         # A new tool belongs in this test too.
-        self.assertEqual(tools, ["check_links.py"])
+        self.assertEqual(sorted(TOOLS), ["build_listing", "check_links", "verify_quotes"])
         for name in LAYOUTS:
             with self.subTest(preset=name), workspace_from(name) as workspace:
                 self.assertNotIn("preset.md", list_names(workspace))
-                result = run_main(load_script(LINK_CHECKER), workspace)
-                self.assertEqual(result.code, 0, f"\n{result.output}")
+                for tool, script in TOOLS.items():
+                    empty = [] if tool == "check_links" else ["--allow-empty"]
+                    result = run_main(script, workspace, *empty)
+                    self.assertEqual(result.code, 0, f"\n{tool}: {result.output}")
                 self.assertEqual(find_workspace_problems(workspace), [])
+
+    def test_notes_from_the_templates_pass_every_tool(self) -> None:
+        """FSD-001.24, R10.01: with the listings it asks for."""
+        made = []
+        for name in LAYOUTS:
+            asked = LISTING.findall(read(PRESETS / name / "preset.md"))
+            with self.subTest(preset=name), workspace_from(name) as workspace:
+                write_files(workspace, {"texts/(file).txt": "1\n2\n(The exact words)\n4\n"})
+                for folder, fields, order in asked:
+                    template = f"kit/templates/{folder.removesuffix('s')}.md"
+                    write_files(workspace, {f"{folder}/a-note.md": read(workspace / template)})
+                    flags = ["--collection", folder, "--fields", ",".join(CODE.findall(fields))]
+                    flags += [] if order == "name" else ["--sort", order.strip("`")]
+                    result = run_main(TOOLS["build_listing"], workspace, *flags)
+                    self.assertEqual(result.code, 0, f"\n{result.output}")
+                    made.append(f"{folder}/_listing.md")
+                    self.assertIn("](a-note.md)", read(workspace / made[-1]))
+                if name == "research":
+                    result = run_main(TOOLS["verify_quotes"], workspace)
+                    self.assertIn("0 findings. Checked 1 quote", result.output)
+        self.assertEqual(
+            made, ["clients/_listing.md", "sources/_listing.md", "findings/_listing.md"]
+        )
 
     def test_the_entry_file_says_how_a_run_is_kept(self) -> None:
         """FSD-001.24, R10.01: an agent without the skill can go on."""
@@ -322,7 +352,7 @@ class Workspaces(unittest.TestCase):
             }
             write_files(workspace, files)
             fill_gaps(workspace)
-            result = run_main(load_script(LINK_CHECKER), workspace)
+            result = run_main(TOOLS["check_links"], workspace)
             self.assertEqual(result.code, 0, f"\n{result.output}")
             self.assertEqual(find_workspace_problems(workspace), [])
 

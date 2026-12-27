@@ -421,10 +421,13 @@ class Output(ToolTest):
 
     def test_json_has_the_documented_form(self) -> None:
         """FSD-002.16, R2.07: One object, with the same fields."""
-        write_files(self.folder, {"a.md": BROKEN, "kit/templates/a.md": ""})
+        everything = self.folder / "everything"  # each tool finds something
+        page = "> Buy milk\n>\n> [List](list.txt)\n"
+        write_files(everything, {"a.md": page, "list.txt": "Buy milk", "kit/templates/a.md": ""})
+        run_main(TOOLS["build_listing"], everything, "--collection", ".")
         for name, tool in TOOLS.items():
             with self.subTest(name):
-                result = run_main(tool, self.folder, "--json")
+                result = run_main(tool, everything, "--json")
                 self.assertEqual(result.errors, "")
                 found = json.loads(result.output)
                 self.assertEqual((found["tool"], found["format"]), (name, 1))
@@ -438,7 +441,9 @@ class Output(ToolTest):
             "line": 1,
             "message": "`prices.md` leads to nothing: there is no prices.md.",
         }
-        found = self.check_json()
+        broken = self.folder / "broken"
+        write_files(broken, {"a.md": BROKEN})
+        found = self.check_json(folder=broken)
         self.assertEqual(found["findings"], [finding])
         self.assertEqual(found["checked"], {"files": 1, "links": 1})
 

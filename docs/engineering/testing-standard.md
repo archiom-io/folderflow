@@ -8,7 +8,7 @@ last-reviewed: 2026-12-24
 
 How we prove that folderflow does what its documents say.
 
-> **So far, the tests cover the link checker, what all tools share, and this repository:** its scripts in `tools/`, and its own rules. Every other tool of the skill brings its own tests when it arrives. No code lands without them (R8.01).
+> **So far, the tests cover the link checker, the listing generator, the quote check, what all tools share, and this repository:** its scripts in `tools/`, and its own rules. Every other tool of the skill brings its own tests when it arrives. No code lands without them (R8.01).
 
 ## The rules
 

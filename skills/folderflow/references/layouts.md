@@ -57,11 +57,15 @@ Wants a new website before Easter. Prefers email.
 
 ### The listing
 
-`_listing.md` in the collection's folder is one table with a line per note, so that nobody has to open them all. You write it by hand in this version, and its first line says so:
+`_listing.md` in the collection's folder is one table with a line per note, so that nobody has to open them all. A tool makes it from the notes. Name the folder, the fields to show and the one to sort by, with the path to this skill's folder in front:
+
+```text
+python3 scripts/build_listing.py FOLDER --collection clients --fields stage,next --sort next
+```
+
+Leave out `--sort` to sort by name. The listing remembers these settings. After that, `build_listing.py FOLDER` refreshes every listing. Below its first two lines, which are for the tool, it looks like this:
 
 ```markdown
-<!-- Written by hand: folderflow's listing tool isn't there yet. -->
-
 # clients
 
 2 notes, sorted by next.
@@ -73,7 +77,9 @@ Wants a new website before Easter. Prefers email.
 ```
 
 - Sort by the field that says what's due. Notes without a value come last. Never sort people by how good or promising they seem.
-- Update it whenever a note's fields change. If it doesn't match the notes, the notes are right.
+- Refresh it whenever a note's fields change, and never edit it. If it doesn't match the notes, the notes are right.
+- Did someone edit a listing that the tool made? Then the tool leaves it alone and says so. Copy what they added into the note it belongs to, delete the listing, and make it again with the same settings. Tell the person where their words are now.
+- If the tool can't run, write the same table by hand, with this as its first line: `<!-- Written by hand. -->`. The tool leaves such a file alone. To let the tool take over, check that the notes hold everything in it, rename it, and make a new one.
 - Make it when there are notes to list. An empty folder needs none.
 
 ## Sourcebook
