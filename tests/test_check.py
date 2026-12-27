@@ -1998,3 +1998,105 @@ class MoveListSafety(CheckTest):
             self.folder = folder
             self.adopt({"a.jpg": "A", ".gitignore": "_adopt/\n"}, ("a.jpg", "b.jpg"))
             self.assertIn("`a.jpg` is protected: it's media.", self.run_check().output)
+
+    def test_a_row_that_nobody_can_follow_is_named(self) -> None:
+        """FSD-006.16: No row is left out in silence."""
+        cases = {
+            "| `a.md` |": "this row of the Moves table is broken.",
+            "| a.md | `b.md` |": "paths in the Moves table have to stand in `code`.",
+            "| `a.md` | b.md |": "paths in the Moves table have to stand in `code`.",
+            "| `a.md` twice | `b.md` |": "paths in the Moves table have to stand in `code`.",
+            "| `../a.md` | `b.md` |": "`../a.md`: ",
+            "| `a.md` | `../b.md` |": "`../b.md`: ",
+            "| `/a.md` | `b.md` |": "`/a.md`: ",
+            "| `a.md` | `notes\\b.md` |": "`notes\\b.md`: ",
+            "| `./` | `b/` |": "`./`: ",
+        }
+        for row, expected in cases.items():
+            with self.subTest(row):
+                self.adopt({"a.md": "A\n"}, ("OLD", "NEW"))
+                page = self.folder / "_adopt/move-list.md"
+                text = page.read_text(encoding="utf-8").replace("| `OLD` | `NEW` |", row)
+                page.write_text(text, encoding="utf-8", newline="\n")
+                result = self.run_check()
+                self.assertEqual(result.code, 1)
+                self.assertIn(f"_adopt/move-list.md:12: {expected}", result.output)
+
+    def test_a_broken_record_is_named(self) -> None:
+        """FSD-006.17, R1.11: A record with a hole can't prove much."""
+        file = {"path": "a.md", "bytes": 2}
+        link = {"from": "a.md", "line": 1, "target": "b.md", "leads_to": "b.md", "state": "ok"}
+        cases = [
+            ({"files": ["a.md"]}, "an entry that isn't an object"),
+            ({"files": [{"bytes": 2}]}, "missing its path"),
+            ({"files": [{"path": "../a.md", "bytes": 2}]}, "`../a.md`: "),
+            ({"files": [{"path": "a.md", "bytes": -1}]}, "`a.md` has an invalid size."),
+            ({"files": [{"path": "a.md", "bytes": True}]}, "`a.md` has an invalid size."),
+            ({"links": ["a.md"]}, "an entry that isn't an object"),
+            ({"links": [link | {"line": 0}]}, "missing fields or has the wrong form"),
+            ({"links": [link | {"leads_to": 5}]}, "missing fields or has the wrong form"),
+            ({"links": [link | {"section": 5}]}, "missing fields or has the wrong form"),
+            ({"links": [link | {"from": "../a.md"}]}, "`../a.md`: "),
+            ({"links": [link | {"leads_to": "../b.md"}]}, "`../b.md`: "),
+            ({"links": [link | {"leads_to": None}]}, "a working link has no target path"),
+            ({"files": None}, "nothing says which files and links there were."),
+            ({"links": None}, "nothing says which files and links there were."),
+            ({"tool": "other"}, "nothing says which files and links there were."),
+            ({"format": 2}, "nothing says which files and links there were."),
+        ]
+        self.adopt({"a.md": "A\n"}, ("a.md", "b.md"))
+        for change, expected in cases:
+            with self.subTest(change):
+                record = {"tool": "check_links", "format": 1, "files": [file], "links": []}
+                text = json.dumps(record | change)
+                write_files(self.folder, {"_adopt/links-before.json": text})
+                result = self.run_check()
+                self.assertEqual(result.code, 1)
+                self.assertIn("_adopt/links-before.json: ", result.output)
+                self.assertIn(expected, result.output)
+
+    def test_everything_around_an_editing_project_stays(self) -> None:
+        """FSD-006.16, R10.04: Nobody can see what a project uses."""
+        files = {"film/cut.prproj": "p", "film/notes/plan.md": "P\n", "a.md": "A\n"}
+        for row in (("film/notes/plan.md", "plan.md"), ("film/", "old/"), ("film/notes/", "n/")):
+            with self.subTest(row):
+                self.adopt(files, row)
+                result = self.run_check()
+                self.assertEqual(result.code, 1)
+                self.assertIn("is protected: ", result.output)
+        self.adopt(files, ("a.md", "b.md"))
+        result = self.run_check()
+        self.assertEqual(result.code, 0, result.output)
+
+    def test_some_projects_are_folders(self) -> None:
+        """FSD-006.16, R10.04: On a Mac, a project can be a folder."""
+        self.adopt({"film/cut.fcpbundle/data.txt": "d", "film/a.md": "A\n"}, ("film/a.md", "a.md"))
+        self.assertIn("`film/a.md` is protected: ", self.run_check().output)
+
+    def test_a_protected_folder_goes_nowhere_even_if_it_is_empty(self) -> None:
+        """FSD-006.16, R10.04: An empty folder counts too."""
+        self.adopt({"a.md": "A\n"}, ("receipts/", "kit/"), protected=["`receipts/`: kept."])
+        (self.folder / "receipts").mkdir()
+        self.assertIn("`receipts/` is protected: ", self.run_check().output)
+
+    def test_a_link_through_a_shortcut_stays_a_fine_link(self) -> None:
+        """FSD-006.17: A shortcut inside the workspace does no harm."""
+        write_files(self.folder, {"notes/b.md": "B\n"})
+        make_shortcut(self.folder / "short.md", self.folder / "notes/b.md")
+        self.adopt({"page.md": "[B](short.md)\n", "a.md": "A\n"}, ("a.md", "c.md"))
+        result = self.run_check()
+        self.assertEqual(result.code, 0, result.output)
+
+    def test_an_unreadable_list_stops_the_check(self) -> None:
+        """FSD-006.16: A list that can't be read has not passed."""
+        self.adopt({"a.md": "A\n"}, ("a.md", "b.md"))
+        page = self.folder / "_adopt/move-list.md"
+        page.write_bytes(b"\xff\xfe\x00")
+        result = self.run_check()
+        self.assertEqual(result.code, 1)
+        self.assertIn("_adopt/move-list.md: ", result.output)
+        page.unlink()
+        page.mkdir()
+        result = self.run_check()
+        self.assertEqual(result.code, 1)
+        self.assertIn("this isn't an ordinary file, so it wasn't opened.", result.output)
