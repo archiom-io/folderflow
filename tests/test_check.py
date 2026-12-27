@@ -2100,3 +2100,11 @@ class MoveListSafety(CheckTest):
         result = self.run_check()
         self.assertEqual(result.code, 1)
         self.assertIn("this isn't an ordinary file, so it wasn't opened.", result.output)
+
+    def test_an_ending_can_be_long_or_a_whole_name(self) -> None:
+        """FSD-006.16, R10.04: `.tar.gz` and `.env` are endings too."""
+        for name, entry in (("old.TAR.GZ", ".tar.gz"), (".env", ".env")):
+            with self.subTest(entry):
+                row = (f"keep/{name}", f"kit/{name}")
+                self.adopt({row[0]: "x"}, row, protected=[f"`{entry}`: kept."])
+                self.assertIn(f"`{row[0]}` is protected: ", self.run_check().output)

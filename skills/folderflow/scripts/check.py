@@ -762,7 +762,8 @@ class MoveListChecker:
                 return "it belongs to an editing project"
         if is_folder and folded in project_folders:
             return "it belongs to an editing project"
-        if not is_folder and ext in self._protected_exts:
+        # An ending can have two dots, or be a whole name: `.env`.
+        if not is_folder and path.lower().endswith(tuple(self._protected_exts)):
             return "it's on the list of protected files"
         if not is_folder and folded in self._protected_files:
             return "it's on the list of protected files"
