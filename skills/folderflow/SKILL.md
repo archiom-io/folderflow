@@ -19,6 +19,7 @@ Look at the folder first, then pick one row.
 
 | What you find | What to do |
 |---|---|
+| Any folder, and the person only wants something checked, such as links or quotes | Run that [check](references/checks.md) on the folder as it is. Set nothing up |
 | An `AGENTS.md` that leads to a flow or a collection | It's already set up. Read that file and follow it. Set nothing up again. To run its flow, read [runs](references/runs.md) |
 | Other files, and no such `AGENTS.md` | Ask: "Shall I bring this folder into folderflow, or start a new one beside it?" To bring it in, read [adopt mode](references/adopt.md) before you touch anything |
 | An empty folder, or none yet | Set up a new workspace, as below |
@@ -64,7 +65,7 @@ Any question can be skipped. Where you have no answer, write what you assume, an
 
 1. Read `preset.md`, and ask what it lists under "Ask", all in one message. Leave out what the person has told you already.
 2. Copy everything except `preset.md` into the new folder. `entry.md` becomes `AGENTS.md` there.
-3. Make what "Sets up" lists. If that includes a listing, [layouts](references/layouts.md) shows what one looks like.
+3. Make what "Sets up" lists. If that includes a listing, [layouts](references/layouts.md) shows how to make one.
 4. Fill every line or list item that starts with `Fill in:` from the answers, and leave none behind.
 5. Write every kind of protected file into the entry file: those the preset names, and those the person adds. Each gets its own line, which starts with the folder, the ending or the path in `code`. Take out a line about a folder that isn't there.
 6. Did the person name files that a run needs, such as a list of leads or a folder of papers? Write into the entry file, under "Always", where they are and that each run starts with a look at them. Otherwise a new conversation won't know about them.
@@ -125,15 +126,17 @@ Read [adopt mode](references/adopt.md) first, all of it. Nothing changes until t
 
 ## Tools
 
-This version has one tool, the link checker. It needs Python 3.11 or later, uses no internet and changes nothing in the folder it checks. Start it yourself, with the path to this skill's folder in front:
+Three tools check links and quotes, and make listings. They need Python 3.11 or later and no internet. Start them yourself, with the path to this skill's folder in front:
 
 ```text
 python3 scripts/check_links.py FOLDER
+python3 scripts/verify_quotes.py FOLDER
+python3 scripts/build_listing.py FOLDER
 ```
 
-On Windows it's `py` instead of `python3`. The number it stops with says how it went: 0 is fine, 1 means it found something, and 2 means it couldn't do its work.
+On Windows it's `py` instead of `python3`. They stop with 0 if all is fine, 1 if they found something and 2 if they couldn't work.
 
-You do every other check by hand, as [checks](references/checks.md) describes. If the link checker can't run either, you do that one by hand too, and say: "I checked these by hand: … I couldn't check these: …"
+[Checks](references/checks.md) says when to use which, and what you check by hand. If a tool can't run, do its check by hand too, and say: "I checked these by hand: … I couldn't check these: …"
 
 ## Files to copy
 

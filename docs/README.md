@@ -134,6 +134,8 @@ Where everything is, and which document wins when two disagree.
 | [Presets](user/reference/presets.md) | What each one does, and what it doesn't |
 | [Why it's only folders and files](user/explanation/why-folder-structure.md) | When this helps, and when it doesn't |
 | [Link checker](user/reference/check-links.md) | How to start it, what each message means and what to do |
+| [Listing generator](user/reference/build-listing.md) | How to make a list of your notes, and keep it up to date |
+| [Quote check](user/reference/verify-quotes.md) | How to check that every quote is word for word, and what each message means |
 | [Exit codes](user/reference/exit-codes.md) | The number a tool stops with |
 
 ## In the top folder

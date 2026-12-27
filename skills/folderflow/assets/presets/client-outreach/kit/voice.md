@@ -4,4 +4,4 @@
 
 ## An example
 
-Fill in: a message the person wrote and likes, without the name of who got it.
+Fill in: a message the person wrote and likes, with `[name]` in place of the name of who got it.

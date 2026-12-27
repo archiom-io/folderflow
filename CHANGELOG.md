@@ -14,7 +14,9 @@ Nothing has been released yet.
 - Contribution guide, code of conduct, security policy, issue forms and engineering standards, plus an `AGENTS.md` that AI agents read by themselves ([#2](https://github.com/archiom-io/folderflow/issues/2)).
 - Specs for v0.1.0: eight file formats, seven functional specs, the command-line rules, a test plan, the architecture, and decision records with the reasons.
 - Link checker, `check_links.py`: finds links that lead nowhere in a folder of Markdown files, and stages that read what isn't there yet. It needs only Python, and never uses the internet. How to use it: [link checker](docs/user/reference/check-links.md).
-- The skill itself. It sets up a workspace from a preset or from your own description, runs the work stage by stage, and brings in an old folder without losing files. Of its checks, only the link checker is a tool so far. The agent does the others by hand, and says so.
+- Listing generator, `build_listing.py`: makes a table of the notes in a folder, sorted by a field you choose, and says when it's out of date. It never touches a list that you wrote or edited yourself. How to use it: [listing generator](docs/user/reference/build-listing.md).
+- Quote check, `verify_quotes.py`: finds quotes that don't stand word for word in the source they name, in any language. How to use it: [quote check](docs/user/reference/verify-quotes.md).
+- The skill itself. It sets up a workspace from a preset or from your own description, runs the work stage by stage, and brings in an old folder without losing files. Tools check links and quotes, and make listings. The agent does the other checks by hand, and says so.
 - The first three presets: `video`, `client-outreach` and `research`. What each one does: [presets](docs/user/reference/presets.md). Nobody from these fields has tried them yet.
 - Automatic checks on every pull request: the tests, the code's style, the skill's format, and the titles and sign-offs of all commits. One command runs them all on your own computer, in Docker, with Python 3.11 to 3.15 ([#7](https://github.com/archiom-io/folderflow/issues/7)).
 
