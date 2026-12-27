@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-26
+last-reviewed: 2026-12-27
 ---
 
 # Contributing with an AI agent
@@ -36,6 +36,19 @@ Other projects have come to similar rules. The Linux kernel doesn't let agents a
 8. **Open the pull request**, and fill in "AI tools used". For example: "Claude Code wrote the first draft, and I rewrote the second half."
 
 If your tool adds a line about itself to the commits, such as `Co-Authored-By`, leave it in.
+
+## Giving work to a second agent
+
+One agent can build something while another one checks it. We built the [quote check](../user/reference/verify-quotes.md) that way. This is what helped:
+
+1. **Write an exact task.** Say which files it may change and what the result must do. Link to the spec instead of repeating it.
+2. **Run every example in the task yourself first.** One of ours was wrong, and we only noticed when we ran it.
+3. **Keep some tests back.** Write them from the spec, and don't show them to the second agent. Then it can't build something that only fits the tests it knows.
+4. **Never trust its "done".** Look at which files changed, and run the checks yourself. One agent reported success after it had done nothing.
+5. **Read all of its code.** In ours, every test it wrote passed, and there was still a bug.
+6. **Name both agents** in the pull request.
+
+What an agent reads goes to the company that runs its model. So before you share something that isn't public, make sure that you may. The [four rules](#four-rules) count for the second agent, too.
 
 ## What each tool reads
 
