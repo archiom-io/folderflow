@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-24
+last-reviewed: 2026-12-27
 ---
 
 # Testing standard
@@ -49,6 +49,19 @@ class EmptyFolder(unittest.TestCase):
 ```
 
 Name a test after what it shows, not after the function it calls. When it fails, the name should tell you what broke.
+
+### Tools that search or read text
+
+Fast code that searches a text, or takes it apart, often goes wrong in cases that nobody thinks of. So compare it with a second version that's slow and simple:
+
+1. Write the simple version, straight from the spec. It only has to be right, not fast.
+2. Make many short random texts from a few letters and words, so that they repeat a lot.
+3. Give each one to both versions. Where the answers differ, one of them is wrong. Find out which.
+4. Turn each mistake you find into an ordinary test, with that text in it.
+
+The comparison itself doesn't go into the test suite, because it's random and takes long. Say in the pull request how many texts you compared.
+
+**Why we do this:** the quote check once missed the words "into in" in the text "into into in", and all its tests passed. We found that by reading the code. After the fix, we compared it with a simple search on more than 800,000 random texts, and the answers were the same every time.
 
 ## Running the checks yourself
 
