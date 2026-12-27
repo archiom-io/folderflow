@@ -4,6 +4,7 @@ Each preset is set up the way an agent would do it, in a folder of its
 own. The answers are made up.
 """
 
+import contextlib
 import re
 import shutil
 import tempfile
@@ -290,6 +291,26 @@ class Workspaces(unittest.TestCase):
         self.assertEqual(
             made, ["clients/_listing.md", "sources/_listing.md", "findings/_listing.md"]
         )
+
+    def test_every_command_in_the_skill_works_as_written(self) -> None:
+        """FSD-001.24: An agent copies a command, and it runs."""
+        commands = [
+            (page.name, line.split())
+            for page in sorted((ROOT / "skills/folderflow").rglob("*.md"))
+            for line in read(page).splitlines()
+            if line.strip().startswith("python3 scripts/")
+        ]
+        self.assertGreater(len(commands), 10)
+        for page, (_, script, _, *rest) in commands:
+            with (
+                self.subTest(page=page, script=script, rest=rest),
+                workspace_from("client-outreach") as workspace,
+                contextlib.chdir(workspace.parent),
+            ):
+                (workspace / "_adopt").mkdir()
+                # The folder's name alone, as most people type it.
+                result = run_main(TOOLS[Path(script).stem], workspace.name, *rest)
+                self.assertIn(result.code, (0, 1), result.errors)
 
     def test_the_entry_file_says_how_a_run_is_kept(self) -> None:
         """FSD-001.24, R10.01: an agent without the skill can go on."""

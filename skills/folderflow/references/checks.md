@@ -28,7 +28,7 @@ On Windows it's `py` instead of `python3`.
 | A tool stops with | That means |
 |---|---|
 | 0 | It found nothing wrong |
-| 1 | It found something, or there was nothing to check. That's not a pass. Fix what it lists and run it again |
+| 1 | It found something: fix what it lists, and run it again. Or there was nothing to check, such as no runs yet: say that, and don't call it a pass |
 | 2 | It couldn't do its work. Nothing was checked |
 
 It also says what it left out, such as web links and template folders. Pass that on to the person if it matters to them.

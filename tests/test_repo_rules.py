@@ -316,7 +316,7 @@ class Skill(unittest.TestCase):
         guide = read("skills/folderflow/references/adopt.md")
         order = (
             "where is your backup?",
-            "--graph FOLDER/_adopt/links-before.json",
+            "--graph _adopt/links-before.json",
             "## Name clashes",
             "## How to go back",
             "Nothing has moved yet. Shall I go ahead?",
@@ -324,7 +324,7 @@ class Skill(unittest.TestCase):
             "**Copy** it",
             "**Compare** the copy",
             "**Remove** the original",
-            "--graph FOLDER/_adopt/links-after.json",
+            "--graph _adopt/links-after.json",
             "Here is how to get the old folder back:",
         )
         self.assertEqual(find_unordered(guide, order), [])
