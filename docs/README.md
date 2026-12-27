@@ -136,6 +136,9 @@ Where everything is, and which document wins when two disagree.
 | [Link checker](user/reference/check-links.md) | How to start it, what each message means and what to do |
 | [Listing generator](user/reference/build-listing.md) | How to make a list of your notes, and keep it up to date |
 | [Quote check](user/reference/verify-quotes.md) | How to check that every quote is word for word, and what each message means |
+| [Rule check](user/reference/check.md) | How to check a folder against the rules, and what each message means |
+| [Start a run](user/reference/new-run.md) | A folder for one run, and a record of what goes in |
+| [Run status](user/reference/status.md) | Where every run stands, and what has changed since it began |
 | [Exit codes](user/reference/exit-codes.md) | The number a tool stops with |
 
 ## In the top folder
@@ -146,7 +149,7 @@ Where everything is, and which document wins when two disagree.
 
 | Folder | What goes there | Milestone |
 |---|---|---|
-| `user/` | A page for each new tool, install steps, and more how-to guides | M4 onward |
+| `user/` | Install steps, a page for each new tool, and more how-to guides | M4 onward |
 
 ## When documents disagree
 
