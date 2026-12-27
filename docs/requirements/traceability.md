@@ -34,9 +34,9 @@ A planned test may wait, but not for ever. It counts as missing once its version
 |---|---|---|---|---|
 | R1.01 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 1, 5–6, 8; [FSD-006](../specs/fsd/FSD-006-check.md): 2, 4 | [test_presets.py](../../tests/test_presets.py), WT-01, WT-02, WT-08, more planned | v0.1.0 |
 | R1.02 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 6, 39; [FSD-006](../specs/fsd/FSD-006-check.md): 5 | [test_presets.py](../../tests/test_presets.py), [test_repo_rules.py](../../tests/test_repo_rules.py), WT-01, more planned | v0.1.0 |
-| R1.03 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 4, 6, 9; [FSD-006](../specs/fsd/FSD-006-check.md): 6–7, 9 | [test_presets.py](../../tests/test_presets.py), WT-01, WT-03, more planned | v0.1.0 |
+| R1.03 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 4, 6, 9; [FSD-006](../specs/fsd/FSD-006-check.md): 6–7, 9 | [test_common.py](../../tests/test_common.py), [test_presets.py](../../tests/test_presets.py), WT-01, WT-03, more planned | v0.1.0 |
 | R1.04 | S | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 6, 13; [FSD-006](../specs/fsd/FSD-006-check.md): 10–11 | [test_presets.py](../../tests/test_presets.py), WT-01, WT-03, more planned | v0.1.0 |
-| R1.05 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 4, 10–12; [FSD-006](../specs/fsd/FSD-006-check.md): 8, 12–14 | WT-01, WT-03, more planned | v0.1.0 |
+| R1.05 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 4, 10–12; [FSD-006](../specs/fsd/FSD-006-check.md): 8, 12–14 | [test_common.py](../../tests/test_common.py), WT-01, WT-03, more planned | v0.1.0 |
 | R1.06 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 2, 14, 16, 18; [FSD-006](../specs/fsd/FSD-006-check.md): 16, 21 | [test_repo_rules.py](../../tests/test_repo_rules.py), WT-04, more planned | v0.1.0 |
 | R1.07 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 16; [FSD-006](../specs/fsd/FSD-006-check.md): 15–16 | [test_repo_rules.py](../../tests/test_repo_rules.py), WT-04, more planned | v0.1.0 |
 | R1.08 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 7; [FSD-006](../specs/fsd/FSD-006-check.md): 3 | WT-01, more planned | v0.1.0 |
@@ -64,7 +64,7 @@ A planned test may wait, but not for ever. It counts as missing once its version
 | R5.04 | L | none | planned | v0.4.0 |
 | R6.01 | M | [FSD-006](../specs/fsd/FSD-006-check.md): 1 | planned | v0.1.0 |
 | R6.02 | M | [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 9–11, 13–14 | planned | v0.1.0 |
-| R6.03 | S | [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 1–6, 8, 12 | planned | v0.1.0 |
+| R6.03 | S | [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 1–6, 8, 12 | [test_common.py](../../tests/test_common.py), more planned | v0.1.0 |
 | R6.04 | L | none | planned | later |
 | R7.01 | S | none | planned | v0.2.0 |
 | R7.02 | S | none | planned | v0.2.0 |

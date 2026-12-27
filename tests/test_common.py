@@ -485,6 +485,92 @@ class Output(ToolTest):
                     self.assertLess(time.process_time() - start, 5)
 
 
+class Flows(ToolTest):
+    """Stages, briefs, gates, and folders that are left out."""
+
+    def test_a_flow_has_a_brief_or_is_called_flow(self) -> None:
+        """R1.03: Numbered folders alone don't make a flow."""
+        files = ["flow/02-b/notes.md", "flow/01-a/notes.md", "outreach/01-find/BRIEF.md"]
+        files += ["photos/01-spring/list.md", "runs/2027-w01/01-a/BRIEF.md"]
+        write_files(self.folder, dict.fromkeys(files, ""))
+        found = common.find_flows(common.Workspace(str(self.folder)))
+        self.assertEqual(found, {"flow": ["01-a", "02-b"], "outreach": ["01-find"]})
+
+    def test_a_stage_without_files_is_seen(self) -> None:
+        """R1.03: An empty folder can be a stage too."""
+        write_files(self.folder, {"flow/01-a/BRIEF.md": ""})
+        (self.folder / "flow" / "02-b").mkdir()
+        found = common.find_flows(common.Workspace(str(self.folder)))
+        self.assertEqual(found, {"flow": ["01-a", "02-b"]})
+
+    def test_workspaces_inside_are_left_out(self) -> None:
+        """R2.08: Each one is named once, with everything in it."""
+        files = ["AGENTS.md", "a/AGENTS.md", "a/b/AGENTS.md", "ab/x.md"]
+        write_files(self.folder, dict.fromkeys(files, ""))
+        found = common.Workspace(str(self.folder))
+        found.skip_inner_workspaces()
+        self.assertEqual(found.files, ["AGENTS.md", "ab/x.md"])
+        self.assertEqual(found.folders, ["ab"])
+        self.assertEqual(found.skipped, [common.Skipped("a", "a workspace of its own")])
+
+    def test_only_the_links_of_one_part_are_found(self) -> None:
+        """R6.03: A smaller heading doesn't end the part."""
+        page = common.read_page(
+            "[a](a)\n\n## Reads\n\n- [b](b)\n\n### More\n\n- [c](c)\n\n## Does\n\n- [d](d)\n"
+        )
+        self.assertEqual([link.target for link in common.find_links(page, "Reads")], ["b", "c"])
+        self.assertEqual([link.target for link in common.find_links(page, "Does")], ["d"])
+        self.assertEqual(common.find_links(page, "Writes"), [])
+
+    def test_where_a_link_leads(self) -> None:
+        """R6.03: From the top, and nowhere if it's outside."""
+        for target, place in {
+            "../../kit/a%20b.md#part": "kit/a b.md",
+            "../../clients/": "clients/",
+            "/kit/voice.md": "kit/voice.md",
+            "#part": "flow/01-a/BRIEF.md",
+            "../../../else.md": "",
+            "https://example.com/a": "",
+            "C:/a.md": "",
+        }.items():
+            with self.subTest(target):
+                link = common.Link(1, "", target)
+                self.assertEqual(common.find_place("flow/01-a/BRIEF.md", link), place)
+
+    def test_who_checks(self) -> None:
+        """R1.05: The first item says it, and nothing else does."""
+        for items, checker in {
+            "- Checker: person\n- It's short.": "person",
+            "- Checker: script": "script",
+            "* Checker: model.": "model",
+            "- Checker: Kai": "",
+            "- Checker: person or script": "",
+            "- It's short.\n- Checker: person": "",
+            "Checker: person": "",
+        }.items():
+            with self.subTest(items):
+                page = common.read_page(f"## Gate\n\n{items}\n")
+                self.assertEqual(common.read_checker(page), checker)
+
+    def test_first_line_of_a_verdict(self) -> None:
+        """R1.05: Only the two exact forms count."""
+        for text, verdict in {
+            "pass": ("pass", ""),
+            "pass  \n\nChecked by Kai.": ("pass", ""),
+            "fail: too long \n": ("fail", "too long"),
+            "PASS": ("unclear", ""),
+            "passed": ("unclear", ""),
+            "pass, with a comment": ("unclear", ""),
+            " pass": ("unclear", ""),
+            "fail": ("unclear", ""),
+            "fail: ": ("unclear", ""),
+            "\npass": ("unclear", ""),
+            "": ("unclear", ""),
+        }.items():
+            with self.subTest(text):
+                self.assertEqual(common.read_verdict(text), verdict)
+
+
 class Headers(unittest.TestCase):
     """The header at the top of a file."""
 

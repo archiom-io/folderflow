@@ -7,6 +7,7 @@ import argparse
 import html
 import json
 import os
+import posixpath
 import re
 import shutil
 import stat
@@ -17,6 +18,7 @@ from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import NamedTuple
+from urllib.parse import unquote
 
 VERSION = "unreleased"
 
@@ -120,6 +122,7 @@ class Workspace:
         self.name = folder
         self.root = Path(folder).resolve()
         self.files: list[str] = []
+        self.folders: list[str] = []
         self.skipped: list[Skipped] = []
         self.findings: list[Finding] = []
         self.notices: list[str] = []
@@ -136,6 +139,20 @@ class Workspace:
     def markdown(self) -> list[str]:
         """The paths of the Markdown files."""
         return [path for path in self.files if is_markdown(path)]
+
+    def skip_inner_workspaces(self) -> None:
+        """Leave out every folder further down with an entry file."""
+        for path in [path for path in self.files if path.endswith("/AGENTS.md")]:
+            folder = path.removesuffix("/AGENTS.md")
+            if folder not in self.folders:  # inside one that's left out
+                continue
+            inside = f"{folder}/"
+            self.files = [name for name in self.files if not name.startswith(inside)]
+            self.folders = [
+                name for name in self.folders if name != folder and not name.startswith(inside)
+            ]
+            self.skipped.append(Skipped(folder, "a workspace of its own"))
+        self.skipped.sort()
 
     def read(self, path: str) -> str:
         """Return the text of a file in the workspace."""
@@ -258,10 +275,12 @@ class Workspace:
                 if reason:
                     self.skipped.append(Skipped(path, reason))
                 elif is_folder and entry.name != ".git":
+                    self.folders.append(path)
                     folders.append(f"{path}/")
                 elif entry.name != ".git":
                     self.files.append(path)
         self.files.sort()
+        self.folders.sort()
         self.skipped.sort()
 
     def _find_reason_to_skip(self, path: str, entry: os.DirEntry, *, is_folder: bool) -> str:
@@ -1015,6 +1034,330 @@ def find_sections(page: Page) -> set[str]:
         counts[name] = count + 1
         names.add(f"{name}-{count}" if count else name)
     return names
+
+
+# Links between files
+
+LINES = re.compile(r"L(\d{1,9})(?:-L(\d{1,9}))?")
+WEB = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:|//")
+ONE_COMPUTER = re.compile(r"file:|[A-Za-z]:[\\/]|\\\\", re.IGNORECASE)
+
+
+def join_path(page: str, address: str) -> str:
+    """Return where an address on a page leads, from the top.
+
+    The path is empty if it leads outside the workspace.
+    """
+    start = "" if address.startswith("/") else posixpath.dirname(page)
+    path = posixpath.normpath(posixpath.join(start, address.lstrip("/")))
+    return "" if path == ".." or path.startswith("../") else path
+
+
+def find_place(page: str, link: Link) -> str:
+    """Return the path from the top that a link leads to.
+
+    A folder ends with a slash if the link does. The path is empty if
+    the link leads to the web, outside the workspace, or nowhere.
+    """
+    target = link.target
+    if link.kind != "link" or not target or ONE_COMPUTER.match(target) or WEB.match(target):
+        return ""
+    address = unquote(target.partition("#")[0].partition("?")[0])
+    if not address:
+        return page
+    path = join_path(page, address)
+    return f"{path}/" if path and address.endswith("/") else path
+
+
+class Result(NamedTuple):
+    """Where one link leads.
+
+    The state is "ok", "broken", "missing", or a reason why the link
+    wasn't checked. A missing file may turn out to be one git ignores.
+    """
+
+    page: str
+    link: Link
+    state: str
+    leads_to: str | None = None
+    section: str | None = None
+    problem: str = ""
+
+
+class LinkChecker:
+    """Reads the pages of a workspace, and follows their links."""
+
+    def __init__(self, workspace: Workspace) -> None:
+        """Read every page. Only what's needed later stays in memory."""
+        self.findings: list[Finding] = []
+        self.pages = 0
+        self.name_links = 0
+        self._workspace = workspace
+        self._links: list[tuple[str, Link]] = []
+        self._briefs: dict[str, Brief] = {}
+        self._sections: dict[str, set[str] | None] = {}
+        self._lengths: dict[str, int | None] = {}
+        for path in workspace.markdown:
+            if page := self._read_page(path):
+                self.pages += 1
+                self.name_links += page.name_links
+                self._links += [(path, link) for link in page.links]
+                for line, problem in page.problems:
+                    self.findings.append(Finding("read", path, line, problem))
+                if posixpath.basename(path) == BRIEF:
+                    self._briefs[posixpath.dirname(path)] = read_brief(page)
+
+    def check_links(self) -> list[Result]:
+        """Return where every link leads, in the order of the files."""
+        results = [self._follow(page, link) for page, link in self._links]
+        missing = {result.leads_to for result in results if result.state == "missing"}
+        ignored = self._workspace.find_ignored(missing)
+        for place, result in enumerate(results):
+            if result.state == "missing":
+                state = "ignored" if result.leads_to.rstrip("/") in ignored else "broken"
+                results[place] = result = result._replace(state=state)
+            if result.state == "broken":
+                finding = Finding("link", result.page, result.link.line, result.problem)
+                self.findings.append(finding)
+        return results
+
+    def check_briefs(self) -> None:
+        """Find what a stage reads although no earlier one writes it."""
+        for folder, brief in self._briefs.items():
+            flow, name = posixpath.split(folder)
+            stage = STAGE.fullmatch(name)
+            if not stage:
+                continue
+            earlier: list[str] = []
+            later: list[str] = []
+            names = set()
+            for other_folder, other in self._briefs.items():
+                other_flow, other_name = posixpath.split(other_folder)
+                other_stage = STAGE.fullmatch(other_name)
+                if other_stage and other_flow == flow:
+                    names.add(other_name)
+                    written = earlier if other_stage[1] < stage[1] else later
+                    written += [path for _, path in other.writes]
+            for line, path in brief.reads:
+                if path.startswith("inputs/") or is_written(path, earlier):
+                    continue
+                first = path.partition("/")[0]
+                if is_written(path, later):
+                    message = "is written by this stage or a later one, so it isn't there yet."
+                    message = f"`{path}` {message}"
+                elif first in names:
+                    message = f"`{path}` isn't something that {first} writes."
+                    message += ' Name a file from its "Writes" section.'
+                else:
+                    message = f"no earlier stage writes `{path}`. If the file stays the same"
+                    message += " from run to run, link to it instead."
+                self.findings.append(Finding("path", f"{folder}/{BRIEF}", line, message))
+
+    def _read_page(self, path: str) -> Page | None:
+        try:
+            page = read_page(self._workspace.read(path))
+        except UnreadableError as error:
+            self.findings.append(Finding("read", path, None, str(error)))
+            self._sections[path] = None
+            return None
+        self._sections[path] = find_sections(page)
+        return page
+
+    def _follow(self, page: str, link: Link) -> Result:
+        target = link.target
+        shown = f"`{target}`" if len(target) <= 80 else f"`{target[:77]}...`"
+        result = Result(page, link, "broken")
+        if link.kind == "undefined":
+            problem = (
+                f"there is no line that starts with `[{target}]:`, so this link leads nowhere."
+            )
+            return result._replace(problem=problem)
+        if not target:
+            problem = "this link is empty. Say where it leads, or remove it."
+            return result._replace(problem=problem)
+        if ONE_COMPUTER.match(target):
+            problem = f"{shown} only works on one computer. Use a path from this file."
+            return result._replace(problem=problem)
+        if link.kind == "web" or WEB.match(target):
+            return result._replace(state="web")
+
+        address, _, section = target.partition("#")
+        address = unquote(address.partition("?")[0])
+        result = result._replace(section=unquote(section) or None)
+        if not address:
+            return self._check_section(result._replace(leads_to=page), shown)
+        path = join_path(page, address)
+        if not path:
+            problem = f"{shown} leads outside the workspace."
+            problem += " Copy the file in, or link to a web page."
+            return result._replace(problem=problem)
+
+        state, found = self._workspace.locate(path) if path != "." else ("ok", ".")
+        result = result._replace(leads_to=found)
+        is_wrong_kind = address.endswith("/") and not (self._workspace.root / found).is_dir()
+        if state == "missing" or (state == "ok" and is_wrong_kind):
+            path += "/" if address.endswith("/") else ""
+            problem = f"{shown} leads to nothing: there is no {path}."
+            return result._replace(state="missing", leads_to=path, problem=problem)
+        if state == "spelling":
+            problem = f"{shown} is spelled differently from {found}."
+            problem += " Capitals count on some computers."
+            return result._replace(problem=problem)
+        if state != "ok":
+            return result._replace(state=state)
+        return self._check_section(result, shown)
+
+    def _check_section(self, result: Result, shown: str) -> Result:
+        path, section = result.leads_to, result.section
+        fine = result._replace(state="ok")
+        if not section or not (self._workspace.root / path).is_file():
+            return fine
+        if is_markdown(path):
+            if path not in self._sections:  # in a folder that was skipped
+                self._read_page(path)
+            names = self._sections[path]
+            if names is None or section in names:
+                return fine
+        lines = LINES.fullmatch(section)
+        if lines:
+            first, last = int(lines[1]), int(lines[2] or lines[1])
+            length = self._count_lines(path)
+            if not 1 <= first <= last:
+                problem = f"`#{section}` isn't a range of lines:"
+                problem += " the first line comes first, as in `#L12-L14`."
+                return result._replace(problem=problem)
+            if length is not None and last > length:
+                problem = f"{shown} goes past the end: {path} has {count(length, 'line')}."
+                return result._replace(problem=problem)
+        elif is_markdown(path):
+            problem = f"{shown} leads to a section that isn't there:"
+            problem += f" {path} has no heading for `#{section}`."
+            return result._replace(problem=problem)
+        return fine
+
+    def _count_lines(self, path: str) -> int | None:
+        if path not in self._lengths:
+            try:
+                text = self._workspace.read(path)
+                self._lengths[path] = text.count("\n") + (not text.endswith("\n") and text != "")
+            except UnreadableError as error:
+                self.findings.append(Finding("read", path, None, str(error)))
+                self._lengths[path] = None
+        return self._lengths[path]
+
+
+# Writing Markdown
+
+# What Markdown would read as something else inside a table cell.
+SPECIAL = re.compile(r"[\\`*\[\]<|]|(?<!\w)_|_(?!\w)|~(?=~)|(?<=~)~|&(?=#?\w+;)")
+NOT_IN_A_LINK = re.compile(r"[\0-,/:-@\[-^`{-\x7f\s]")
+
+
+def write_cell(text: str) -> str:
+    """Return a text that Markdown shows as it is, in a table."""
+    return SPECIAL.sub(lambda match: f"\\{match[0]}", text)
+
+
+def write_target(name: str) -> str:
+    """Return a file's name in a form that works in every link."""
+    return NOT_IN_A_LINK.sub(
+        lambda match: "".join(f"%{byte:02X}" for byte in match[0].encode()), name
+    )
+
+
+# Flows, stages and gates
+
+BRIEF = "BRIEF.md"
+STAGE = re.compile(r"(\d\d)-.+")
+CHECKER = re.compile(r"Checker: *(person|script|model)[ .]*(?:\n|$)")
+
+
+class Brief(NamedTuple):
+    """The paths in `code` that a stage reads and writes."""
+
+    reads: list[tuple[int, str]]
+    writes: list[tuple[int, str]]
+
+
+def read_brief(page: Page) -> Brief:
+    """Return the paths in `code` under Reads and Writes."""
+    reads, writes = (
+        [
+            (line, code[2].strip())
+            for line, item in read_list(page, title)
+            for code in CODE.finditer(LINK.sub("", item))
+            if "/" in code[2]
+        ]
+        for title in ("Reads", "Writes")
+    )
+    return Brief(reads, writes)
+
+
+def is_written(path: str, written: list[str]) -> bool:
+    """Return whether one of the written paths covers this one."""
+    return any(
+        path == other
+        or (other.endswith("/") and path.startswith(other))
+        or (path.endswith("/") and other.startswith(path))
+        for other in written
+    )
+
+
+def find_links(page: Page, title: str) -> list[Link]:
+    """Return the links under "## title"."""
+    start, end = 0, 0
+    for heading in page.headings:
+        if start and not end and heading.level <= 2:
+            end = heading.line
+        elif not start and heading.level == 2:
+            name = read_words(heading.text).strip().lower()
+            start = heading.line if name == title.lower() else 0
+    end = end or len(page.lines) + 1
+    return [link for link in page.links if start and start < link.line < end]
+
+
+def read_checker(page: Page) -> str:
+    """Return who checks at a gate, or an empty text if it's unclear."""
+    items = read_list(page, "Gate")
+    found = CHECKER.match(items[0][1]) if items else None
+    return found[1] if found else ""
+
+
+def find_flows(workspace: Workspace) -> dict[str, list[str]]:
+    """Return the stages of every flow, by the path of its folder.
+
+    A flow at the top of the workspace has an empty path. What's in
+    `runs/` is work, not a flow.
+    """
+    stages: dict[str, list[str]] = {}
+    files = set(workspace.files)
+    for folder in workspace.folders:
+        parent, name = posixpath.split(folder)
+        if STAGE.fullmatch(name) and not f"{parent}/".startswith("runs/"):
+            stages.setdefault(parent, []).append(name)
+    return {
+        flow: sorted(names)
+        for flow, names in sorted(stages.items())
+        if posixpath.basename(flow) == "flow"
+        or any(posixpath.join(flow, name, BRIEF) in files for name in names)
+    }
+
+
+class Verdict(NamedTuple):
+    """What a gate decided: "pass", "fail" or "unclear"."""
+
+    state: str
+    reason: str = ""
+
+
+def read_verdict(text: str) -> Verdict:
+    """Read the first line of a verdict. Nothing else counts."""
+    line = text.partition("\n")[0].rstrip()
+    if line == "pass":
+        return Verdict("pass")
+    if line.startswith("fail: ") and (reason := line.removeprefix("fail: ").strip()):
+        return Verdict("fail", reason)
+    return Verdict("unclear")
 
 
 # Reporting
