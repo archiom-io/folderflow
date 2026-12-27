@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-24
+last-reviewed: 2026-12-27
 ---
 
 # Requirements
@@ -124,7 +124,7 @@ Every requirement folderflow must meet, each with how it's checked. IDs never ch
 | R10.03 | Every preset names the published sources its steps come from and the person who reviewed it. A preset no person has reviewed doesn't ship. One that nobody from the field has tried says so. | M | v0.1.0 | header test; release checklist |
 | R10.04 | Adopt mode never moves, renames or converts a protected file: media, any file another app's project depends on (video editors, photo catalogues, audio projects), or any kind a preset adds, such as receipts, contracts or raw data. It lists them and leaves them in place. | M | v0.1.0 | `check.py` rejects a move list that touches a protected file, including a kind that only a preset names; walkthrough with a stand-in video project |
 | R10.05 | The skill works without Python. Where a tool can't run, the agent does that check by hand if it can, and reports which checks were not run. It never reports them as passed. | M | v0.1.0 | cold-start test on a machine without Python |
-| R10.06 | Every release includes one ZIP a person can upload in an agent app, with the skill folder at its root. | M | v0.1.0 | release workflow test; one manual upload |
+| R10.06 | Every release includes one ZIP a person can upload in an agent app, with the skill folder at its root. | M | v0.1.0 | test; one manual upload |
 | R10.07 | No preset scores, ranks or filters people, grades students, handles patient records, or gives legal, medical, tax or investment advice. None sends anything or collects leads by scraping. | M | v0.1.0 | preset review checklist |
 | R10.08 | A preset that holds other people's personal data says so in its entry file, and says how to keep it out of public places. | M | v0.1.0 | header test |
 | R10.09 | Setting up, running and recovering a workspace needs no terminal, git or code. A plain copy of the folder counts as the backup. Set-up ends with the exact sentence to say next time. | M | v0.1.0 | walkthrough by someone who doesn't use a terminal |

@@ -94,7 +94,7 @@ A planned test may wait, but not for ever. It counts as missing once its version
 | R10.03 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 23 | [test_presets.py](../../tests/test_presets.py) | v0.1.0 |
 | R10.04 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 17, 20, 29; [FSD-006](../specs/fsd/FSD-006-check.md): 16 | [test_check.py](../../tests/test_check.py), [test_presets.py](../../tests/test_presets.py), [test_repo_rules.py](../../tests/test_repo_rules.py), WT-04, WT-05 | v0.1.0 |
 | R10.05 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 34 | WT-06 | v0.1.0 |
-| R10.06 | M | none | WT-09, more planned | v0.1.0 |
+| R10.06 | M | none | [test_repo_rules.py](../../tests/test_repo_rules.py), WT-09 | v0.1.0 |
 | R10.07 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 27 | a person | v0.1.0 |
 | R10.08 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 28 | [test_presets.py](../../tests/test_presets.py) | v0.1.0 |
 | R10.09 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 35–36 | WT-07 | v0.1.0 |
@@ -125,7 +125,7 @@ People write this table. When a requirement gets its spec, take it out of here.
 | R9.01 | It's about how we work | A person: the lead maintainer approves the PRD |
 | R9.02 | It's about how we work | A person, before the code is written. The script makes sure that every statement names its tests |
 | R9.15 | It's about how we work | A person, who reads the active rules back from GitHub before each release |
-| R10.06 | The release workflow makes the ZIP, and comes with M6 | WT-09, and `test_the_zip_has_the_skill_at_its_root` in `tests/test_repo_rules.py` |
+| R10.06 | A script makes the ZIP, and [ADR-0012](../decisions/0012-build-releases-by-hand.md) says why | WT-09, and `test_the_zip_has_the_skill_at_its_root` in `tests/test_repo_rules.py` |
 | R7.01, R7.02 | FSD-008 comes first, before the code for v0.2.0 | Settled in the spec |
 | R8.06 | FSD-009 comes first, before the evaluation for v0.2.0 | Settled in the spec |
 | R5.04 | FSD-010 comes first, before the code for v0.4.0 | Settled in the spec |

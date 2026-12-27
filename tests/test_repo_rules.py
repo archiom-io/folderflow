@@ -10,6 +10,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -351,6 +352,72 @@ class Skill(unittest.TestCase):
             with self.subTest(rule=rule):
                 self.assertEqual(len(cells), 2)
                 self.assertTrue(all(cells))
+
+
+class ReleaseZip(unittest.TestCase):
+    def setUp(self) -> None:
+        """Load the script that builds the ZIP."""
+        self.script = load_script("tools/build_zip.py")
+
+    def build(self, root: Path) -> zipfile.ZipFile:
+        """Build the ZIP of a repository, and open it."""
+        result = run_main(self.script, "--root", root, "--output", root / "out")
+        self.assertEqual(result.code, 0, result.output + result.errors)
+        (place,) = (root / "out").iterdir()
+        self.assertIn(f"{place}: ", result.output)
+        archive = zipfile.ZipFile(place)
+        self.addCleanup(archive.close)
+        return archive
+
+    def write_skill(self, version: str) -> None:
+        """Commit a tiny skill with this version."""
+        files = {
+            "LICENSE": "The license.\n",
+            "NOTICE": "The credits.\n",
+            "README.md": "Not a part of the skill.\n",
+            "skills/folderflow/SKILL.md": "The skill.\n",
+            "skills/folderflow/scripts/_common.py": f'VERSION = "{version}"\n',
+        }
+        write_files(Path(), files)
+        run_git("add", ".")
+        run_git("commit", "--quiet", "--message=feat: add the skill")
+
+    def test_the_zip_has_the_skill_at_its_root(self) -> None:
+        """R10.06: one folder with the skill, license and credits."""
+        with git_repository() as folder:
+            self.write_skill("1.2.3")
+            archive = self.build(folder)
+            names = ["LICENSE", "NOTICE", "SKILL.md", "scripts/_common.py"]
+            self.assertEqual(archive.namelist(), [f"folderflow/{name}" for name in names])
+            self.assertEqual(archive.read("folderflow/SKILL.md"), b"The skill.\n")
+            self.assertEqual(Path(archive.filename).name, "folderflow-1.2.3.zip")
+
+    def test_only_what_was_committed_gets_into_the_zip(self) -> None:
+        """R10.06: caches, new files and unsaved changes stay out."""
+        with git_repository() as folder:
+            self.write_skill("1.2.3-alpha.1")
+            before = Path(self.build(folder).filename).read_bytes()
+            unsaved = {"SKILL.md": "Changed.\n", "new.md": "New.\n", "__pycache__/a.pyc": "x"}
+            write_files(folder / "skills/folderflow", unsaved)
+            self.assertEqual(Path(self.build(folder).filename).read_bytes(), before)
+
+    def test_without_a_version_there_is_no_zip(self) -> None:
+        """R10.06: nobody gets a ZIP that can't say what it is."""
+        with git_repository() as folder:
+            self.write_skill("unreleased")
+            result = run_main(self.script, "--root", folder, "--output", folder / "out")
+            self.assertEqual(result.code, 1)
+            self.assertIn("no version number", result.output)
+            result = run_main(self.script, "--root", folder, "--commit", "v9")
+            self.assertEqual(result.code, 1)
+            self.assertIn("git can't read this commit", result.errors)
+            self.assertFalse((folder / "out").exists())
+
+    def test_the_version_is_the_same_everywhere(self) -> None:
+        """R9.08: the skill and its tools show one version."""
+        common = load_script("skills/folderflow/scripts/_common.py")
+        shown = re.search(r"^  version: (.+)$", read("skills/folderflow/SKILL.md"), re.MULTILINE)
+        self.assertEqual(shown[1], common.VERSION)
 
 
 class Workflows(unittest.TestCase):
