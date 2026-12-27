@@ -32,25 +32,25 @@ A planned test may wait, but not for ever. It counts as missing once its version
 
 | R-ID | Priority | Spec | Tests | Release |
 |---|---|---|---|---|
-| R1.01 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 1, 5–6, 8; [FSD-006](../specs/fsd/FSD-006-check.md): 2, 4 | [test_presets.py](../../tests/test_presets.py), WT-01, WT-02, WT-08, more planned | v0.1.0 |
-| R1.02 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 6, 39; [FSD-006](../specs/fsd/FSD-006-check.md): 5 | [test_presets.py](../../tests/test_presets.py), [test_repo_rules.py](../../tests/test_repo_rules.py), WT-01, more planned | v0.1.0 |
-| R1.03 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 4, 6, 9; [FSD-006](../specs/fsd/FSD-006-check.md): 6–7, 9 | [test_common.py](../../tests/test_common.py), [test_presets.py](../../tests/test_presets.py), WT-01, WT-03, more planned | v0.1.0 |
-| R1.04 | S | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 6, 13; [FSD-006](../specs/fsd/FSD-006-check.md): 10–11 | [test_presets.py](../../tests/test_presets.py), WT-01, WT-03, more planned | v0.1.0 |
-| R1.05 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 4, 10–12; [FSD-006](../specs/fsd/FSD-006-check.md): 8, 12–14 | [test_common.py](../../tests/test_common.py), WT-01, WT-03, more planned | v0.1.0 |
+| R1.01 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 1, 5–6, 8; [FSD-006](../specs/fsd/FSD-006-check.md): 2, 4 | [test_check.py](../../tests/test_check.py), [test_presets.py](../../tests/test_presets.py), WT-01, WT-02, WT-08 | v0.1.0 |
+| R1.02 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 6, 39; [FSD-006](../specs/fsd/FSD-006-check.md): 5 | [test_check.py](../../tests/test_check.py), [test_presets.py](../../tests/test_presets.py), [test_repo_rules.py](../../tests/test_repo_rules.py), WT-01 | v0.1.0 |
+| R1.03 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 4, 6, 9; [FSD-006](../specs/fsd/FSD-006-check.md): 6–7, 9 | [test_check.py](../../tests/test_check.py), [test_common.py](../../tests/test_common.py), [test_presets.py](../../tests/test_presets.py), WT-01, WT-03 | v0.1.0 |
+| R1.04 | S | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 6, 13; [FSD-006](../specs/fsd/FSD-006-check.md): 10–11 | [test_check.py](../../tests/test_check.py), [test_presets.py](../../tests/test_presets.py), WT-01, WT-03 | v0.1.0 |
+| R1.05 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 4, 10–12; [FSD-006](../specs/fsd/FSD-006-check.md): 8, 12–14 | [test_check.py](../../tests/test_check.py), [test_common.py](../../tests/test_common.py), WT-01, WT-03 | v0.1.0 |
 | R1.06 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 2, 14, 16, 18; [FSD-006](../specs/fsd/FSD-006-check.md): 16, 21 | [test_repo_rules.py](../../tests/test_repo_rules.py), WT-04, more planned | v0.1.0 |
-| R1.07 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 16; [FSD-006](../specs/fsd/FSD-006-check.md): 15–16 | [test_repo_rules.py](../../tests/test_repo_rules.py), WT-04, more planned | v0.1.0 |
-| R1.08 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 7; [FSD-006](../specs/fsd/FSD-006-check.md): 3 | WT-01, more planned | v0.1.0 |
+| R1.07 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 16; [FSD-006](../specs/fsd/FSD-006-check.md): 15–16 | [test_check.py](../../tests/test_check.py), [test_repo_rules.py](../../tests/test_repo_rules.py), WT-04, more planned | v0.1.0 |
+| R1.08 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 7; [FSD-006](../specs/fsd/FSD-006-check.md): 3 | [test_check.py](../../tests/test_check.py), WT-01 | v0.1.0 |
 | R1.09 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 37 | [test_repo_rules.py](../../tests/test_repo_rules.py) | v0.1.0 |
 | R1.10 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 38 | [test_repo_rules.py](../../tests/test_repo_rules.py) | v0.1.0 |
 | R1.11 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 15, 19; [FSD-006](../specs/fsd/FSD-006-check.md): 17–18 | [test_repo_rules.py](../../tests/test_repo_rules.py), WT-04, more planned | v0.1.0 |
-| R2.01 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 1–2, 4–5 | [test_build_listing.py](../../tests/test_build_listing.py), [test_common.py](../../tests/test_common.py) | v0.1.0 |
-| R2.02 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 3; [FSD-003](../specs/fsd/FSD-003-check-links.md): 12; [FSD-005](../specs/fsd/FSD-005-verify-quotes.md): 14 | [test_build_listing.py](../../tests/test_build_listing.py), [test_check_links.py](../../tests/test_check_links.py), [test_common.py](../../tests/test_common.py), [test_verify_quotes.py](../../tests/test_verify_quotes.py) | v0.1.0 |
+| R2.01 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 1–2, 4–5 | [test_build_listing.py](../../tests/test_build_listing.py), [test_check.py](../../tests/test_check.py), [test_common.py](../../tests/test_common.py) | v0.1.0 |
+| R2.02 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 3; [FSD-003](../specs/fsd/FSD-003-check-links.md): 12; [FSD-005](../specs/fsd/FSD-005-verify-quotes.md): 14 | [test_build_listing.py](../../tests/test_build_listing.py), [test_check.py](../../tests/test_check.py), [test_check_links.py](../../tests/test_check_links.py), [test_common.py](../../tests/test_common.py), [test_verify_quotes.py](../../tests/test_verify_quotes.py) | v0.1.0 |
 | R2.03 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 6 | [test_common.py](../../tests/test_common.py), [test_repo_rules.py](../../tests/test_repo_rules.py), [test_tools.py](../../tests/test_tools.py) | v0.1.0 |
 | R2.04 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 7–8 | [test_common.py](../../tests/test_common.py) | v0.1.0 |
 | R2.05 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 10 | [test_common.py](../../tests/test_common.py), [test_repo_rules.py](../../tests/test_repo_rules.py) | v0.1.0 |
-| R2.06 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 14, 17; [FSD-004](../specs/fsd/FSD-004-build-listing.md): 14; [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 7 | [test_build_listing.py](../../tests/test_build_listing.py), [test_check_links.py](../../tests/test_check_links.py), [test_common.py](../../tests/test_common.py), [test_new_run.py](../../tests/test_new_run.py), [test_status.py](../../tests/test_status.py) | v0.1.0 |
+| R2.06 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 14, 17; [FSD-004](../specs/fsd/FSD-004-build-listing.md): 14; [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 7 | [test_build_listing.py](../../tests/test_build_listing.py), [test_check.py](../../tests/test_check.py), [test_check_links.py](../../tests/test_check_links.py), [test_common.py](../../tests/test_common.py), [test_new_run.py](../../tests/test_new_run.py), [test_status.py](../../tests/test_status.py) | v0.1.0 |
 | R2.07 | S | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 15–16 | [test_common.py](../../tests/test_common.py) | v0.1.0 |
-| R2.08 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 9, 11–13, 19; [FSD-003](../specs/fsd/FSD-003-check-links.md): 8; [FSD-006](../specs/fsd/FSD-006-check.md): 20; [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 15 | [test_check_links.py](../../tests/test_check_links.py), [test_common.py](../../tests/test_common.py), [test_new_run.py](../../tests/test_new_run.py), [test_status.py](../../tests/test_status.py), [test_verify_quotes.py](../../tests/test_verify_quotes.py), more planned | v0.1.0 |
+| R2.08 | M | [FSD-002](../specs/fsd/FSD-002-cli-common.md): 9, 11–13, 19; [FSD-003](../specs/fsd/FSD-003-check-links.md): 8; [FSD-006](../specs/fsd/FSD-006-check.md): 20; [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 15 | [test_check.py](../../tests/test_check.py), [test_check_links.py](../../tests/test_check_links.py), [test_common.py](../../tests/test_common.py), [test_new_run.py](../../tests/test_new_run.py), [test_status.py](../../tests/test_status.py), [test_verify_quotes.py](../../tests/test_verify_quotes.py) | v0.1.0 |
 | R3.01 | M | [FSD-003](../specs/fsd/FSD-003-check-links.md): 1, 5–7, 9–11, 13 | [test_check_links.py](../../tests/test_check_links.py) | v0.1.0 |
 | R3.02 | M | [FSD-003](../specs/fsd/FSD-003-check-links.md): 2–4 | [test_check_links.py](../../tests/test_check_links.py) | v0.1.0 |
 | R3.03 | S | [FSD-003](../specs/fsd/FSD-003-check-links.md): 14 | [test_check_links.py](../../tests/test_check_links.py) | v0.1.0 |
@@ -62,7 +62,7 @@ A planned test may wait, but not for ever. It counts as missing once its version
 | R5.02 | M | [FSD-005](../specs/fsd/FSD-005-verify-quotes.md): 7, 9 | [test_verify_quotes.py](../../tests/test_verify_quotes.py) | v0.1.0 |
 | R5.03 | M | [FSD-005](../specs/fsd/FSD-005-verify-quotes.md): 4, 8 | [test_verify_quotes.py](../../tests/test_verify_quotes.py) | v0.1.0 |
 | R5.04 | L | none | planned | v0.4.0 |
-| R6.01 | M | [FSD-006](../specs/fsd/FSD-006-check.md): 1 | planned | v0.1.0 |
+| R6.01 | M | [FSD-006](../specs/fsd/FSD-006-check.md): 1 | [test_check.py](../../tests/test_check.py) | v0.1.0 |
 | R6.02 | M | [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 9–11, 13–14 | [test_status.py](../../tests/test_status.py) | v0.1.0 |
 | R6.03 | S | [FSD-007](../specs/fsd/FSD-007-status-and-runs.md): 1–6, 8, 12 | [test_common.py](../../tests/test_common.py), [test_new_run.py](../../tests/test_new_run.py), [test_status.py](../../tests/test_status.py) | v0.1.0 |
 | R6.04 | L | none | planned | later |
@@ -89,7 +89,7 @@ A planned test may wait, but not for ever. It counts as missing once its version
 | R9.13 | S | none | [test_repo_rules.py](../../tests/test_repo_rules.py), a person | v0.1.0 |
 | R9.14 | M | none | [test_repo_rules.py](../../tests/test_repo_rules.py) | v0.1.0 |
 | R9.15 | M | none | a person | v0.1.0 |
-| R10.01 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 3, 21, 24–25; [FSD-006](../specs/fsd/FSD-006-check.md): 19 | [test_presets.py](../../tests/test_presets.py), WT-01, WT-02, more planned | v0.1.0 |
+| R10.01 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 3, 21, 24–25; [FSD-006](../specs/fsd/FSD-006-check.md): 19 | [test_check.py](../../tests/test_check.py), [test_presets.py](../../tests/test_presets.py), WT-01, WT-02 | v0.1.0 |
 | R10.02 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 22–23 | [test_presets.py](../../tests/test_presets.py), [test_repo_rules.py](../../tests/test_repo_rules.py) | v0.1.0 |
 | R10.03 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 23 | [test_presets.py](../../tests/test_presets.py) | v0.1.0 |
 | R10.04 | M | [FSD-001](../specs/fsd/FSD-001-skill-method.md): 17, 20, 29; [FSD-006](../specs/fsd/FSD-006-check.md): 16 | [test_presets.py](../../tests/test_presets.py), [test_repo_rules.py](../../tests/test_repo_rules.py), WT-04, WT-05, more planned | v0.1.0 |
@@ -108,7 +108,7 @@ A planned test may wait, but not for ever. It counts as missing once its version
 
 **73 requirements:** 63 for v0.1.0, 5 for v0.2.0, 1 for v0.3.0, 3 for v0.4.0, 1 for later.
 
-**139 statements in the specs:** 89 tested, 23 for people to check, 27 with tests still planned.
+**139 statements in the specs:** 106 tested, 23 for people to check, 10 with tests still planned.
 
 <!-- Table: end. -->
 

@@ -258,7 +258,7 @@ class Workspaces(unittest.TestCase):
         """FSD-001.6, FSD-001.24, R10.01: set up, then checked."""
         # A new tool belongs in this test too.
         extra = {"check_links": [], "new_run": ["2027-01-first-run"]}
-        known = ["build_listing", "check_links", "new_run", "status", "verify_quotes"]
+        known = ["build_listing", "check", "check_links", "new_run", "status", "verify_quotes"]
         self.assertEqual(sorted(TOOLS), known)
         for name in LAYOUTS:
             with self.subTest(preset=name), workspace_from(name) as workspace:
