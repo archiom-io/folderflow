@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-24
+last-reviewed: 2026-12-27
 ---
 
 # Documentation map
@@ -79,6 +79,7 @@ Where everything is, and which document wins when two disagree.
 | [0009](decisions/0009-documentation-structure.md) | Keep all documents in the repository |
 | [0010](decisions/0010-contribution-model.md) | Take changes through pull requests that a person answers for |
 | [0011](decisions/0011-presets-and-audience.md) | Serve people who don't code, through presets |
+| [0012](decisions/0012-build-releases-by-hand.md) | Build the ZIP of a release on the maintainer's computer |
 
 ## Research
 
@@ -128,6 +129,7 @@ Where everything is, and which document wins when two disagree.
 
 | Page | What it's for |
 |---|---|
+| [Install folderflow](user/how-to/install.md) | From the ZIP to an agent that knows the skill |
 | [Plan your first video](user/tutorials/getting-started.md) | A lesson from an idea to a script, without a terminal |
 | [Start from a preset](user/how-to/start-from-a-preset.md) | A ready-made folder for your kind of work |
 | [Bring in an old folder](user/how-to/adopt-a-folder.md) | Order in a messy folder, and the way back |
@@ -149,7 +151,7 @@ Where everything is, and which document wins when two disagree.
 
 | Folder | What goes there | Milestone |
 |---|---|---|
-| `user/` | Install steps, a page for each new tool, and more how-to guides | M4 onward |
+| `user/` | A page for each new tool, and more how-to guides | With each release |
 
 ## When documents disagree
 

@@ -5,6 +5,7 @@ license: Apache-2.0
 metadata:
   author: Raju H
   homepage: https://archiom.io
+  version: 0.1.0-alpha.1
 ---
 
 # folderflow

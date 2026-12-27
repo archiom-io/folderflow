@@ -9,7 +9,7 @@ last-reviewed: 2026-12-24
 
 `check_links.py` checks that every link in a folder of Markdown files leads somewhere. It changes nothing in that folder, and never uses the internet.
 
-> **Not released yet.** The first release is planned as milestone M6 in the [roadmap](../../product/roadmap.md). For now, you get it by [downloading this repository](https://github.com/archiom-io/folderflow).
+> **Test version.** This tool comes with [the skill](../how-to/install.md), in its folder `scripts`. If you have the ZIP, start the paths below with `folderflow/` instead of `skills/folderflow/`.
 
 **Don't use a terminal?** Ask your agent: "Run folderflow's link checker on this folder, and explain what it finds."
 

@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import unquote
 
-VERSION = "unreleased"
+VERSION = "0.1.0-alpha.1"
 
 
 def stop_old_python(version: tuple = tuple(sys.version_info[:3])) -> None:

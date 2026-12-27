@@ -9,7 +9,7 @@ last-reviewed: 2026-12-27
 
 `verify_quotes.py` checks that every quote stands, word for word, in the text it names. It works in any language, changes nothing, and never uses the internet.
 
-> **Not released yet.** The first release is planned as milestone M6 in the [roadmap](../../product/roadmap.md). For now, you get it by [downloading this repository](https://github.com/archiom-io/folderflow).
+> **Test version.** This tool comes with [the skill](../how-to/install.md), in its folder `scripts`. If you have the ZIP, start the paths below with `folderflow/` instead of `skills/folderflow/`.
 
 **Don't use a terminal?** Ask your agent: "Check the quotes in this folder with folderflow, and explain what you find."
 

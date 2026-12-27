@@ -91,7 +91,9 @@ class CreatingRuns(NewRunTest):
         self.assertEqual((result.code, result.output), (2, ""))
         self.assertIn(f"{self.folder}: there is no flow in this workspace", result.errors)
         for flag in ("--allow-empty", "--include-templates"):
-            self.assertEqual(self.start("run-1", flag).code, 2)
+            flag_result = self.start("run-1", flag)
+            self.assertEqual(flag_result.code, 2)
+            self.assertIn("unrecognized arguments", flag_result.errors)
 
     def test_everything_that_goes_in_is_recorded(self) -> None:
         """FSD-007.2, R6.03: Briefs, Reads, inputs and flags."""
@@ -134,11 +136,17 @@ class CreatingRuns(NewRunTest):
     def test_broken_reads_link_stops_and_writes_nothing(self) -> None:
         """FSD-007.2, R6.03: Bad Reads links fail without writing."""
         cases = {
-            "missing": ("[Voice](../../kit/voice.md)", "kit/voice.md"),
-            "outside": ("[Secret](../../../secret.md)", "../../../secret.md"),
-            "shortcut": ("[Link](../../kit/link.md)", "kit/link.md"),
+            "missing": ("[Voice](../../kit/voice.md)", "reads kit/voice.md, which isn't there."),
+            "outside": (
+                "[Secret](../../../secret.md)",
+                "reads ../../../secret.md, which isn't there.",
+            ),
+            "shortcut": ("[Link](../../kit/link.md)", "reads kit/link.md, which isn't there."),
+            "undefined": ("[Voice][missing-ref]", "reads missing-ref, which isn't there."),
+            "empty": ("[Empty]()", "has an empty link under Reads."),
+            "local": ("[Local](file:///tmp/a.md)", "reads file:///tmp/a.md, which isn't there."),
         }
-        for label, (link, shown) in cases.items():
+        for label, (link, problem) in cases.items():
             with self.subTest(label):
                 target = self.folder / label
                 write_files(
@@ -154,11 +162,15 @@ class CreatingRuns(NewRunTest):
                 result = run_main(new_run, target, "run-1")
                 self.assertEqual(result.code, 1)
                 expected = (
-                    f"flow/01-idea/BRIEF.md:5: this stage reads {shown},"
-                    " which isn't there. Fix that first."
+                    f"flow/01-idea/BRIEF.md:5: this stage {problem} Fix that first.\n\n"
+                    "1 finding. Checked 1 input.\n"
                 )
                 self.assertIn(expected, result.output)
                 self.assertFalse((target / "runs").exists())
+                if label == "missing":
+                    as_json = run_main(new_run, target, "run-1", "--json")
+                    data = json.loads(as_json.output)
+                    self.assertEqual((as_json.code, data["ok"], data["added"]), (1, False, 0))
 
     def test_a_hash_for_small_files_and_a_reason_for_large_ones(self) -> None:
         """FSD-007.3, R6.03, R10.10: Exact 16 MB boundary."""
@@ -341,6 +353,78 @@ class CreatingRuns(NewRunTest):
         self.assertEqual(good.code, 0, good.errors)
         self.assertIn("Next: outreach/01-find/BRIEF.md", good.output)
 
+    def test_flow_name_needing_quotes_is_quoted(self) -> None:
+        """FSD-007.1, R6.03: Flow name needing YAML quotes is quoted."""
+        write_files(self.folder, {"flow #1/01-idea/BRIEF.md": "# Idea\n"})
+        result = self.start("w01")
+        self.assertEqual(result.code, 0, result.errors)
+        text = self.read_record("w01")
+        self.assertIn('flow: "flow #1"\n', text)
+        self.assertEqual(common.read_record(text, "runs/w01/run.md").problems, [])
+
+    def test_top_level_flow_chosen_with_dot(self) -> None:
+        """FSD-007.8, R6.03: --flow . selects a top-level flow."""
+        write_files(self.folder, {"01-idea/BRIEF.md": "# Idea\n", "other/01-a/BRIEF.md": "# A\n"})
+        result = self.start("w01", "--flow", ".")
+        self.assertEqual(result.code, 0, result.errors)
+        self.assertIn("Next: 01-idea/BRIEF.md", result.output)
+        self.assertIn("flow: .\n", self.read_record("w01"))
+
+    def test_existing_run_preserves_endings_and_skips_dupes(self) -> None:
+        """FSD-007.6, R6.03: Add keeps endings and skips duplicates."""
+        write_files(self.folder, BASIC_FLOW | {"media/a.txt": "a\n"})
+        self.assertEqual(self.start("w01").code, 0)
+        run_md = self.folder / "runs/w01/run.md"
+        base = run_md.read_text(encoding="utf-8")
+        crlf = base.replace("\n", "\r\n")
+        cr = base.replace("\n", "\r")
+        digest = common.record_input(common.Workspace(str(self.folder)), "media/a.txt")
+        row = f"| [media/a.txt](../../media/a.txt) | {digest} |"
+        cases = {
+            "lf_mixed": (f"{base}\r\nNote.\r\n", f"{base}{row}\n\r\nNote.\r\n"),
+            "cr_only": (cr, f"{cr}{row}\r"),
+            "no_lf": (base.rstrip("\n"), base.rstrip("\n") + f"\n{row}\n"),
+            "no_crlf": (crlf.rstrip("\r\n"), crlf.rstrip("\r\n") + f"\r\n{row}\r\n"),
+        }
+        for label, (before, after) in cases.items():
+            with self.subTest(label):
+                run_md.write_bytes(before.encode("utf-8"))
+                added = self.start("w01", "--input", "media/a.txt", "--input", "media/a.txt")
+                self.assertEqual(added, Result(0, "runs/w01/run.md: 1 input added.\n", ""))
+                self.assertEqual(run_md.read_bytes().decode("utf-8"), after)
+        again = self.start("w01", "--input", "media/a.txt", "--json")
+        self.assertEqual((again.code, json.loads(again.output)["added"]), (0, 0))
+
+    def test_broken_or_unwritable_existing_record_fails(self) -> None:
+        """FSD-007.6, R6.03: Bad or unwritable run.md fails with 1."""
+        write_files(self.folder, BASIC_FLOW | {"media/a.txt": "a\n"})
+        self.assertEqual(self.start("w01").code, 0)
+        run_md = self.folder / "runs/w01/run.md"
+        for content, rule, line, needle in (
+            (b"---\nflow: flow\n---\n\n# w01\n", "run", 1, "Inputs"),
+            (b"\xff\xfe", "read", None, "UTF-8"),
+        ):
+            run_md.write_bytes(content)
+            res = self.start("w01", "--input", "media/a.txt", "--json")
+            data = json.loads(res.output)
+            self.assertEqual((res.code, data["ok"], data["added"]), (1, False, 0))
+            finding = data["findings"][0]
+            self.assertEqual((finding["rule"], finding["line"]), (rule, line))
+            self.assertIn(needle, finding["message"])
+        run_md.write_text(
+            "---\nflow: flow\n---\n\n## Inputs\n\n| File | Recorded as |\n|---|---|\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        with mock.patch.object(new_run, "write_text", side_effect=OSError(28, "disk full")):
+            unwritable = self.start("w01", "--input", "media/a.txt", "--json")
+        self.assertEqual((unwritable.code, json.loads(unwritable.output)["added"]), (1, 0))
+        if hasattr(os, "getuid") and os.getuid() != 0:
+            run_md.chmod(0)
+            self.addCleanup(run_md.chmod, 0o600)
+            closed = self.start("w01", "--input", "media/a.txt", "--json")
+            self.assertEqual((closed.code, json.loads(closed.output)["added"]), (1, 0))
+
 
 class InputsAndEdgeCases(NewRunTest):
     """Input flags, links, JSON and error handling."""
@@ -358,8 +442,20 @@ class InputsAndEdgeCases(NewRunTest):
             "--input /home/kai/tour.mp4: this is outside the workspace. Copy it in first",
             outside.errors,
         )
-        shortcut = self.start("w01", "--input", "link.txt")
-        self.assertEqual(shortcut.code, 2)
+        other_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(other_dir.cleanup)
+        outside_file = Path(other_dir.name) / "secret.txt"
+        outside_file.write_text("no", encoding="utf-8")
+        make_shortcut(self.folder / "out_link.txt", outside_file)
+        for bad, phrase in (
+            ("link.txt", "this is a shortcut, so it wasn't recorded."),
+            ("out_link.txt", "this is outside the workspace. Copy it in first"),
+            ("", "there is no such file or folder"),
+            ("../outside.txt", "this is outside the workspace. Copy it in first"),
+        ):
+            res = self.start("w01", "--input", bad)
+            self.assertEqual(res.code, 2)
+            self.assertIn(f"--input {bad}: {phrase}", res.errors)
         self.assertFalse((self.folder / "runs").exists())
 
     def test_input_rejects_workspace_runs_and_self(self) -> None:
@@ -384,6 +480,10 @@ class InputsAndEdgeCases(NewRunTest):
         other = self.start("w01", "--input", "runs/other/note.md")
         self.assertEqual(other.code, 0, other.errors)
         self.assertIn("runs/other/note.md", self.read_record("w01"))
+        write_files(self.folder, {"runs/w01/notes.md": "own\n"})
+        own_note = self.start("w01", "--input", "runs/w01/notes.md")
+        self.assertEqual(own_note.code, 0, own_note.errors)
+        self.assertIn("runs/w01/notes.md", self.read_record("w01"))
 
     def test_non_utf8_name_in_folder_and_alone(self) -> None:
         """FSD-007.4, R2.06: Non-UTF-8 names work in folders only."""
@@ -412,15 +512,23 @@ class InputsAndEdgeCases(NewRunTest):
         as_json = run_program(f"{SCRIPTS}/new_run.py", self.folder, "r1", "--json")
         self.assertEqual(as_json.code, 1)
         data = json.loads(as_json.output)
+        self.assertEqual(data["added"], 0)
         self.assertEqual(data["findings"][0]["rule"], "read")
         self.assertEqual(
             data["findings"][0]["message"],
             "this name can't be written as text. Rename the file.",
         )
+        if hasattr(os, "getuid") and os.getuid() != 0:
+            raw_path = Path(os.fsdecode(os.fsencode(inputs_dir) + b"/b\xff.md"))
+            raw_path.chmod(0)
+            self.addCleanup(raw_path.chmod, 0o600)
+            closed = run_program(f"{SCRIPTS}/new_run.py", self.folder, "r1", "--json")
+            self.assertEqual(closed.code, 1)
+            self.assertEqual(len(json.loads(closed.output)["findings"]), 1)
 
     def test_unreadable_file_in_folder_is_named(self) -> None:
         """FSD-007.4, R6.03: Unreadable file in folder is named."""
-        if not hasattr(os, "chmod") or os.getuid() == 0:
+        if not hasattr(os, "getuid") or os.getuid() == 0:
             self.skipTest("this needs a system and user with closed files")
         write_files(self.folder, BASIC_FLOW | {"kit/refs/secret.md": "no\n"})
         secret = self.folder / "kit/refs/secret.md"
@@ -437,11 +545,15 @@ class InputsAndEdgeCases(NewRunTest):
     def test_runs_as_file_or_shortcut_stops(self) -> None:
         """FSD-007.5, R6.03: runs/ file or shortcut stops with 2."""
         write_files(self.folder, BASIC_FLOW | {"runs": "not a dir"})
-        self.assertEqual(self.start("w01").code, 2)
+        as_file = self.start("w01")
+        self.assertEqual(as_file.code, 2)
+        self.assertIn("runs: this is a file, not a folder", as_file.errors)
         (self.folder / "runs").unlink()
         write_files(self.folder, {"real_dir/a.txt": "a"})
         make_shortcut(self.folder / "runs", self.folder / "real_dir")
-        self.assertEqual(self.start("w01").code, 2)
+        as_link = self.start("w01")
+        self.assertEqual(as_link.code, 2)
+        self.assertIn("runs: this is a shortcut, not a folder", as_link.errors)
 
     def test_odd_names_make_valid_links(self) -> None:
         """FSD-007.2, R2.06: Odd names pass the link check."""
@@ -470,6 +582,8 @@ class InputsAndEdgeCases(NewRunTest):
         result = self.start("w01", "--json")
         self.assertEqual(result.code, 0)
         data = json.loads(result.output)
+        self.assertEqual(data["format"], 1)
+        self.assertIs(data["ok"], True)
         self.assertEqual(data["checked"], {"inputs": 4})
         self.assertEqual(data["run"], "runs/w01")
         self.assertEqual(data["next"], "flow/01-idea/BRIEF.md")
@@ -481,9 +595,12 @@ class InputsAndEdgeCases(NewRunTest):
         full = OSError(28, "No space left on device")
         with mock.patch.object(new_run, "write_text", side_effect=full):
             result = self.start("w01")
+            as_json = self.start("w01", "--json")
         self.assertEqual(result.code, 1)
         self.assertIn("this file can't be written: No space left on device.", result.output)
         self.assertFalse((self.folder / "runs/w01/run.md").exists())
+        data = json.loads(as_json.output)
+        self.assertEqual((as_json.code, data["ok"], data["added"]), (1, False, 0))
 
     def test_inner_workspace_is_skipped(self) -> None:
         """FSD-007.15, R2.08: Inner workspace is skipped and named."""
@@ -520,6 +637,117 @@ class InputsAndEdgeCases(NewRunTest):
             "---\r\nflow: flow\r\n---\r\n\r\n## Inputs\r\n\r\n| a | b |\r\n"
         )
         self.assertEqual(broken.problems[0].rule, "run")
+
+    def test_absolute_dot_inputs_and_folder_input(self) -> None:
+        """FSD-007.2, FSD-007.4, R6.03: Dot paths and folder --input."""
+        write_files(self.folder, BASIC_FLOW | {"media/clips/a.txt": "clip\n"})
+        anchor = Path(self.folder.anchor)
+        tail = Path(*self.folder.parts[1:]) / "kit/voice.md"
+        result = self.start(
+            "w01",
+            "--input",
+            str(self.folder / "kit" / ".." / "kit" / "voice.md"),
+            "--input",
+            str(anchor / ".." / tail),
+            "--input",
+            str(anchor / self.folder.parts[1] / ".." / tail),
+            "--input",
+            "media/clips",
+        )
+        self.assertEqual(result.code, 0, result.errors)
+        record = common.read_record(self.read_record("w01"), "runs/w01/run.md")
+        paths = [item.path for item in record.inputs]
+        self.assertIn("kit/voice.md", paths)
+        self.assertIn("media/clips/", paths)
+        self.assertNotIn("kit/../kit/voice.md", paths)
+
+    def test_empty_file_and_shortcut_run_entries(self) -> None:
+        """FSD-007.5, R6.03: Empty, file and shortcut run entries."""
+        write_files(self.folder, BASIC_FLOW | {"runs/w02": "x", "real_dir/a.txt": "a"})
+        (self.folder / "runs/w01").mkdir(parents=True)
+        make_shortcut(self.folder / "runs/w03", self.folder / "real_dir")
+        empty = self.start("w01")
+        self.assertEqual(empty.code, 0, empty.errors)
+        as_file = self.start("w02")
+        self.assertEqual(as_file.code, 2)
+        self.assertIn("w02: this is a file, not a folder", as_file.errors)
+        as_link = self.start("w03")
+        self.assertEqual(as_link.code, 2)
+        self.assertIn("w03: this is a shortcut, not a folder", as_link.errors)
+
+    def test_fifo_input_stops_with_exit_2(self) -> None:
+        """FSD-007.2, R6.03: Non-ordinary --input fails with exit 2."""
+        if not hasattr(os, "mkfifo"):
+            self.skipTest("this system can't make named pipes")
+        write_files(self.folder, BASIC_FLOW)
+        os.mkfifo(self.folder / "pipe")
+        result = self.start("w01", "--input", "pipe")
+        self.assertEqual(result.code, 2)
+        self.assertIn("--input pipe: this isn't an ordinary file or folder", result.errors)
+
+    def test_unreadable_paths_fail_cleanly(self) -> None:
+        """FSD-007.2, FSD-007.4, R6.03: Closed paths fail cleanly."""
+        if not hasattr(os, "getuid") or os.getuid() == 0:
+            self.skipTest("this needs a system and user with closed files")
+        for label, rel in (("closed_runs", "runs"), ("closed_run", "runs/w01")):
+            phrase = f"{rel}: this folder can't be opened"
+            with self.subTest(label):
+                target = self.folder / label
+                write_files(target, BASIC_FLOW)
+                closed = target / rel
+                closed.mkdir(parents=True)
+                closed.chmod(0)
+                self.addCleanup(closed.chmod, 0o700)
+                result = run_main(new_run, target, "w01")
+                self.assertEqual(result.code, 2)
+                self.assertIn(phrase, result.errors)
+        with git_repository() as ignored_ws:
+            write_files(ignored_ws, BASIC_FLOW | {".gitignore": "runs/\n"})
+            closed = ignored_ws / "runs/w01/inputs"
+            closed.mkdir(parents=True)
+            closed.chmod(0)
+            try:
+                res = run_main(new_run, ignored_ws, "w01")
+            finally:
+                closed.chmod(0o700)
+            self.assertEqual(res.code, 1)
+            self.assertIn("runs/w01/inputs: this folder can't be opened", res.output)
+        existing = self.folder / "existing_closed"
+        write_files(existing, BASIC_FLOW | {"media/secret.txt": "x"})
+        self.assertEqual(run_main(new_run, existing, "w01").code, 0)
+        secret = existing / "media/secret.txt"
+        secret.chmod(0)
+        self.addCleanup(secret.chmod, 0o600)
+        added = run_main(new_run, existing, "w01", "--input", "media/secret.txt", "--json")
+        data = json.loads(added.output)
+        self.assertEqual((added.code, data["ok"], data["added"]), (1, False, 0))
+
+    def test_brief_problems_sort_order_and_git_notice(self) -> None:
+        """FSD-007.2, R6.03: Bad briefs, order and git notice."""
+        bad_bytes = self.folder / "bad_bytes"
+        write_files(bad_bytes, {"flow/01-a/BRIEF.md": "# A\n"})
+        (bad_bytes / "flow/01-a/BRIEF.md").write_bytes(b"\xff\xfe")
+        unreadable = run_main(new_run, bad_bytes, "w01")
+        self.assertEqual(unreadable.code, 1)
+        self.assertIn("UTF-8", unreadable.output)
+        fence = self.folder / "fence"
+        write_files(fence, {"flow/01-a/BRIEF.md": "# A\n\n```\nopen\n"})
+        unclosed = run_main(new_run, fence, "w01")
+        self.assertEqual(unclosed.code, 1)
+        self.assertIn("flow/01-a/BRIEF.md", unclosed.output)
+        ordered = self.folder / "ordered"
+        reads = "# A\n\n## Reads\n\n- [Z](../../kit/z.md)\n- [A](../../kit/a.md)\n"
+        write_files(ordered, {"flow/01-a/BRIEF.md": reads})
+        sorted_out = run_main(new_run, ordered, "w01")
+        self.assertEqual(sorted_out.code, 1)
+        self.assertLess(sorted_out.output.index("kit/z.md"), sorted_out.output.index("kit/a.md"))
+        no_git = self.folder / "no_git"
+        write_files(no_git, BASIC_FLOW)
+        with mock.patch.dict(os.environ, {"PATH": ""}):
+            noticed = run_main(new_run, no_git, "w01")
+        self.assertEqual(noticed.code, 0, noticed.errors)
+        note = "Note: git isn't installed, so files that it ignores weren't skipped."
+        self.assertIn(note, noticed.output)
 
 
 if __name__ == "__main__":

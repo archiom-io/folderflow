@@ -1,9 +1,9 @@
 ---
 status: approved
 approved-by: "@raju-h"
-approved-on: 2026-12-24
+approved-on: 2026-12-27
 owner: "@raju-h"
-last-reviewed: 2026-12-24
+last-reviewed: 2026-12-27
 ---
 
 # Components
@@ -72,7 +72,7 @@ These stay in this repository and aren't part of the skill:
 | Part | Its job | There? |
 |---|---|---|
 | `tests/` | Prove what the specs say: [test plan](../specs/test-plan-v0.1.md) | Yes, and it grows with the code |
-| `tools/` | Check commits, build the traceability table, and run all checks in Docker | Yes |
+| `tools/` | Check commits, build the traceability table, run all checks in Docker, and build the ZIP of a release | Yes |
 | `.github/` | Issue forms, the pull request template, and the checks that run on every pull request | Yes |
 | `evals/` | Measure whether folderflow helps | Planned for M7 |
 

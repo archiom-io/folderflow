@@ -9,9 +9,9 @@ last-reviewed: 2026-12-26
 
 You'll set up a folder for a small video channel and take one video from an idea to a script. You only talk to your agent. There's no terminal and no code.
 
-> **Not released yet.** The skill is written but hardly tried, and install steps come with the first alpha, milestone M4 in the [roadmap](../../product/roadmap.md). Until then, this page shows what to expect.
+> **Test version.** Few people have tried the skill yet, so work on a copy, and [tell us](../../../SUPPORT.md) what went wrong.
 
-**You need:** an AI agent that has the folderflow skill and may open a folder on your computer, and an idea for a short video. If you have none, use ours: how to repair a chipped cup.
+**You need:** an AI agent that [has the folderflow skill](../how-to/install.md) and may open a folder on your computer, and an idea for a short video. If you have none, use ours: how to repair a chipped cup.
 
 1. Tell your agent:
 

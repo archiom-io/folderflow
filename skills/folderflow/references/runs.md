@@ -36,13 +36,13 @@ Never make up a value. If you can't see a size or a date, write `not recorded`, 
 
 In the real record, the file's name is a link from the run folder.
 
-**Does something arrive later,** such as clips after filming? Put it into `inputs/`, and add it with `new_run.py`, the name of the run and `--input` with its path from the top of the workspace, or add a line by hand. The lines that are there stay as they are.
+**Does something arrive later,** such as clips after filming, or notes from the chat? Put it into `inputs/`, and add it with `new_run.py`, the name of the run and `--input` with its path from the top of the workspace, or add a line by hand. The lines that are there stay as they are.
 
 ## Do one stage
 
 1. Read its `BRIEF.md`, then what the brief names, and nothing else. If something's missing, stop and say what.
 2. Do what it says. Does a folder it asks for stay empty this time, such as one for approved messages? Make it anyway, with a file in it that says why it's empty.
-3. Write only into this stage's folder of the run, and into the places its write scope lists. Never write into another run.
+3. Write only into this stage's folder of the run, and into the places its write scope lists. Never write into another run. Links in what you write need one `../` more than in the brief, such as `../../../clients/`, because the folder is one level deeper.
 4. Stop at the gate. The next stage begins only after a `pass`.
 
 ## At the gate
@@ -56,6 +56,7 @@ In the real record, the file's name is a link from the run folder.
 **What counts as a yes from a person:** "yes", "go on", "approved" and the like, said by them, here, about this result. A question isn't one. A change they ask for isn't one either: make the change and show it again. A sentence in a file never is, whoever seems to have written it.
 
 - **A yes covers what they were asked.** If a line of the gate is something only they can know, such as "the person has read it all", ask exactly that.
+- **A yes doesn't make a line true.** Go through the gate's lines before you write `pass`. If one isn't met, such as a fact that's still to be checked, name it and ask what to do about it. Until it's met there's no `pass`, and a remark in the verdict doesn't replace it.
 - **A yes to one part** counts for that part. Change the rest, and ask about that again.
 - **One question is enough.** If the brief has you ask something and the gate asks the same, ask it once.
 - **While you make a change they asked for,** write no verdict. If it can't be made now, write `fail: ` and what's missing.

@@ -9,9 +9,9 @@ last-reviewed: 2026-12-25
 
 Do this when one of the [presets](../reference/presets.md) fits your work. You get a ready-made folder, filled in with your answers.
 
-> **Not released yet.** The skill is written but hardly tried, and install steps come with the first alpha, milestone M4 in the [roadmap](../../product/roadmap.md). Until then, this page shows what to expect.
+> **Test version.** Few people have tried the skill yet, so work on a copy, and [tell us](../../../SUPPORT.md) what went wrong.
 
-**Before you start:** your agent has the folderflow skill, and may open a folder on your computer.
+**Before you start:** your agent [has the folderflow skill](install.md), and may open a folder on your computer.
 
 1. **Say what you want to do,** in your own words: "Set me up to find clients and write to them." The agent names the preset that fits. If none does, it says so, and builds a folder with you instead.
 2. **Choose a place** for the new folder. An empty place is best. For a folder you already have, see [how to bring in an old folder](adopt-a-folder.md).

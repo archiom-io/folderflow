@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: "@raju-h"
-last-reviewed: 2026-12-24
+last-reviewed: 2026-12-27
 ---
 
 # Versioning and release
@@ -26,7 +26,7 @@ The number tells people whether an update can break something they rely on. In f
 
 Below 1.0.0, Semantic Versioning lets anything change at any time. We still say so in the changelog when an update breaks something, and explain what to do.
 
-Test versions carry a suffix, such as `0.1.0-alpha.1`.
+Test versions carry a suffix, such as `0.1.0-alpha.1`. On GitHub they're marked as a pre-release. Their changes stay under `[Unreleased]` in the changelog until the real version is out.
 
 ## Changelog
 
@@ -40,13 +40,13 @@ Test versions carry a suffix, such as `0.1.0-alpha.1`.
 
 ## Making a release
 
-Only a maintainer does this. The release workflow is built for the first release (M6), and until then this is the plan.
+Only a maintainer does this. No workflow is involved: [ADR-0012](../decisions/0012-build-releases-by-hand.md) says why.
 
 1. **Check the scope.** Every requirement planned for this version is met, and [traceability](../requirements/traceability.md) shows no gap.
-2. **Prepare.** On a `release/v0.1.0` branch, set the version number, and move the `[Unreleased]` lines under the new version with its date.
+2. **Prepare.** On a `release/v0.1.0` branch, set the version number in `skills/folderflow/scripts/_common.py` and `skills/folderflow/SKILL.md`, and move the `[Unreleased]` lines under the new version with its date.
 3. **Go through the release checklist** below.
-4. **Merge** the pull request, then tag that commit on `main` as `v0.1.0`.
-5. **Publish.** The tag starts the workflow, which builds the ZIP and publishes the release with its changelog section.
+4. **Merge** the pull request, and build the ZIP from that commit on `main`: `python3 tools/build_zip.py`. Unpack it once and look inside.
+5. **Publish.** Make a draft release on GitHub with the tag `v0.1.0`, the changelog section and the ZIP, and publish it when everything is there. The setting for immutable releases has to be on, because then nobody can swap the files later [[Immutable releases]](../research/citations.md#immutable-releases).
 6. **Try it as a user would.** Download the ZIP, install it in an agent and set up one preset. Announce it after that works.
 
 ### Release checklist

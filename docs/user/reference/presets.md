@@ -9,7 +9,7 @@ last-reviewed: 2026-12-26
 
 A preset is a ready-made folder for one kind of work. Your agent copies it, asks you a few questions and fits it to you.
 
-> **Not released yet.** The skill is written but hardly tried, and install steps come with the first alpha, milestone M4 in the [roadmap](../../product/roadmap.md). Until then, this page shows what to expect.
+> **Test version.** Few people have tried the presets yet. They come with [the skill](../how-to/install.md).
 
 | Preset | For | You get | You check |
 |---|---|---|---|

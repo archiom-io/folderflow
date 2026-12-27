@@ -9,7 +9,7 @@ last-reviewed: 2026-12-27
 
 `build_listing.py` makes a table of the notes in a folder, such as one line per client, sorted by who is due next. You and your agent find the right note without opening them all. It never changes a note, and never uses the internet.
 
-> **Not released yet.** The first release is planned as milestone M6 in the [roadmap](../../product/roadmap.md). For now, you get it by [downloading this repository](https://github.com/archiom-io/folderflow).
+> **Test version.** This tool comes with [the skill](../how-to/install.md), in its folder `scripts`. If you have the ZIP, start the paths below with `folderflow/` instead of `skills/folderflow/`.
 
 **Don't use a terminal?** Ask your agent: "Make a listing of my clients that shows the stage and the next date, sorted by date."
 

@@ -6,10 +6,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
-Nothing has been released yet.
+The test version `v0.1.0-alpha.1` has all of this.
 
 ### Added
 
+- One ZIP with the skill, to upload in an agent app or to unpack on your computer, and [install steps](docs/user/how-to/install.md).
 - Product documents, from the vision to the requirements, with plans for 21 presets ([#1](https://github.com/archiom-io/folderflow/issues/1), [#3](https://github.com/archiom-io/folderflow/issues/3)).
 - Contribution guide, code of conduct, security policy, issue forms and engineering standards, plus an `AGENTS.md` that AI agents read by themselves ([#2](https://github.com/archiom-io/folderflow/issues/2)).
 - Specs for v0.1.0: eight file formats, seven functional specs, the command-line rules, a test plan, the architecture, and decision records with the reasons.

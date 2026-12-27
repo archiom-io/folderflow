@@ -1,9 +1,9 @@
 ---
 status: approved
 approved-by: "@raju-h"
-approved-on: 2026-12-23
+approved-on: 2026-12-27
 owner: "@raju-h"
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-27
 ---
 
 # Move list format: `_adopt/move-list.md`
@@ -52,7 +52,7 @@ None.
 
 ## How to go back
 
-1. Delete this folder.
+1. Rename this folder to `my-clients-new`.
 2. Rename the copy `my-clients-copy` to `my-clients`.
 ```
 
